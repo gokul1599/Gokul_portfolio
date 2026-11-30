@@ -117,7 +117,7 @@
     { name: 'status', desc: 'Real-time telemetry (3D mode, audio, WebGL)' },
     { name: 'mode <name>', desc: 'Switch 3D mode: harmonic | core | neural | orbit' },
     { name: 'audio <on|off>', desc: 'Toggle procedural Web Audio SFX' },
-    { name: 'ask <query>', desc: 'Ask grounded AI questions about Gokul\'s work' },
+    { name: 'ask <query>', desc: 'Query Gokul\'s verified portfolio knowledge base' },
     { name: 'clear', desc: 'Clear the terminal output screen' }
   ];
 
@@ -159,7 +159,7 @@
           </div>
           <div class="term-welcome">
             Welcome to the <strong>GOKUL LABS</strong> interactive shell.<br>
-            Type <span class="term-highlight">help</span> for available commands, or <span class="term-highlight">ask &lt;query&gt;</span> to interrogate the grounded AI portfolio model.
+            Type <span class="term-highlight">help</span> for available commands, or <span class="term-highlight">ask &lt;query&gt;</span> to query Gokul's verified portfolio knowledge engine.
           </div>
         </div>
 
@@ -353,7 +353,7 @@
           resultHtml = `Opening <span class="term-highlight">${project.name}</span> live deployment in new tab: <a href="${project.url}" target="_blank" class="term-url">${project.url}</a>`;
         } else {
           isError = true;
-          resultHtml = `<span class="term-error">Error: Project '${args}' not found. Available slugs: aheadguard, valtora, lifehub, teluguva, devyatra</span>`;
+          resultHtml = `<span class="term-error">Error: Project '${escapeHtml(args)}' not found. Available slugs: aheadguard, valtora, lifehub, teluguva, devyatra</span>`;
         }
         break;
       }
@@ -376,7 +376,7 @@
           `;
         } else {
           isError = true;
-          resultHtml = `<span class="term-error">Error: Project '${args}' not found. Try 'projects' to see list.</span>`;
+          resultHtml = `<span class="term-error">Error: Project '${escapeHtml(args)}' not found. Try 'projects' to see list.</span>`;
         }
         break;
       }
@@ -481,7 +481,7 @@
           }
         } else {
           isError = true;
-          resultHtml = `<span class="term-error">Error: Invalid mode '${args}'. Choose from: harmonic | core | neural | orbit</span>`;
+          resultHtml = `<span class="term-error">Error: Invalid mode '${escapeHtml(args)}'. Choose from: harmonic | core | neural | orbit</span>`;
         }
         break;
       }
@@ -496,7 +496,7 @@
           resultHtml = `Procedural Web Audio SFX <span class="term-dim">MUTED</span> (🔇).`;
         } else {
           isError = true;
-          resultHtml = `<span class="term-error">Usage: audio on | audio off</span>`;
+          resultHtml = `<span class="term-error">Usage: audio on | audio off (received '${escapeHtml(args)}')</span>`;
         }
         break;
       }
@@ -514,7 +514,7 @@
 
       default: {
         isError = true;
-        resultHtml = `<span class="term-error">zsh: command not found: ${cmd}. Type <span class="term-highlight">help</span> to view supported commands.</span>`;
+        resultHtml = `<span class="term-error">zsh: command not found: ${escapeHtml(cmd)}. Type <span class="term-highlight">help</span> to view supported commands.</span>`;
         break;
       }
     }
@@ -645,7 +645,7 @@
     // General Fallback
     return `
       <div class="term-cmd-result">
-        <span class="term-highlight">AI Portfolio Assistant:</span><br>
+        <span class="term-highlight">Portfolio Knowledge Assistant:</span><br>
         I have verified information about Gokul's 5 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>), his technical stack (React 19, Next.js 16, Three.js, TypeScript, PostgreSQL), and education at BITS Pilani &amp; Scaler.<br><br>
         <em>Try asking: "Tell me about AheadGuard AI", "What stack does Gokul use?", or "Where did Gokul study?"</em>
       </div>
@@ -653,7 +653,13 @@
   }
 
   function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    if (typeof str !== 'string') return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 
   function openTerminal() {

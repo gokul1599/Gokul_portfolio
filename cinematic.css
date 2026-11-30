@@ -108,7 +108,7 @@ html,body { background:#030507; }
 .hero-cta-group .btn-github-cta:hover { background:rgba(255,255,255,.1); border-color:rgba(163,230,53,.4); color:#ffffff; }
 .hero-cta-group .btn-contact-cta { font:10px var(--font-meta); padding:11px 16px; min-height:44px; border-radius:6px; background:transparent; border:1px solid transparent; color:#94a3b8; letter-spacing:.06em; display:inline-flex; align-items:center; gap:6px; transition:all .2s ease; }
 .hero-cta-group .btn-contact-cta:hover { color:#a3e635; }
-.hero-artifact-hud { position:relative; display:block; min-height:0; height:600px; width:100%; align-self:center; z-index:1; pointer-events:auto; cursor:grab; }
+.hero-artifact-hud { position:relative; display:block; min-height:0; height:600px; width:100%; align-self:center; z-index:1; pointer-events:auto; cursor:grab; touch-action:none; }
 .hero-artifact-hud.is-dragging { cursor:grabbing; user-select:none; }
 .artifact-hud-overlay {
   position: absolute;

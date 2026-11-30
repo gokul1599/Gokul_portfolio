@@ -53,19 +53,19 @@
         <div class="gesture-privacy-list">
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>100% Local Browser Memory:</strong> Video frames are processed strictly in your local device memory.</div>
+            <div><strong>100% Local Frame Processing:</strong> Camera frames are processed strictly in your local browser memory via WebAssembly. Zero video or imagery is uploaded to any server.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>Zero Recording / Data Storage:</strong> No photos, video, audio, or biometric telemetry leave your browser.</div>
+            <div><strong>On-Demand Model Download:</strong> Open-source MediaPipe model assets are fetched securely from Google/jsDelivr CDN only upon your consent.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>Physical Camera Indicator:</strong> Your device hardware camera LED will light up while tracking is active.</div>
+            <div><strong>Hardware Indicator Active:</strong> Your device physical camera LED will illuminate while tracking is running.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>Instant Hardware Killswitch:</strong> Press <kbd style="background:#0a1106; border:1px solid #a3e635; padding:1px 4px; border-radius:3px; color:#bef264;">ESC</kbd> or click <strong>STOP CAMERA</strong> at any moment to immediately shut down physical camera tracks.</div>
+            <div><strong>Instant Hardware Killswitch:</strong> Press <kbd style="background:#0a1106; border:1px solid #a3e635; padding:1px 4px; border-radius:3px; color:#bef264;">ESC</kbd>, click <strong>STOP CAMERA</strong>, or switch tabs to immediately terminate all camera hardware tracks.</div>
           </div>
         </div>
 
@@ -160,6 +160,9 @@
 
   // 4. Start Gesture Control Lifecycle
   async function startGestureControl() {
+    if (isTracking || activeStream) {
+      stopGestureControl();
+    }
     createHUDDOM();
     hudElement.classList.add('is-active');
     if (hudReadoutText) hudReadoutText.textContent = 'CONNECTING CAMERA...';
@@ -370,6 +373,13 @@
       animFrameId = null;
     }
 
+    if (videoEl) {
+      try {
+        videoEl.pause();
+        videoEl.srcObject = null;
+      } catch (_) {}
+    }
+
     // Hardware tracks release immediately
     if (activeStream) {
       activeStream.getTracks().forEach((track) => {
@@ -396,6 +406,19 @@
       } else if (consentOverlay && consentOverlay.classList.contains('is-open')) {
         closeConsentModal();
       }
+    }
+  });
+
+  // Background tab & pagehide killswitches (kill camera when user switches tabs or navigates away)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isTracking) {
+      stopGestureControl();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (isTracking) {
+      stopGestureControl();
     }
   });
 

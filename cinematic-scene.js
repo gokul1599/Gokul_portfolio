@@ -325,8 +325,8 @@
         velRotY = 0;
         velRotX = 0;
         host.classList.add('is-dragging');
-        if (e.pointerType !== 'touch') {
-          host.setPointerCapture(e.pointerId);
+        if (host.setPointerCapture) {
+          try { host.setPointerCapture(e.pointerId); } catch (_) {}
         }
       });
 
@@ -356,12 +356,14 @@
         isDragging = false;
         host.classList.remove('is-dragging');
         if (e && e.pointerId && host.hasPointerCapture && host.hasPointerCapture(e.pointerId)) {
-          host.releasePointerCapture(e.pointerId);
+          try { host.releasePointerCapture(e.pointerId); } catch (_) {}
         }
       };
 
       listen(host, 'pointerup', endDrag);
       listen(host, 'pointercancel', endDrag);
+      listen(window, 'pointerup', endDrag);
+      listen(window, 'pointercancel', endDrag);
       listen(host, 'pointerleave', () => {
         if (!isDragging) {
           pointerX = pointerY = 0;
@@ -529,6 +531,13 @@
         host.dataset.renderState = 'fallback';
       });
 
+      listen(canvas, 'webglcontextrestored', () => {
+        failed = false;
+        host.classList.remove('scene-fallback');
+        build();
+        sync();
+      });
+
       // Wire Mode Chips Click Handlers
       const modeChips = host.querySelectorAll('.mode-chip');
       modeChips.forEach((chip) => {
@@ -570,6 +579,10 @@
 
       applySpatialMode = (mode) => setSpatialMode(mode);
       doResetView = () => resetView();
+
+      if (currentSpatialMode !== 'harmonic') {
+        applyModeTransitions();
+      }
 
       resize();
       renderScene(0, params, tint);

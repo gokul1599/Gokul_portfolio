@@ -8,8 +8,20 @@
 
   let audioCtx = null;
   const STORAGE_KEY = 'gokul_audio_fx_state';
+  function isStoredAudioEnabled() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === 'enabled';
+    } catch (_) {
+      return false;
+    }
+  }
+  function setStoredAudioState(enabled) {
+    try {
+      localStorage.setItem(STORAGE_KEY, enabled ? 'enabled' : 'muted');
+    } catch (_) {}
+  }
   // Default to muted for polite browser behavior
-  let isMuted = localStorage.getItem(STORAGE_KEY) !== 'enabled';
+  let isMuted = !isStoredAudioEnabled();
   let lastHoverTime = 0;
 
   function getAudioContext() {
@@ -175,7 +187,7 @@
 
   function toggleAudio() {
     isMuted = !isMuted;
-    localStorage.setItem(STORAGE_KEY, isMuted ? 'muted' : 'enabled');
+    setStoredAudioState(!isMuted);
     if (!isMuted) {
       getAudioContext();
       playSound('click');
@@ -231,8 +243,8 @@
   window.GokulAudio = {
     play: playSound,
     toggle: toggleAudio,
-    mute: () => { isMuted = true; localStorage.setItem(STORAGE_KEY, 'muted'); updateAudioUI(); },
-    unmute: () => { isMuted = false; localStorage.setItem(STORAGE_KEY, 'enabled'); getAudioContext(); updateAudioUI(); },
+    mute: () => { isMuted = true; setStoredAudioState(false); updateAudioUI(); },
+    unmute: () => { isMuted = false; setStoredAudioState(true); getAudioContext(); updateAudioUI(); },
     isMuted: () => isMuted
   };
 })();
