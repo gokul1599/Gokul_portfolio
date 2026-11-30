@@ -277,9 +277,33 @@
       }
     });
 
+    window.closeMobileMenu = closeMobileMenu;
+    window.openMobileMenu = openMobileMenu;
+
+    const mBtnTerminal = $("#m-btn-terminal");
+    const mBtnGesture = $("#m-btn-gesture");
+    const mBtnSound = $("#m-btn-sound");
     const mBtnCmd = $("#m-btn-cmd");
     const mBtnRecruiter = $("#m-btn-recruiter");
     const mBtnMode = $("#m-btn-mode");
+
+    if (mBtnTerminal) {
+      mBtnTerminal.addEventListener("click", () => {
+        closeMobileMenu();
+        if (window.openTerminal) window.openTerminal();
+      });
+    }
+    if (mBtnGesture) {
+      mBtnGesture.addEventListener("click", () => {
+        closeMobileMenu();
+        if (window.openGestureConsent) window.openGestureConsent();
+      });
+    }
+    if (mBtnSound) {
+      mBtnSound.addEventListener("click", () => {
+        if (window.GokulAudio) window.GokulAudio.toggle();
+      });
+    }
     if (mBtnCmd) {
       mBtnCmd.addEventListener("click", () => {
         closeMobileMenu();
@@ -788,6 +812,11 @@
       { group: "Projects", icon: "📋", title: "LifeHub", desc: "Personal daily operating system & dashboard", keywords: "lifehub dashboard habits productivity finance calendar offline localstorage case study", action: () => { closePalette(); openCaseStudy("lifehub"); } },
       { group: "Projects", icon: "🗣️", title: "Teluguva", desc: "Bilingual English to conversational Telugu with OCR", keywords: "teluguva telugu ocr tesseract translation audio speech accessibility case study", action: () => { closePalette(); openCaseStudy("teluguva"); } },
       { group: "Projects", icon: "🏛️", title: "DevYatra / Templeora", desc: "Sacred heritage geospatial atlas & pilgrimage route planner", keywords: "devyatra templeora temples sacred atlas maps gis route planner itinerary case study", action: () => { closePalette(); openCaseStudy("devyatra"); } },
+
+      // --- INTERACTIVE TOOLS ---
+      { group: "Interactive", icon: ">_", title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI assistant", keywords: "terminal cli shell console command grounded ai prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(); } },
+      { group: "Interactive", icon: "✋", title: "Experimental Gesture Control", desc: "Navigate spatial portfolio with hand tracking", keywords: "gesture camera hands mediapipe spatial tracking motion", action: () => { closePalette(); if (window.openGestureConsent) window.openGestureConsent(); } },
+      { group: "Interactive", icon: "🔊", title: "Toggle Procedural Audio SFX", desc: "Toggle mathematical Web Audio haptics", keywords: "audio sound sfx mute volume music noise", action: () => { closePalette(); if (window.GokulAudio) window.GokulAudio.toggle(); } },
 
       // --- ACTIONS ---
       { group: "Actions", icon: "⏱️", title: "Recruiter 30s Quick Scan", desc: "Dense executive summary of candidate credentials", keywords: "recruiter scan 30s summary resume candidate hire overview", action: () => { closePalette(); if (window.openRecruiterModal) window.openRecruiterModal(); } },

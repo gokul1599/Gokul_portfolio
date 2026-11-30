@@ -1,0 +1,337 @@
+/* ============================================================
+   GOKUL LABS — Developer Terminal & Grounded AI Assistant CSS
+   Aesthetic: Dark Obsidian, Monospace Precision, Electric Lime Accents
+   ============================================================ */
+
+.terminal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 5, 7, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+}
+
+.terminal-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.terminal-window {
+  position: relative;
+  width: min(880px, 94vw);
+  height: min(600px, 86vh);
+  display: flex;
+  flex-direction: column;
+  background: #030507;
+  border: 1px solid rgba(163, 230, 53, 0.35);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 35px rgba(163, 230, 53, 0.14);
+  overflow: hidden;
+  font-family: var(--font-mono, 'DM Mono', 'IBM Plex Mono', monospace);
+  transform: scale(0.96) translateY(8px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.terminal-overlay.is-open .terminal-window {
+  transform: scale(1) translateY(0);
+}
+
+/* Scanline / CRT overlay */
+.terminal-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 3px;
+  opacity: 0.2;
+  z-index: 10;
+}
+
+/* Terminal Header */
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #060b04;
+  border-bottom: 1px solid rgba(163, 230, 53, 0.2);
+  user-select: none;
+}
+
+.terminal-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.terminal-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dot-close {
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+}
+.dot-close:hover {
+  filter: brightness(1.2);
+}
+
+.dot-min {
+  background: #eab308;
+  opacity: 0.6;
+}
+
+.dot-max {
+  background: #22c55e;
+  opacity: 0.6;
+}
+
+.terminal-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #d9f99d;
+  font-weight: 500;
+  text-shadow: 0 0 10px rgba(163, 230, 53, 0.35);
+}
+
+.terminal-esc-hint {
+  font-size: 10px;
+  color: #64748b;
+  letter-spacing: 0.06em;
+}
+
+.terminal-esc-hint kbd {
+  background: #0a1106;
+  border: 1px solid rgba(163, 230, 53, 0.3);
+  color: #bef264;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* Terminal Body & Output Log */
+.terminal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.terminal-body::-webkit-scrollbar {
+  width: 6px;
+}
+.terminal-body::-webkit-scrollbar-track {
+  background: #030507;
+}
+.terminal-body::-webkit-scrollbar-thumb {
+  background: rgba(163, 230, 53, 0.25);
+  border-radius: 3px;
+}
+.terminal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(163, 230, 53, 0.5);
+}
+
+/* Output Typography & Blocks */
+.term-banner {
+  color: #bef264;
+  white-space: pre;
+  font-size: 11px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  text-shadow: 0 0 12px rgba(163, 230, 53, 0.4);
+}
+
+.term-welcome {
+  color: #cbd5e1;
+  font-size: 12px;
+  border-left: 2px solid #a3e635;
+  padding-left: 12px;
+  margin-bottom: 8px;
+}
+
+.term-history-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.term-cmd-echo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a3e635;
+  font-weight: 500;
+}
+
+.term-cmd-result {
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-highlight {
+  color: #a3e635;
+  font-weight: 600;
+}
+
+.term-dim {
+  color: #64748b;
+}
+
+.term-url {
+  color: #bef264;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.term-url:hover {
+  color: #ffffff;
+}
+
+.term-error {
+  color: #f87171;
+}
+
+.term-table {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 4px 14px;
+  margin: 6px 0;
+}
+
+.term-table-key {
+  color: #a3e635;
+  font-weight: 500;
+}
+
+.term-table-val {
+  color: #cbd5e1;
+}
+
+/* Terminal Input Line */
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #050a03;
+  border-top: 1px solid rgba(163, 230, 53, 0.2);
+}
+
+.prompt-prefix {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prompt-user {
+  color: #a3e635;
+}
+.prompt-at {
+  color: #64748b;
+}
+.prompt-host {
+  color: #bef264;
+}
+.prompt-path {
+  color: #ffffff;
+}
+.prompt-sym {
+  color: #a3e635;
+  margin-left: 3px;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  caret-color: #a3e635;
+}
+
+.terminal-input::placeholder {
+  color: #475569;
+  font-size: 12px;
+}
+
+/* Quick Suggestion Chips */
+.terminal-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #030507;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: auto;
+  user-select: none;
+}
+
+.terminal-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.term-chip {
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(163, 230, 53, 0.08);
+  border: 1px solid rgba(163, 230, 53, 0.25);
+  color: #d9f99d;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.term-chip:hover {
+  background: rgba(163, 230, 53, 0.22);
+  border-color: #a3e635;
+  color: #ffffff;
+}
+
+/* Responsive Terminal */
+@media (max-width: 680px) {
+  .terminal-window {
+    width: 98vw;
+    height: 88vh;
+    border-radius: 8px;
+  }
+  .terminal-body {
+    padding: 12px 14px;
+    font-size: 11.5px;
+  }
+  .term-banner {
+    display: none;
+  }
+  .terminal-input-row {
+    padding: 10px 14px;
+  }
+  .term-table {
+    grid-template-columns: 100px 1fr;
+  }
+}
