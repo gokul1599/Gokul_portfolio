@@ -161,24 +161,54 @@
 
     const prevBtn = document.getElementById('carousel-prev-btn');
     const nextBtn = document.getElementById('carousel-next-btn');
+    const autoplayBtn = document.getElementById('carousel-autoplay-btn');
     const indicatorText = document.getElementById('carousel-active-label');
     const dotsWrap = document.getElementById('carousel-dots');
     const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.carousel-dot')) : [];
     const total = cards.length;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    const INITIAL_DELAY_MS = 1500;
+    const AUTOPLAY_INTERVAL_MS = 5000;
+    const RESUME_INACTIVITY_MS = 5000;
+
     let targetOffset = 0;
     let currentOffset = 0;
     let pointerParallaxX = 0;
     let pointerParallaxY = 0;
     let isDragging = false;
+    let isTouching = false;
+    let isHovering = false;
+    let isFocusInside = false;
     let dragMoved = false;
     let dragStartX = 0;
     let dragStartOffset = 0;
     let rafId = 0;
 
+    let userPaused = false;
+    let isHeroVisible = true;
+    let autoplayTimerId = 0;
+    let resumeTimerId = 0;
+    let scrollSyncTimer = 0;
+    let heroObserver = null;
+
     function mod(n, m) {
       return ((n % m) + m) % m;
+    }
+
+    function getActiveIndex() {
+      return mod(Math.round(-targetOffset), total);
+    }
+
+    function syncMobileScroll(idx, instant = false) {
+      if (window.innerWidth >= 768) return;
+      const card = cards[idx];
+      if (!card) return;
+      const targetLeft = Math.max(0, card.offsetLeft - (ring.clientWidth - card.clientWidth) / 2);
+      ring.scrollTo({
+        left: targetLeft,
+        behavior: instant || reducedMotion.matches ? 'auto' : 'smooth'
+      });
     }
 
     function updateCards() {
@@ -186,13 +216,13 @@
       const tablet = window.innerWidth >= 768 && window.innerWidth < 1100;
 
       if (mobile) {
-        cards.forEach((card) => {
+        cards.forEach((card, i) => {
           card.style.transform = '';
           card.style.zIndex = '';
           card.style.opacity = '';
+          card.classList.toggle('is-center', i === getActiveIndex());
         });
-        const idx = mod(Math.round(-currentOffset), total);
-        updateIndicator(idx);
+        updateIndicator(getActiveIndex());
         return;
       }
 
@@ -200,12 +230,10 @@
       const arcDepth = tablet ? 95 : 155;
 
       cards.forEach((card, i) => {
-        // Signed circular distance in [-total/2, +total/2]
         let rel = mod(i + currentOffset, total);
         if (rel > total / 2) rel -= total;
 
         const absRel = Math.abs(rel);
-        // Concave panoramic arc: outer cards are closer & larger, center recedes gently
         const tx = rel * spreadX + pointerParallaxX * (12 + absRel * 5);
         const tz = (absRel * absRel) * 34 - arcDepth;
         const rotY = -rel * (tablet ? 15 : 21) + pointerParallaxX * 4;
@@ -246,12 +274,20 @@
         rafId = 0;
         return;
       }
-      currentOffset += diff * (reducedMotion.matches ? 1 : 0.12);
+      const tablet = window.innerWidth >= 768 && window.innerWidth < 1100;
+      const easeFactor = reducedMotion.matches ? 1 : (tablet ? 0.065 : 0.078);
+      currentOffset += diff * easeFactor;
       updateCards();
       rafId = requestAnimationFrame(animate);
     }
 
     function kickAnimation() {
+      if (window.innerWidth < 768) {
+        currentOffset = targetOffset;
+        updateCards();
+        syncMobileScroll(getActiveIndex(), false);
+        return;
+      }
       if (!rafId) rafId = requestAnimationFrame(animate);
     }
 
@@ -260,32 +296,195 @@
       kickAnimation();
     }
 
-    if (prevBtn) prevBtn.addEventListener('click', () => stepCarousel(1));
-    if (nextBtn) nextBtn.addEventListener('click', () => stepCarousel(-1));
+    function goToIndex(idx) {
+      const currentIdx = getActiveIndex();
+      let diff = mod(idx, total) - currentIdx;
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+      targetOffset -= diff;
+      kickAnimation();
+    }
+
+    // --- Autoplay Lifecycle ---
+    function canAutoplay() {
+      return (
+        !userPaused &&
+        !isHovering &&
+        !isFocusInside &&
+        !isDragging &&
+        !isTouching &&
+        !document.hidden &&
+        isHeroVisible &&
+        !reducedMotion.matches &&
+        document.documentElement.dataset.mode !== 'read'
+      );
+    }
+
+    function clearAutoplayTimers() {
+      if (autoplayTimerId) {
+        clearTimeout(autoplayTimerId);
+        autoplayTimerId = 0;
+      }
+      if (resumeTimerId) {
+        clearTimeout(resumeTimerId);
+        resumeTimerId = 0;
+      }
+    }
+
+    function scheduleNextAutoplay(delayMs = AUTOPLAY_INTERVAL_MS) {
+      if (autoplayTimerId) {
+        clearTimeout(autoplayTimerId);
+        autoplayTimerId = 0;
+      }
+      if (!canAutoplay()) return;
+      autoplayTimerId = setTimeout(() => {
+        autoplayTimerId = 0;
+        if (!canAutoplay()) return;
+        stepCarousel(-1);
+        scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+      }, delayMs);
+    }
+
+    function pauseAutoplayTemporary(scheduleResume = true) {
+      clearAutoplayTimers();
+      if (scheduleResume && !userPaused) {
+        resumeTimerId = setTimeout(() => {
+          resumeTimerId = 0;
+          scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+        }, RESUME_INACTIVITY_MS);
+      }
+    }
+
+    function updateAutoplayButtonUI() {
+      if (!autoplayBtn) return;
+      const pausedState = userPaused || reducedMotion.matches || document.documentElement.dataset.mode === 'read';
+      autoplayBtn.classList.toggle('is-paused', pausedState);
+      autoplayBtn.setAttribute('aria-pressed', String(userPaused));
+      autoplayBtn.setAttribute(
+        'aria-label',
+        userPaused ? 'Resume automatic project rotation' : 'Pause automatic project rotation'
+      );
+      autoplayBtn.title = userPaused ? 'Resume automatic rotation' : 'Pause automatic rotation';
+      const iconEl = autoplayBtn.querySelector('.autoplay-icon');
+      const textEl = autoplayBtn.querySelector('.autoplay-text');
+      if (iconEl) iconEl.textContent = userPaused ? '▶' : '❚❚';
+      if (textEl) textEl.textContent = userPaused ? 'PLAY' : 'PAUSE';
+    }
+
+    function setUserPaused(paused) {
+      userPaused = Boolean(paused);
+      updateAutoplayButtonUI();
+      if (userPaused) {
+        clearAutoplayTimers();
+      } else {
+        scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+      }
+    }
+
+    if (autoplayBtn) {
+      autoplayBtn.addEventListener('click', () => setUserPaused(!userPaused));
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        stepCarousel(1);
+        pauseAutoplayTemporary(true);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        stepCarousel(-1);
+        pauseAutoplayTemporary(true);
+      });
+    }
 
     window.gokulHeroCarousel = {
-      next: () => stepCarousel(-1),
-      prev: () => stepCarousel(1),
+      next: () => {
+        stepCarousel(-1);
+        pauseAutoplayTemporary(true);
+      },
+      prev: () => {
+        stepCarousel(1);
+        pauseAutoplayTemporary(true);
+      },
       goTo: (idx) => {
-        const currentIdx = mod(Math.round(-targetOffset), total);
-        let diff = mod(idx, total) - currentIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
-        targetOffset -= diff;
-        kickAnimation();
-      }
+        goToIndex(idx);
+        pauseAutoplayTemporary(true);
+      },
+      pause: () => setUserPaused(true),
+      resume: () => setUserPaused(false),
+      toggleAutoplay: () => setUserPaused(!userPaused),
+      getState: () => ({
+        activeIndex: getActiveIndex(),
+        activeTitle: cards[getActiveIndex()]?.dataset.projectTitle || '',
+        userPaused,
+        isAutoplayActive: Boolean(autoplayTimerId),
+        canAutoplay: canAutoplay()
+      })
     };
 
     dots.forEach((dot, idx) => {
       dot.addEventListener('click', () => {
-        let currentIdx = mod(Math.round(-targetOffset), total);
-        let diff = idx - currentIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
-        targetOffset -= diff;
-        kickAnimation();
+        goToIndex(idx);
+        pauseAutoplayTemporary(true);
       });
     });
+
+    // Hover & Focus pause/resume
+    stage.addEventListener('pointerenter', () => {
+      isHovering = true;
+      clearAutoplayTimers();
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      isHovering = false;
+      scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+    });
+
+    stage.addEventListener('focusin', () => {
+      isFocusInside = true;
+      clearAutoplayTimers();
+    });
+
+    stage.addEventListener('focusout', (e) => {
+      if (!stage.contains(e.relatedTarget)) {
+        isFocusInside = false;
+        scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+      }
+    });
+
+    // Touch interaction on mobile
+    ring.addEventListener('touchstart', () => {
+      isTouching = true;
+      clearAutoplayTimers();
+    }, { passive: true });
+
+    ring.addEventListener('touchend', () => {
+      isTouching = false;
+      pauseAutoplayTemporary(true);
+    }, { passive: true });
+
+    // Sync active dot/label when user manually scrolls mobile deck
+    ring.addEventListener('scroll', () => {
+      if (window.innerWidth >= 768) return;
+      if (scrollSyncTimer) clearTimeout(scrollSyncTimer);
+      scrollSyncTimer = setTimeout(() => {
+        const ringCenter = ring.scrollLeft + ring.clientWidth / 2;
+        let closestIdx = 0;
+        let minDist = Infinity;
+        cards.forEach((card, idx) => {
+          const cardCenter = card.offsetLeft + card.clientWidth / 2;
+          const dist = Math.abs(cardCenter - ringCenter);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+        targetOffset = -closestIdx;
+        currentOffset = -closestIdx;
+        updateIndicator(closestIdx);
+      }, 90);
+    }, { passive: true });
 
     // Pointer drag-to-orbit on desktop/tablet
     ring.addEventListener('pointerdown', (e) => {
@@ -296,6 +495,7 @@
       dragStartX = e.clientX;
       dragStartOffset = targetOffset;
       ring.classList.add('is-dragging');
+      clearAutoplayTimers();
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -320,9 +520,9 @@
       ring.classList.remove('is-dragging');
       targetOffset = Math.round(targetOffset);
       kickAnimation();
+      pauseAutoplayTemporary(true);
     });
 
-    // Prevent accidental click navigation right after dragging
     cards.forEach((card) => {
       card.addEventListener('click', (e) => {
         if (dragMoved) {
@@ -337,14 +537,53 @@
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepCarousel(1);
+        pauseAutoplayTemporary(true);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepCarousel(-1);
+        pauseAutoplayTemporary(true);
       }
+    });
+
+    // Visibility, Read Mode, Reduced Motion & IntersectionObserver
+    if ('IntersectionObserver' in window) {
+      heroObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        isHeroVisible = Boolean(entry && entry.isIntersecting);
+        if (isHeroVisible) scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+        else clearAutoplayTimers();
+      }, { threshold: 0.25 });
+      heroObserver.observe(stage);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAutoplayTimers();
+      else scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+    });
+
+    reducedMotion.addEventListener('change', () => {
+      updateAutoplayButtonUI();
+      if (reducedMotion.matches) clearAutoplayTimers();
+      else scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+    });
+
+    const modeObserver = new MutationObserver(() => {
+      updateAutoplayButtonUI();
+      if (document.documentElement.dataset.mode === 'read') clearAutoplayTimers();
+      else scheduleNextAutoplay(AUTOPLAY_INTERVAL_MS);
+    });
+    modeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+
+    window.addEventListener('pagehide', () => {
+      clearAutoplayTimers();
+      if (heroObserver) heroObserver.disconnect();
+      modeObserver.disconnect();
     });
 
     window.addEventListener('resize', updateCards, { passive: true });
     updateCards();
+    updateAutoplayButtonUI();
+    scheduleNextAutoplay(INITIAL_DELAY_MS);
   }
 
   function initToolsPopover() {
@@ -418,7 +657,7 @@
     const inlineBtn = document.getElementById('hero-terminal-inline-btn');
     if (inlineBtn) {
       inlineBtn.addEventListener('click', () => {
-        if (typeof window.openTerminal === 'function') window.openTerminal();
+        if (typeof window.openTerminal === 'function') window.openTerminal(inlineBtn);
         else if (heroBtn) heroBtn.click();
       });
     }

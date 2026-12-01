@@ -23,7 +23,7 @@
 ---
 
 ## 3. Sections & Routes Refined
-- **Hero ([index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/index.html)):** Preserved warm sage/limestone/ivory/champagne backdrop, Crystal Core removal, and 5-card perspective carousel; added `fetchpriority="high"` on the center `AheadGuard AI` card and `decoding="async"` on all hero cards.
+- **Hero ([index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/index.html), [redesign.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/redesign.js)):** Preserved warm sage/limestone/ivory/champagne backdrop, Crystal Core removal, and 5-card perspective carousel; added `fetchpriority="high"` on the center `AheadGuard AI` card and `decoding="async"` on all hero cards. Added **automatic 5-project carousel rotation** (`1.5s` initial delay, `5s` interval, smooth exponential easing, `5s` inactivity resume after manual interaction) with an accessible **Play/Pause** toggle (`#carousel-autoplay-btn`), hover/focus/drag/touch pause, `IntersectionObserver` + `visibilitychange` + `prefers-reduced-motion` + `Read` mode guards, and genuine horizontal `scrollTo` card advancement on mobile (`< 768px`).
 - **Selected Work (`#work`):** Added `LIVE · 2026` status indicator (`.work-card-status`) and factual `Engineering:` contribution summary (`.work-card-contribution`) on all 5 project cards.
 - **Learn / Technical Index (`#stack` inside `#learn`):** Refined into 6 factual categories (`Programming Languages`, `Frontend Engineering`, `Backend & Databases`, `AI Application Dev`, `Creative Web & CV`, `Tools & Deployment`) with zero fabricated skill bars or percentages.
 - **Case Studies (`work/valtora/`, `work/lifehub/`, `work/teluguva/`, `work/devyatra/`):** Added genuine live product `.cs-screenshot-frame` figures right after the metadata grid to match `work/aheadguard/index.html`.
@@ -33,6 +33,8 @@
 ## 4. Files Modified
 - [index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/index.html)
 - [redesign.css](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/redesign.css)
+- [redesign.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/redesign.js)
+- [tests/e2e/browser-regression.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/tests/e2e/browser-regression.js)
 - [work/valtora/index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/work/valtora/index.html)
 - [work/lifehub/index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/work/lifehub/index.html)
 - [work/teluguva/index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/work/teluguva/index.html)

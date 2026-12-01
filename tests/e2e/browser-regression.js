@@ -411,10 +411,86 @@ server.listen(0, async () => {
       returnByValue: true,
       expression: `(() => ({
         cardsVisible: document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 5,
-        controlsVisible: Boolean(document.getElementById('carousel-next-btn'))
+        controlsVisible: Boolean(document.getElementById('carousel-next-btn')),
+        autoplayDisabledInReducedMotion: !window.gokulHeroCarousel.getState().canAutoplay
       }))()`
     });
     await send('Emulation.setEmulatedMedia', { features: [] });
+
+    // Autoplay lifecycle verification (initial state, pause/resume, hover, focus, 5-project loop, mobile scroll)
+    const autoplayStateInitial = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        window.gokulHeroCarousel.goTo(0);
+        window.gokulHeroCarousel.resume();
+        const st = window.gokulHeroCarousel.getState();
+        return {
+          startsAtAheadGuard: st.activeTitle === 'AheadGuard AI',
+          autoplayActive: st.isAutoplayActive && !st.userPaused
+        };
+      })()`
+    });
+
+    const autoplayControlsCheck = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const btn = document.getElementById('carousel-autoplay-btn');
+        const stage = document.querySelector('.avi-hero-stage');
+        btn.click();
+        const pausedState = window.gokulHeroCarousel.getState();
+        const pausedAria = btn.getAttribute('aria-pressed');
+        btn.click();
+        const resumedState = window.gokulHeroCarousel.getState();
+
+        stage.dispatchEvent(new Event('pointerenter'));
+        const hoverPaused = !window.gokulHeroCarousel.getState().canAutoplay;
+        stage.dispatchEvent(new Event('pointerleave'));
+        const hoverResumed = window.gokulHeroCarousel.getState().canAutoplay;
+
+        stage.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        const focusPaused = !window.gokulHeroCarousel.getState().canAutoplay;
+        stage.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+        const focusResumed = window.gokulHeroCarousel.getState().canAutoplay;
+
+        // Verify 5-project sequence + wrap-around to AheadGuard AI
+        const sequence = [];
+        window.gokulHeroCarousel.goTo(0);
+        for (let i = 0; i < 6; i++) {
+          sequence.push(window.gokulHeroCarousel.getState().activeTitle);
+          window.gokulHeroCarousel.next();
+        }
+
+        return {
+          pausedWorked: pausedState.userPaused && !pausedState.isAutoplayActive && pausedAria === 'true',
+          resumedWorked: !resumedState.userPaused && resumedState.isAutoplayActive,
+          hoverPaused,
+          hoverResumed,
+          focusPaused,
+          focusResumed,
+          sequence
+        };
+      })()`
+    });
+
+    // Mobile horizontal scroll movement check at 390x844
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await new Promise((r) => setTimeout(r, 250));
+    const mobileScrollCheck = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const ring = document.getElementById('hero-orbital-ring');
+        window.gokulHeroCarousel.goTo(0);
+        const beforeLeft = ring.scrollLeft;
+        window.gokulHeroCarousel.next();
+        return { beforeLeft, targetTitle: window.gokulHeroCarousel.getState().activeTitle };
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 450));
+    const mobileAfterLeft = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('hero-orbital-ring').scrollLeft`
+    });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
     results.interactions.carousel = {
       initial: carouselInitial.result.value,
@@ -423,7 +499,14 @@ server.listen(0, async () => {
       afterDot4: afterDot4.result.value,
       afterKey: afterKey.result.value,
       afterDrag: afterDrag.result.value,
-      reducedMotionOk: reducedMotionOk.result.value
+      reducedMotionOk: reducedMotionOk.result.value,
+      autoplayInitial: autoplayStateInitial.result.value,
+      autoplayControls: autoplayControlsCheck.result.value,
+      mobileScrollAutoplay: {
+        ...mobileScrollCheck.result.value,
+        afterLeft: mobileAfterLeft.result.value,
+        movedHorizontally: mobileAfterLeft.result.value > mobileScrollCheck.result.value.beforeLeft
+      }
     };
     results.interactions.gestureFixtures = gestureFixtureResult.result.value;
 
@@ -469,6 +552,105 @@ server.listen(0, async () => {
       })()`
     });
     results.interactions.terminalApiSuccess = apiSuccessCheck.result.value;
+
+    // Modal keyboard-focus lifecycle test
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        window.closeTerminal();
+        const btn = document.getElementById('hero-terminal-btn');
+        btn.focus();
+        btn.click();
+      })()`
+    });
+    const openFocus = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const overlay = document.getElementById('terminal-overlay');
+        const main = document.getElementById('main-content');
+        return {
+          activeId: document.activeElement?.id || '',
+          overlayOpen: overlay?.classList.contains('is-open') || false,
+          overlayAriaHidden: overlay?.getAttribute('aria-hidden'),
+          backgroundInert: Boolean(main?.inert)
+        };
+      })()`
+    });
+
+    // Tab from #terminal-input (last focusable) wraps to #term-btn-close (first focusable)
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const afterTab = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({ activeId: document.activeElement?.id || '', insideModal: Boolean(document.getElementById('terminal-overlay')?.contains(document.activeElement)) })`
+    });
+
+    // Shift+Tab from #term-btn-close wraps back to #terminal-input
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    const afterShiftTab = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({ activeId: document.activeElement?.id || '', insideModal: Boolean(document.getElementById('terminal-overlay')?.contains(document.activeElement)) })`
+    });
+
+    // Escape closes modal and restores focus to #hero-terminal-btn
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    const afterEsc = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const overlay = document.getElementById('terminal-overlay');
+        const main = document.getElementById('main-content');
+        return {
+          activeId: document.activeElement?.id || '',
+          overlayOpen: overlay?.classList.contains('is-open') || false,
+          overlayAriaHidden: overlay?.getAttribute('aria-hidden'),
+          backgroundInert: Boolean(main?.inert)
+        };
+      })()`
+    });
+
+    // Reopen and close via close button
+    await send('Runtime.evaluate', {
+      expression: `document.getElementById('hero-terminal-btn').click()`
+    });
+    const reopenFocusId = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.activeElement?.id || ''`
+    });
+    await send('Runtime.evaluate', {
+      expression: `document.getElementById('term-btn-close').click()`
+    });
+    const closeBtnRestoreId = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.activeElement?.id || ''`
+    });
+
+    const modalFocusOk =
+      openFocus.result.value.activeId === 'terminal-input' &&
+      openFocus.result.value.overlayOpen === true &&
+      openFocus.result.value.overlayAriaHidden === 'false' &&
+      openFocus.result.value.backgroundInert === true &&
+      afterTab.result.value.activeId === 'term-btn-close' &&
+      afterTab.result.value.insideModal === true &&
+      afterShiftTab.result.value.activeId === 'terminal-input' &&
+      afterShiftTab.result.value.insideModal === true &&
+      afterEsc.result.value.activeId === 'hero-terminal-btn' &&
+      afterEsc.result.value.overlayOpen === false &&
+      afterEsc.result.value.overlayAriaHidden === 'true' &&
+      afterEsc.result.value.backgroundInert === false &&
+      reopenFocusId.result.value === 'terminal-input' &&
+      closeBtnRestoreId.result.value === 'hero-terminal-btn';
+
+    results.interactions.modalFocus = {
+      passed: modalFocusOk,
+      openFocus: openFocus.result.value,
+      afterTab: afterTab.result.value,
+      afterShiftTab: afterShiftTab.result.value,
+      afterEsc: afterEsc.result.value,
+      reopenFocusId: reopenFocusId.result.value,
+      closeBtnRestoreId: closeBtnRestoreId.result.value
+    };
+    if (!modalFocusOk) process.exitCode = 1;
 
     results.consoleErrors = consoleErrors;
     console.log(JSON.stringify(results, null, 2));

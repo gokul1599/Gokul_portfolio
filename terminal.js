@@ -139,6 +139,86 @@
   let isAiPending = false;
   let isOpen = false;
   let lastActiveElement = null;
+  let savedBackgroundState = [];
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    const selectors = [
+      'button:not([disabled])',
+      'a[href]',
+      'input:not([disabled]):not([type="hidden"])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ].join(', ');
+    return Array.from(container.querySelectorAll(selectors)).filter((el) => {
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+  }
+
+  function setBackgroundInert(makeInert) {
+    const overlay = document.getElementById('terminal-overlay');
+    if (makeInert) {
+      savedBackgroundState = [];
+      Array.from(document.body.children).forEach((child) => {
+        if (child === overlay) return;
+        const tag = child.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+        savedBackgroundState.push({
+          el: child,
+          hadAriaHidden: child.hasAttribute('aria-hidden'),
+          ariaHiddenVal: child.getAttribute('aria-hidden'),
+          wasInert: Boolean(child.inert)
+        });
+        child.setAttribute('aria-hidden', 'true');
+        child.inert = true;
+      });
+    } else {
+      savedBackgroundState.forEach(({ el, hadAriaHidden, ariaHiddenVal, wasInert }) => {
+        if (!el || !el.isConnected) return;
+        if (hadAriaHidden) el.setAttribute('aria-hidden', ariaHiddenVal);
+        else el.removeAttribute('aria-hidden');
+        el.inert = wasInert;
+      });
+      savedBackgroundState = [];
+    }
+  }
+
+  function handleOverlayKeydown(e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeTerminal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const overlay = document.getElementById('terminal-overlay');
+      const input = document.getElementById('terminal-input');
+      // Allow shell tab-completion only when typing a non-empty command in #terminal-input without Shift
+      if (!e.shiftKey && document.activeElement === input && input && input.value.trim().length > 0) {
+        return;
+      }
+      const focusables = getFocusableElements(overlay);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !overlay.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !overlay.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
 
   // Build Terminal DOM
   function createTerminalDOM() {
@@ -150,6 +230,8 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Gokul Labs Developer Terminal');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
 
     overlay.innerHTML = `
       <div class="terminal-window">
@@ -194,6 +276,7 @@
             <span class="prompt-user">gokul</span><span class="prompt-at">@</span><span class="prompt-host">labs</span>:<span class="prompt-path">~</span><span class="prompt-sym">$</span>
           </div>
           <input type="text" class="terminal-input" id="terminal-input"
+                 aria-label="Terminal command input"
                  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                  placeholder="Type a command or ask a question...">
         </div>
@@ -211,6 +294,8 @@
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeTerminal();
     });
+
+    overlay.addEventListener('keydown', handleOverlayKeydown);
 
     input.addEventListener('keydown', handleInputKeydown);
 
@@ -259,8 +344,10 @@
         input.value = '';
       }
     } else if (e.key === 'Tab') {
-      e.preventDefault();
-      handleTabCompletion(input);
+      if (!e.shiftKey && input.value.trim().length > 0) {
+        e.preventDefault();
+        handleTabCompletion(input);
+      }
     } else if (e.key === 'Escape') {
       e.preventDefault();
       closeTerminal();
@@ -816,18 +903,25 @@
       .replace(/'/g, '&#039;');
   }
 
-  function openTerminal() {
+  function openTerminal(triggerEl) {
     createTerminalDOM();
     const overlay = document.getElementById('terminal-overlay');
     const input = document.getElementById('terminal-input');
     if (!overlay) return;
 
-    lastActiveElement = document.activeElement;
+    const activeTrigger = triggerEl && typeof triggerEl.focus === 'function'
+      ? triggerEl
+      : (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
+    lastActiveElement = activeTrigger;
+
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.inert = false;
+    setBackgroundInert(true);
     overlay.classList.add('is-open');
     isOpen = true;
 
     if (input) {
-      setTimeout(() => input.focus(), 50);
+      input.focus({ preventScroll: true });
     }
 
     if (window.GokulAudio) {
@@ -840,10 +934,15 @@
     if (!overlay || !isOpen) return;
 
     overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
     isOpen = false;
+    setBackgroundInert(false);
 
-    if (lastActiveElement && lastActiveElement.focus) {
-      lastActiveElement.focus();
+    const returnTarget = lastActiveElement;
+    lastActiveElement = null;
+    if (returnTarget && returnTarget.isConnected && typeof returnTarget.focus === 'function') {
+      returnTarget.focus({ preventScroll: true });
     }
   }
 
@@ -869,16 +968,17 @@
 
     // Wire trigger buttons
     const headerBtn = document.getElementById('terminal-trigger-btn');
-    if (headerBtn) headerBtn.addEventListener('click', openTerminal);
+    if (headerBtn) headerBtn.addEventListener('click', (e) => openTerminal(e.currentTarget));
 
     const heroBtn = document.getElementById('hero-terminal-btn');
-    if (heroBtn) heroBtn.addEventListener('click', openTerminal);
+    if (heroBtn) heroBtn.addEventListener('click', (e) => openTerminal(e.currentTarget));
 
     const mBtn = document.getElementById('m-btn-terminal');
     if (mBtn) {
-      mBtn.addEventListener('click', () => {
+      mBtn.addEventListener('click', (e) => {
+        const trigger = e.currentTarget;
         if (window.closeMobileMenu) window.closeMobileMenu();
-        openTerminal();
+        openTerminal(trigger);
       });
     }
   }

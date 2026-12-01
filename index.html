@@ -19,6 +19,10 @@
   <meta property="og:title" content="Gokul Karpurapu — AI Developer &amp; Product Builder">
   <meta property="og:description" content="I build software and digital products while exploring AI, engineering, and real-world problem solving. Creator of AheadGuard AI, VALTORA, LifeHub, Teluguva, and DevYatra.">
   <meta property="og:site_name" content="GOKUL LABS">
+  <meta property="og:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GOKUL LABS — Gokul Karpurapu, AI Developer and Product Builder">
   
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
@@ -27,9 +31,15 @@
   <meta name="twitter:url" content="https://gokul-labs.vercel.app">
   <meta name="twitter:title" content="Gokul Karpurapu — AI Developer &amp; Product Builder">
   <meta name="twitter:description" content="I build software and digital products while exploring AI, engineering, and real-world problem solving. Creator of AheadGuard AI, VALTORA, LifeHub, Teluguva, and DevYatra.">
+  <meta name="twitter:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
+  <meta name="twitter:image:alt" content="GOKUL LABS — Gokul Karpurapu, AI Developer and Product Builder">
 
   <!-- Modern Vector Favicon -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
 
   <!-- Editorial Typography Matrix: Instrument Serif, DM Sans, DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,11 +94,44 @@
       {
         "@type": "WebSite",
         "@id": "https://gokul-labs.vercel.app/#website",
-        "url": "https://gokul-labs.vercel.app",
+        "url": "https://gokul-labs.vercel.app/",
         "name": "GOKUL LABS",
-        "publisher": {
-          "@id": "https://gokul-labs.vercel.app/#person"
-        }
+        "publisher": { "@id": "https://gokul-labs.vercel.app/#person" }
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "AheadGuard AI",
+        "url": "https://aheadguard-ai.vercel.app/",
+        "author": { "@id": "https://gokul-labs.vercel.app/#person" },
+        "description": "Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests."
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "VALTORA",
+        "url": "https://valtora-swart.vercel.app/",
+        "author": { "@id": "https://gokul-labs.vercel.app/#person" },
+        "description": "Analytical AI co-founder transforming startup ideas into structured 12-module venture blueprints."
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "LifeHub",
+        "url": "https://lifehub-sage.vercel.app/",
+        "author": { "@id": "https://gokul-labs.vercel.app/#person" },
+        "description": "Unified personal productivity operating system consolidating habits, focus timers, tasks, and daily planning."
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Teluguva",
+        "url": "https://teluguva.vercel.app/",
+        "author": { "@id": "https://gokul-labs.vercel.app/#person" },
+        "description": "Bilingual English-to-Telugu translation, document OCR, and natural voice playback for families."
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "DevYatra / Templeora",
+        "url": "https://templeora.vercel.app/",
+        "author": { "@id": "https://gokul-labs.vercel.app/#person" },
+        "description": "Interactive geospatial atlas mapping Indian temples across 36 states and union territories."
       }
     ]
   }
@@ -330,6 +373,10 @@
               <button type="button" class="carousel-dot" aria-label="DevYatra" aria-pressed="false"></button>
             </div>
             <span class="carousel-active-label" id="carousel-active-label">01 / 05 — AheadGuard AI</span>
+            <button type="button" class="carousel-autoplay-btn" id="carousel-autoplay-btn" aria-label="Pause automatic project rotation" aria-pressed="false" title="Pause automatic rotation">
+              <span class="autoplay-icon" aria-hidden="true">❚❚</span>
+              <span class="autoplay-text">PAUSE</span>
+            </button>
           </div>
         </div>
       </div>
@@ -364,8 +411,8 @@
             <strong>Gokul Karpurapu</strong> — Exploring the intersection of AI, engineering, and product design to turn real problems into thoughtful digital experiences.
           </p>
           <div class="hero-cta-group">
-            <a href="#work" class="hero-link-cta">VIEW WORK <sup>01</sup></a>
-            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="hero-link-cta">RESUME <sup>02</sup></a>
+            <a href="#work" class="hero-link-cta is-primary">VIEW WORK <sup>01</sup></a>
+            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="hero-link-cta is-featured">VIEW RESUME <sup>02</sup></a>
             <button type="button" class="hero-link-cta" id="hero-terminal-btn" aria-label="Open Developer Terminal (Press ` or ~)">TERMINAL <sup>03</sup></button>
             <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="hero-link-cta">GITHUB <sup>04</sup></a>
             <a href="#contact" class="hero-link-cta">CONTACT ↓</a>
@@ -645,7 +692,7 @@
               <span class="pulse-beacon green" aria-hidden="true"></span>
               <span class="now-kicker">NOW</span>
             </div>
-            <span class="now-date" id="now-updated-date">OCTOBER 2026</span>
+            <span class="now-date" id="now-updated-date">DECEMBER 2026</span>
           </div>
 
           <div class="now-grid">
@@ -855,6 +902,10 @@
                   <span>VIEW RESUME</span>
                   <span aria-hidden="true">↗</span>
                 </a>
+                <a href="assets/resume/Gokul_Karpurapu_Resume_ATS.pdf" download="Gokul_Karpurapu_Resume_ATS.pdf" class="btn-secondary btn-resume-cta magnetic-btn">
+                  <span>ATS PDF</span>
+                  <span aria-hidden="true">↓</span>
+                </a>
                 <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-github-cta magnetic-btn">
                   <span>VIEW GITHUB</span>
                   <span aria-hidden="true">↗</span>
@@ -913,7 +964,7 @@
             <div class="bw-left">
               <h3 class="bw-title">BUILT WITH INTENTIONAL CRAFT.</h3>
               <p class="bw-desc">
-                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, responsive interactions, physically calculated Three.js illumination, and production edge deployment.
+                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, Canvas 2D warm editorial atmosphere, optional MediaPipe hand gestures, serverless AI integration, and production edge deployment.
               </p>
             </div>
             <div class="bw-right">
@@ -921,7 +972,7 @@
                 <span class="bw-tag">HTML5 Semantics</span>
                 <span class="bw-tag">Modern CSS Architecture</span>
                 <span class="bw-tag">Vanilla ES6+ JavaScript</span>
-                <span class="bw-tag">Three.js / WebGL</span>
+                <span class="bw-tag">Canvas 2D &amp; MediaPipe</span>
                 <span class="bw-tag">Local Data Registries</span>
                 <span class="bw-tag">Vercel Edge Platform</span>
               </div>
@@ -968,6 +1019,9 @@
           <a href="https://x.com/gokul_k_12" target="_blank" rel="noopener noreferrer">X</a>
           <a href="mailto:gokulkarpurapu@gmail.com">Email</a>
           <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer">Resume</a>
+          <a href="assets/resume/Gokul_Karpurapu_Resume_ATS.pdf" download="Gokul_Karpurapu_Resume_ATS.pdf">ATS PDF</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer">AheadGuard AI</a>
           <a href="https://valtora-swart.vercel.app/" target="_blank" rel="noopener noreferrer">Valtora</a>
           <a href="https://lifehub-sage.vercel.app/" target="_blank" rel="noopener noreferrer">LifeHub</a>
           <a href="https://teluguva.vercel.app" target="_blank" rel="noopener noreferrer">Teluguva</a>

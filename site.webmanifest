@@ -1,0 +1,21 @@
+{
+  "name": "GOKUL LABS — Gokul Karpurapu",
+  "short_name": "GOKUL LABS",
+  "description": "Engineering portfolio of Gokul Karpurapu — AI Developer & Product Builder.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F3F3F1",
+  "theme_color": "#F3F3F1",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

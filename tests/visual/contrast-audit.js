@@ -12,7 +12,8 @@ const routes = [
   '/work/valtora/index.html',
   '/work/lifehub/index.html',
   '/work/teluguva/index.html',
-  '/work/devyatra/index.html'
+  '/work/devyatra/index.html',
+  '/privacy.html'
 ];
 
 const mimeTypes = {

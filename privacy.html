@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy &amp; AI Transparency — GOKUL LABS</title>
+  <meta name="description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
+  <link rel="canonical" href="https://gokul-labs.vercel.app/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gokul-labs.vercel.app/privacy.html">
+  <meta property="og:title" content="Privacy &amp; AI Transparency — GOKUL LABS">
+  <meta property="og:description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
+  <meta property="og:site_name" content="GOKUL LABS">
+  <meta property="og:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy &amp; AI Transparency — GOKUL LABS">
+  <meta name="twitter:description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
+  <meta name="twitter:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
+  <meta name="theme-color" content="#F3F3F1">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F3F3F1;
+      --bg-surface: #FFFFFF;
+      --ink-primary: #111111;
+      --ink-secondary: #3D3D3D;
+      --ink-muted: #595959;
+      --accent-sage: #4B604F;
+      --border-hairline: rgba(17, 17, 17, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a:focus-visible { outline: 2px solid var(--accent-sage); outline-offset: 3px; }
+    .topbar {
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.5rem;
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+    .back-link {
+      font-family: "DM Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 56px 28px 88px;
+    }
+    .kicker {
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--accent-sage);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+    .lead {
+      font-size: 1.08rem;
+      color: var(--ink-secondary);
+      margin-bottom: 42px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.85rem;
+      margin-bottom: 12px;
+    }
+    p {
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+    ul {
+      padding-left: 20px;
+      color: var(--ink-secondary);
+    }
+    li { margin-bottom: 8px; }
+    code {
+      font-family: "DM Mono", monospace;
+      font-size: 0.88em;
+      background: #EAEAE6;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    footer {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 28px 48px;
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--ink-primary); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">GOKUL LABS.</a>
+    <a href="index.html" class="back-link">← BACK TO PORTFOLIO</a>
+  </header>
+
+  <main>
+    <div class="kicker">TRANSPARENCY &amp; DATA HANDLING</div>
+    <h1>Privacy &amp; AI Transparency</h1>
+    <p class="lead">
+      A plain-language summary of how optional camera gestures, the developer terminal AI assistant, and browser preferences behave in this portfolio.
+    </p>
+
+    <section aria-labelledby="camera-heading">
+      <h2 id="camera-heading">1. Optional Camera Gesture Navigation</h2>
+      <ul>
+        <li><strong>Explicit consent required:</strong> Camera access never starts automatically. It only activates after you open Tools → Gesture and click <em>Enable Gesture Control</em>.</li>
+        <li><strong>Local-only frame processing:</strong> Video frames are processed in your browser memory using MediaPipe Hands (model scripts are fetched from the jsDelivr CDN only after consent). No camera frames or images are uploaded to any server.</li>
+        <li><strong>Instant shutdown:</strong> Click <code>STOP CAMERA</code>, press <code>ESC</code>, switch tabs, or leave the page to immediately stop all media tracks and tracking loops.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="ai-heading">
+      <h2 id="ai-heading">2. Developer Terminal &amp; AI Assistant</h2>
+      <ul>
+        <li><strong>Request flow:</strong> Running <code>ask &lt;question&gt;</code> in the interactive terminal sends your message and up to 8 recent session turns to the portfolio's <code>POST /api/assistant</code> serverless endpoint.</li>
+        <li><strong>Configured AI providers:</strong> The serverless endpoint routes requests to the configured provider (OpenRouter or Groq) with API keys stored strictly in server-side environment variables.</li>
+        <li><strong>Local fallback:</strong> If the API endpoint is offline, rate-limited, or unconfigured, the terminal automatically falls back to a local client-side knowledge resolver without external network calls.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="storage-heading">
+      <h2 id="storage-heading">3. Browser Storage &amp; Third-Party Resources</h2>
+      <ul>
+        <li><strong>Preferences:</strong> Browser <code>localStorage</code> is used only to remember UI preferences such as audio mute state and Experience / Read mode.</li>
+        <li><strong>Fonts:</strong> Typography (<code>Instrument Serif</code>, <code>DM Sans</code>, <code>DM Mono</code>) is loaded from Google Fonts.</li>
+        <li><strong>Contact:</strong> Questions about this site can be sent directly to <a href="mailto:gokulkarpurapu@gmail.com">gokulkarpurapu@gmail.com</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>GOKUL LABS · LAST UPDATED DECEMBER 2026</span>
+    <span><a href="index.html">Return to Home</a></span>
+  </footer>
+</body>
+</html>

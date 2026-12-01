@@ -17,13 +17,14 @@
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.25s;
 }
 
 .terminal-overlay.is-open {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
 }
 
 .terminal-window {
@@ -272,6 +273,19 @@
   font-size: 13px;
   letter-spacing: 0.04em;
   caret-color: #a3e635;
+}
+
+.terminal-input:focus-visible {
+  outline: 2px solid #a3e635;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.terminal-dot:focus-visible,
+.term-chip:focus-visible,
+.terminal-body a:focus-visible {
+  outline: 2px solid #a3e635;
+  outline-offset: 2px;
 }
 
 .terminal-input::placeholder {

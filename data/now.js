@@ -4,13 +4,13 @@
  */
 
 const NOW_STATUS = {
-  lastUpdated: "OCTOBER 2026",
+  lastUpdated: "DECEMBER 2026",
   availability: "AVAILABLE FOR INTERNSHIPS & COLLABORATIONS",
   columns: [
     {
       label: "CURRENTLY BUILDING",
-      value: "AI/product experiences, productivity systems, language accessibility systems, and geospatial experiences.",
-      detail: "Iterating on Valtora venture blueprints, LifeHub daily workspace, Teluguva OCR, and DevYatra / Templeora sacred atlas."
+      value: "AI/product experiences, digital trust systems, productivity tools, language accessibility, and geospatial heritage atlases.",
+      detail: "Iterating on AheadGuard AI, Valtora venture blueprints, LifeHub daily workspace, Teluguva OCR, and DevYatra / Templeora."
     },
     {
       label: "CURRENTLY LEARNING",
