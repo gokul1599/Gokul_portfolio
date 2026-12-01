@@ -13,29 +13,56 @@ const PROVIDERS = {
 };
 
 const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
-const DEFAULT_OPENROUTER_MODEL = 'meta-llama/llama-3.3-70b-instruct';
-const REQUEST_TIMEOUT_MS = 8000; // 8-second hard cap
+const DEFAULT_OPENROUTER_MODEL = 'openrouter/free';
+const REQUEST_TIMEOUT_MS = 12000; // 12-second hard cap
+
+const SKILL_CATEGORY_LABELS = {
+  languages: 'Languages',
+  frontend: 'Frontend',
+  backend: 'Backend & Cloud',
+  ai_and_ml: 'AI & ML',
+  tools_and_devops: 'Tools & DevOps'
+};
+
+/**
+ * Formats a skill category key into a human-readable label.
+ * @param {string} key
+ * @returns {string}
+ */
+function formatSkillLabel(key) {
+  if (SKILL_CATEGORY_LABELS[key]) return SKILL_CATEGORY_LABELS[key];
+  return String(key)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 /**
  * Builds the canonical grounded system prompt with full portfolio facts.
+ * Resilient to missing or newly added skill categories.
+ * @param {object} [kb] - Optional knowledge base override (defaults to KNOWLEDGE_BASE)
  * @returns {string}
  */
-function buildSystemPrompt() {
-  const profile = KNOWLEDGE_BASE.profile;
-  const education = KNOWLEDGE_BASE.education
+function buildSystemPrompt(kb = KNOWLEDGE_BASE) {
+  const profile = kb.profile || {};
+  const contact = profile.contact || {};
+  const educationList = Array.isArray(kb.education) ? kb.education : [];
+  const education = educationList
     .map((e) => `- ${e.institution}: ${e.degree} (${e.status}). Focus: ${e.focus}`)
     .join('\n');
 
-  const skills = [
-    `Languages: ${KNOWLEDGE_BASE.skills.languages.join(', ')}`,
-    `Frontend: ${KNOWLEDGE_BASE.skills.frontend.join(', ')}`,
-    `Backend & Cloud: ${KNOWLEDGE_BASE.skills.backend.join(', ')}`,
-    `AI & Systems: ${KNOWLEDGE_BASE.skills.aiAndSystems.join(', ')}`
-  ].join('\n');
+  const skillsObj = kb.skills && typeof kb.skills === 'object' ? kb.skills : {};
+  const skills = Object.entries(skillsObj)
+    .filter(([, list]) => Array.isArray(list) && list.length > 0)
+    .map(([key, list]) => `${formatSkillLabel(key)}: ${list.join(', ')}`)
+    .join('\n');
 
-  const projects = KNOWLEDGE_BASE.projects
-    .map(
-      (p) => `### Project ${p.number}: ${p.name} (Slug: "${p.id}")
+  const projectList = Array.isArray(kb.projects) ? kb.projects : [];
+  const projects = projectList
+    .map((p) => {
+      const arch = Array.isArray(p.architecture) ? p.architecture : [];
+      const decisions = Array.isArray(p.engineeringDecisions) ? p.engineeringDecisions : [];
+      const stack = Array.isArray(p.stack) ? p.stack : [];
+      return `### Project ${p.number}: ${p.name} (Slug: "${p.id}")
 - Category: ${p.category} | Year: ${p.year}
 - Tagline: "${p.tagline}"
 - Live URL: ${p.liveUrl}
@@ -44,11 +71,11 @@ function buildSystemPrompt() {
 - Summary: ${p.summary}
 - Problem Solved: ${p.problem}
 - Core Architecture:
-${p.architecture.map((a) => `  * ${a}`).join('\n')}
+${arch.map((a) => `  * ${a}`).join('\n')}
 - Key Engineering Decisions:
-${p.engineeringDecisions.map((d) => `  * ${d}`).join('\n')}
-- Tech Stack: ${p.stack.join(', ')}`
-    )
+${decisions.map((d) => `  * ${d}`).join('\n')}
+- Tech Stack: ${stack.join(', ')}`;
+    })
     .join('\n\n');
 
   return `You are the official GOKUL LABS Portfolio AI Assistant, representing software engineer and product builder Gokul Karpurapu.
@@ -67,7 +94,7 @@ ${p.engineeringDecisions.map((d) => `  * ${d}`).join('\n')}
 - Core Philosophy: ${profile.philosophy}
 - Creative Narrative: ${profile.narrative}
 - Status: ${profile.availability}
-- Contact: Email: ${profile.contact.email} | GitHub: ${profile.contact.github} | LinkedIn: ${profile.contact.linkedin} | Twitter: ${profile.contact.twitter}
+- Contact: Email: ${contact.email || ''} | GitHub: ${contact.github || ''} | LinkedIn: ${contact.linkedin || ''} | Twitter: ${contact.twitter || ''}
 
 ## EDUCATION
 ${education}
@@ -164,10 +191,19 @@ function parseModelOutput(rawText) {
 
   try {
     const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Model JSON root must be an object');
+    }
+    const answerText = typeof parsed.answer === 'string' && parsed.answer.trim()
+      ? parsed.answer.trim()
+      : '';
+    if (!answerText) {
+      throw new Error('Model JSON missing non-empty answer');
+    }
     return {
-      answer: typeof parsed.answer === 'string' ? parsed.answer.trim() : String(parsed.answer || ''),
+      answer: answerText,
       relatedProjects: sanitizeRelatedProjects(parsed.relatedProjects),
-      confidence: ['high', 'medium', 'low'].includes(parsed.confidence) ? parsed.confidence : 'high'
+      confidence: ['high', 'medium', 'low'].includes(parsed.confidence) ? parsed.confidence : 'medium'
     };
   } catch (err) {
     // If JSON parsing fails, extract potential JSON substring
@@ -175,11 +211,13 @@ function parseModelOutput(rawText) {
     if (match) {
       try {
         const candidate = JSON.parse(match[0]);
-        return {
-          answer: typeof candidate.answer === 'string' ? candidate.answer.trim() : text,
-          relatedProjects: sanitizeRelatedProjects(candidate.relatedProjects),
-          confidence: ['high', 'medium', 'low'].includes(candidate.confidence) ? candidate.confidence : 'medium'
-        };
+        if (candidate && typeof candidate === 'object' && !Array.isArray(candidate) && typeof candidate.answer === 'string' && candidate.answer.trim()) {
+          return {
+            answer: candidate.answer.trim(),
+            relatedProjects: sanitizeRelatedProjects(candidate.relatedProjects),
+            confidence: ['high', 'medium', 'low'].includes(candidate.confidence) ? candidate.confidence : 'medium'
+          };
+        }
       } catch (innerErr) {
         // Fall back to returning clean raw text as answer
       }
@@ -229,7 +267,7 @@ async function callAIProvider(userMessage, history = []) {
     model: config.model,
     messages: messages,
     temperature: 0.3,
-    max_tokens: 800
+    max_tokens: 1600
   };
 
   if (config.provider === PROVIDERS.GROQ) {
@@ -240,7 +278,6 @@ async function callAIProvider(userMessage, history = []) {
     endpoint = 'https://openrouter.ai/api/v1/chat/completions';
     headers['HTTP-Referer'] = 'https://gokul-labs.vercel.app';
     headers['X-Title'] = 'GOKUL LABS Portfolio Assistant';
-    payload.response_format = { type: 'json_object' };
   }
 
   const controller = new AbortController();
@@ -257,16 +294,23 @@ async function callAIProvider(userMessage, history = []) {
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const errorBody = await response.text();
+      await response.text().catch(() => '');
       return {
         status: 'error',
         fallback: true,
-        error: `Provider ${config.provider} returned HTTP ${response.status}: ${errorBody.slice(0, 200)}`
+        error: `Provider ${config.provider} returned HTTP ${response.status}.`
       };
     }
 
     const data = await response.json();
     const rawContent = data.choices?.[0]?.message?.content;
+    if (!rawContent || typeof rawContent !== 'string' || !rawContent.trim()) {
+      return {
+        status: 'error',
+        fallback: true,
+        error: `Provider ${config.provider} returned empty response.`
+      };
+    }
     const parsed = parseModelOutput(rawContent);
 
     return {

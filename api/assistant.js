@@ -183,7 +183,7 @@ module.exports = async function handler(req, res) {
       JSON.stringify({
         status: providerResult.status,
         fallback: true,
-        error: providerResult.error || 'Provider communication failure.'
+        error: 'AI provider temporarily unavailable. Local fallback active.'
       })
     );
   } catch (err) {

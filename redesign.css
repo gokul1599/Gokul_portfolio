@@ -1,6 +1,6 @@
 /* ==========================================================================
-   GOKUL LABS — REFERENCE-ACCURATE EDITORIAL RECONSTRUCTION
-   Faithful visual & interaction system modeled on https://www.avivashishta.com/
+   GOKUL LABS — REFERENCE-ACCURATE EDITORIAL RECONSTRUCTION & WCAG 2.2 AA
+   Modeled on https://www.avivashishta.com/
    Warm Stone Paper (#F3F3F1) · Ink (#111111) · Instrument Serif + DM Sans + DM Mono
    ========================================================================== */
 
@@ -9,18 +9,19 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Authoritative Light Editorial Tokens (WCAG 2.2 AA Verified) */
   --bg-paper: #F3F3F1;
   --bg-surface: #FFFFFF;
   --bg-surface-soft: #EAEAE6;
   --ink-primary: #111111;
   --ink-secondary: #3D3D3D;
-  --ink-muted: #767676;
-  --border-hairline: rgba(17, 17, 17, 0.10);
-  --border-strong: rgba(17, 17, 17, 0.22);
+  --ink-muted: #595959;        /* >= 6.3:1 on #F3F3F1 and >= 7.0:1 on #FFFFFF */
+  --border-hairline: rgba(17, 17, 17, 0.12);
+  --border-strong: rgba(17, 17, 17, 0.26);
 
   --underline-blue: #2563EB;
   --underline-red: #DC2626;
-  --underline-amber: #F59E0B;
+  --underline-amber: #D97706;
   --underline-ink: #111111;
 
   --radius-stage: 18px;
@@ -29,7 +30,7 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Compatibility mappings for legacy selectors */
+  /* Compatibility mappings for legacy stylesheets on light surfaces */
   --bg-void: var(--bg-paper);
   --bg-base: var(--bg-surface);
   --bg-elevated: var(--bg-surface);
@@ -40,7 +41,23 @@
   --text-secondary: var(--ink-secondary);
   --text-muted: var(--ink-muted);
   --accent-primary: var(--ink-primary);
+  --lime: var(--ink-primary);
+  --lime-glow: rgba(17, 17, 17, 0.06);
   --border-fine: var(--border-hairline);
+  --border-subtle: var(--border-hairline);
+}
+
+/* Explicitly scoped dark-surface tokens for intentional dark UI previews & terminal */
+.project-browser-frame,
+.terminal-overlay,
+.terminal-window {
+  --text-pure: #FFFFFF;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #A1A9B8;
+  --ink-primary: #FFFFFF;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #A1A9B8;
 }
 
 /* ==========================================================================
@@ -115,7 +132,7 @@ body {
 .site-header .header-inner {
   max-width: 1400px !important;
   margin: 0 auto !important;
-  height: 58px !important;
+  height: 56px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -182,7 +199,6 @@ body {
   font-family: var(--font-serif);
   font-size: 18px;
   margin: 0 7px;
-  opacity: 0.6;
 }
 
 .nav-link {
@@ -213,7 +229,6 @@ body {
   position: relative;
 }
 
-/* Slash-separated Right Controls: Tools / Resume */
 .header-tools-wrap {
   position: relative;
   display: inline-flex;
@@ -243,7 +258,6 @@ body {
   color: var(--ink-muted);
   font-family: var(--font-serif);
   font-size: 18px;
-  opacity: 0.6;
 }
 
 .header-resume-btn {
@@ -323,6 +337,10 @@ body {
   text-align: left !important;
 }
 
+.tools-popover .mode-sparkle {
+  color: var(--ink-primary) !important;
+}
+
 .tools-popover button:hover {
   background: var(--bg-paper) !important;
 }
@@ -396,11 +414,11 @@ body {
 }
 
 /* ==========================================================================
-   3. HERO: ROUNDED ATMOSPHERIC STAGE + EDITORIAL STATEMENT + 3 KPI COLUMNS
+   3. HERO: UNIFIED ATMOSPHERIC STAGE + 3D CRYSTAL + ORBITAL RING + EDITORIAL FOOTER
    ========================================================================== */
 .section-hero {
-  padding: 6px 24px 28px !important;
-  min-height: calc(100svh - 58px) !important;
+  padding: 4px 24px 20px !important;
+  min-height: calc(100svh - 56px) !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
@@ -409,26 +427,25 @@ body {
   background: transparent !important;
 }
 
-/* Stage Container (Matches Avi's rounded sky/3D stage) */
+/* Unified Rounded Sky-to-Peach Atmospheric Stage (Matches Avi's full-width stage) */
 .avi-hero-stage {
   position: relative;
   width: 100%;
-  height: clamp(340px, 56vh, 520px);
+  height: clamp(320px, 54vh, 490px);
   border-radius: var(--radius-stage);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
   background:
     radial-gradient(ellipse 85% 65% at 50% 100%, #FAD6BE 0%, rgba(250, 214, 190, 0) 65%),
     radial-gradient(ellipse 70% 50% at 20% 20%, #8CB7E8 0%, transparent 65%),
-    linear-gradient(180deg, #74A8DF 0%, #A9C7E8 52%, #EED0C2 88%, #F6C8AE 100%);
+    linear-gradient(180deg, #6EA3DC 0%, #A9C7E8 52%, #EED0C2 88%, #F6C8AE 100%);
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: 1.32fr 0.68fr;
   align-items: center;
-  padding: 18px 28px;
-  gap: 16px;
+  padding: 16px 24px;
+  gap: 12px;
 }
 
-/* Curved 3D Orbital Product Strip inside the Stage */
 .stage-orbital-carousel {
   position: relative;
   width: 100%;
@@ -446,18 +463,19 @@ body {
   justify-content: center;
   gap: 12px;
   transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
 }
 
 .orbital-card {
   position: relative;
-  width: clamp(118px, 11vw, 152px);
-  height: clamp(185px, 26vh, 238px);
+  width: clamp(114px, 10.5vw, 148px);
+  height: clamp(180px, 25vh, 232px);
   border-radius: 12px;
   overflow: hidden;
   background: #141414;
   color: #FFFFFF;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 18px 36px -10px rgba(17, 17, 17, 0.35);
   display: flex;
   flex-direction: column;
@@ -485,12 +503,12 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.38;
+  opacity: 0.34;
   transition: opacity 0.3s ease;
 }
 
 .orbital-card:hover .orbital-card-bg {
-  opacity: 0.55;
+  opacity: 0.50;
 }
 
 .orbital-card-top {
@@ -502,7 +520,7 @@ body {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.90);
 }
 
 .orbital-card-bottom {
@@ -521,21 +539,22 @@ body {
 .orbital-card-tag {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.85);
   display: flex;
   justify-content: space-between;
 }
 
-/* Right side of stage: 3D Crystal Artifact */
+/* Transparent 3D Crystal Stage integrated directly on the sky canvas (NO dark grey box!) */
 .hero-artifact-hud {
   position: relative !important;
   width: 100% !important;
   height: 100% !important;
-  max-height: 460px !important;
+  max-height: 450px !important;
   border-radius: 14px !important;
-  background: rgba(17, 17, 17, 0.14) !important;
-  backdrop-filter: blur(6px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
   overflow: hidden !important;
   display: flex !important;
   align-items: center !important;
@@ -543,7 +562,7 @@ body {
 }
 
 .artifact-drag-hint {
-  background: rgba(243, 243, 241, 0.88) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   color: var(--ink-primary) !important;
   border: 1px solid var(--border-hairline) !important;
   font-family: var(--font-mono) !important;
@@ -552,36 +571,32 @@ body {
   border-radius: 999px !important;
 }
 
-.artifact-mode-selector {
-  background: rgba(243, 243, 241, 0.92) !important;
-  border: 1px solid var(--border-hairline) !important;
-  border-radius: 999px !important;
-  padding: 3px !important;
-  bottom: 26px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: auto !important;
-  max-width: calc(100% - 16px) !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  white-space: normal !important;
-  justify-content: center !important;
-  gap: 2px !important;
+.artifact-drag-hint .drag-hint-icon {
+  color: var(--ink-primary) !important;
 }
 
-.artifact-caption,
-.artifact-caption span {
-  color: rgba(17, 17, 17, 0.65) !important;
-  font-family: var(--font-mono) !important;
-  font-size: 9.5px !important;
-  bottom: 6px !important;
+.artifact-mode-selector {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 999px !important;
+  padding: 3px 5px !important;
+  bottom: 14px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: max-content !important;
+  max-width: calc(100% - 12px) !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  justify-content: center !important;
+  gap: 2px !important;
 }
 
 .artifact-mode-selector .mode-chip {
   color: var(--ink-secondary) !important;
   font-family: var(--font-mono) !important;
-  font-size: 9.5px !important;
-  padding: 4px 8px !important;
+  font-size: 9px !important;
+  padding: 4px 7px !important;
   border-radius: 999px !important;
   border: none !important;
   background: transparent !important;
@@ -592,20 +607,13 @@ body {
   color: #FFFFFF !important;
 }
 
-.artifact-caption {
-  color: rgba(255, 255, 255, 0.85) !important;
-  font-family: var(--font-mono) !important;
-  font-size: 9.5px !important;
-  bottom: 6px !important;
-}
-
-/* Bottom Editorial Statement Row (Matches Avi's Instrument Serif Statement + 3 Stat Columns) */
+/* Bottom Editorial Statement Row */
 .hero-editorial-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(260px, 0.62fr);
   align-items: end;
-  gap: 28px;
-  padding: 20px 4px 8px;
+  gap: 24px;
+  padding: 16px 4px 4px;
 }
 
 .hero-meta-kicker {
@@ -616,7 +624,7 @@ body {
   font-size: 11px !important;
   letter-spacing: 0.08em !important;
   color: var(--ink-muted) !important;
-  margin-bottom: 6px !important;
+  margin-bottom: 4px !important;
   opacity: 1 !important;
 }
 
@@ -629,18 +637,12 @@ body {
 .hero-badge,
 .section-idx,
 .section-number,
+.section-tag,
 .doctrine-node,
-.doctrine-node.highlight,
+.doctrine-arrow,
 .contact-doctrine .highlight {
   color: var(--ink-muted) !important;
   -webkit-text-fill-color: var(--ink-muted) !important;
-}
-
-.copy-email-btn,
-.btn-copy-email {
-  background: var(--bg-paper) !important;
-  color: var(--ink-primary) !important;
-  border: 1px solid var(--border-hairline) !important;
 }
 
 .doctrine-node.highlight {
@@ -664,17 +666,17 @@ body {
   font-weight: 500 !important;
   letter-spacing: 0.14em !important;
   color: var(--ink-muted) !important;
-  margin: 0 0 6px !important;
+  margin: 0 0 4px !important;
 }
 
 .hero-headline {
   font-family: var(--font-serif) !important;
   font-size: clamp(2.1rem, 3.6vw, 3.24rem) !important;
   font-weight: 400 !important;
-  line-height: 1.1 !important;
+  line-height: 1.08 !important;
   letter-spacing: -0.02em !important;
   color: var(--ink-primary) !important;
-  margin: 0 0 10px !important;
+  margin: 0 0 8px !important;
 }
 
 .hero-headline br {
@@ -693,11 +695,11 @@ body {
 
 .hero-subtext {
   font-family: var(--font-sans) !important;
-  font-size: 15.5px !important;
-  line-height: 1.55 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
   color: var(--ink-secondary) !important;
   max-width: 62ch !important;
-  margin: 0 0 8px !important;
+  margin: 0 0 6px !important;
 }
 
 .hero-inline-meta {
@@ -705,7 +707,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .studio-availability {
@@ -722,7 +724,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #16A34A;
+  background: #15803D;
 }
 
 .hero-doctrine-strip {
@@ -734,7 +736,7 @@ body {
   padding: 0 !important;
 }
 
-/* Colored-underline editorial CTAs matching Avi's 01-04 links */
+/* Colored-underline editorial CTAs */
 .hero-cta-group {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -825,13 +827,22 @@ body {
     transform: none !important;
   }
   .hero-artifact-hud {
-    height: 310px !important;
+    height: 300px !important;
   }
   .hero-artifact-hud canvas {
+    width: 100% !important;
+    height: 100% !important;
     max-width: 100% !important;
     margin: 0 auto !important;
   }
   .artifact-mode-selector {
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-wrap: wrap !important;
+    white-space: normal !important;
     border-radius: 14px !important;
   }
   .hero-editorial-footer {
@@ -847,7 +858,7 @@ body {
 }
 
 /* ==========================================================================
-   4. ALL CONTENT SECTIONS ON #F3F3F1 PAPER (WORK, LAB, ABOUT, STACK, JOURNEY, CONTACT)
+   4. ALL CONTENT SECTIONS ON #F3F3F1 PAPER + ZERO LIME / ZERO BLACK-ON-DARK
    ========================================================================== */
 .selected-index {
   max-width: 1400px !important;
@@ -861,6 +872,11 @@ body {
 .selected-index a {
   color: var(--ink-primary) !important;
   border-color: var(--border-hairline) !important;
+}
+
+.selected-index a span,
+.selected-index .index-intro span {
+  color: var(--ink-muted) !important;
 }
 
 .selected-index a:hover {
@@ -888,10 +904,13 @@ body {
 }
 
 .section-heading .gradient-text,
-.section-heading .gradient-text-cyan {
-  color: var(--ink-muted) !important;
-  -webkit-text-fill-color: var(--ink-muted) !important;
-  font-style: italic !important;
+.section-heading .gradient-text-cyan,
+.gradient-text,
+.gradient-text-cyan,
+.headline-gradient {
+  color: var(--ink-secondary) !important;
+  -webkit-text-fill-color: var(--ink-secondary) !important;
+  background: none !important;
 }
 
 .section-subtext,
@@ -904,6 +923,11 @@ body {
   border: 1px solid var(--border-hairline) !important;
   color: var(--ink-primary) !important;
   border-radius: 999px !important;
+}
+
+.work-counter-pill .counter-active {
+  color: var(--ink-primary) !important;
+  font-weight: 700 !important;
 }
 
 .project-nav-dock {
@@ -920,6 +944,11 @@ body {
   transition: transform 0.28s var(--ease-out), border-color 0.2s ease !important;
 }
 
+.project-card::before,
+.project-card::after {
+  color: var(--ink-muted) !important;
+}
+
 .project-card:hover {
   transform: translateY(-3px) !important;
   border-color: var(--border-strong) !important;
@@ -932,8 +961,15 @@ body {
   color: var(--ink-primary) !important;
 }
 
+.project-brand-mark {
+  background: var(--bg-paper) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+}
+
 .project-subtitle,
-.project-number-badge {
+.project-number-badge,
+.project-year {
   color: var(--ink-muted) !important;
   background: var(--bg-paper) !important;
   border-color: var(--border-hairline) !important;
@@ -963,6 +999,139 @@ body {
   color: #FFFFFF !important;
   border: 1px solid var(--ink-primary) !important;
   border-radius: 999px !important;
+  white-space: nowrap !important;
+}
+
+/* ==========================================================================
+   4B. HIGH-CONTRAST DARK PRODUCT PREVIEW SYSTEM (VALTORA, LIFEHUB, TELUGUVA, DEVYATRA)
+   Ensures WCAG 2.2 AA readability for every label, description, metric, and step
+   ========================================================================== */
+.project-browser-frame {
+  --preview-bg: #11151D;
+  --preview-surface: #171D27;
+  --preview-text: #F8FAFC;
+  --preview-secondary: #E2E8F0;
+  --preview-muted: #CBD5E1;
+  --preview-border: #354052;
+  background: var(--preview-bg) !important;
+  border-color: var(--preview-border) !important;
+}
+
+.project-browser-frame .browser-chrome {
+  background: #0B0E14 !important;
+  border-bottom: 1px solid var(--preview-border) !important;
+}
+
+.project-browser-frame .chrome-title {
+  color: var(--preview-secondary) !important;
+}
+
+.project-browser-frame .chrome-badge {
+  color: #E2E8F0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--preview-border) !important;
+}
+
+/* VALTORA Preview Readability */
+.valtora-product-ui {
+  background: var(--preview-bg) !important;
+  color: var(--preview-text) !important;
+}
+.valtora-product-ui .vui-card {
+  background: var(--preview-surface) !important;
+  border: 1px solid var(--preview-border) !important;
+}
+.valtora-product-ui .vui-brand-text,
+.valtora-product-ui .vui-headline,
+.valtora-product-ui .vui-m-val {
+  color: var(--preview-text) !important;
+}
+.valtora-product-ui .vui-nav-links span,
+.valtora-product-ui .vui-hero-desc,
+.valtora-product-ui .vui-m-label,
+.valtora-product-ui .vui-card-body,
+.valtora-product-ui .vui-r-step {
+  color: var(--preview-secondary) !important;
+  opacity: 1 !important;
+}
+.valtora-product-ui .vui-head-label,
+.valtora-product-ui .vui-disclaimer {
+  color: var(--preview-muted) !important;
+  border-color: var(--preview-border) !important;
+}
+.valtora-product-ui .vui-bar-track {
+  background: #273142 !important;
+}
+
+/* LifeHub Preview Readability */
+.lifehub-product-ui {
+  background: var(--preview-bg) !important;
+  color: var(--preview-text) !important;
+}
+.lifehub-product-ui .lhui-task,
+.lifehub-product-ui .lhui-widget,
+.lifehub-product-ui .lhui-card {
+  background: var(--preview-surface) !important;
+  border-color: var(--preview-border) !important;
+}
+.lifehub-product-ui * {
+  opacity: 1;
+}
+.lifehub-product-ui .lhui-task-text,
+.lifehub-product-ui .lhui-widget-val,
+.lifehub-product-ui .lhui-time {
+  color: var(--preview-text) !important;
+}
+.lifehub-product-ui .lhui-sub,
+.lifehub-product-ui .lhui-widget-label,
+.lifehub-product-ui .lhui-task.done .lhui-task-text,
+.lifehub-product-ui span,
+.lifehub-product-ui div {
+  color: var(--preview-secondary);
+}
+
+/* Teluguva Preview Readability */
+.teluguva-product-ui {
+  background: var(--preview-bg) !important;
+  color: var(--preview-text) !important;
+}
+.teluguva-product-ui .tui-panel,
+.teluguva-product-ui .tui-card,
+.teluguva-product-ui .tui-box {
+  background: var(--preview-surface) !important;
+  border-color: var(--preview-border) !important;
+}
+.teluguva-product-ui .tui-label,
+.teluguva-product-ui .tui-flow-step,
+.teluguva-product-ui .tui-font-btn,
+.teluguva-product-ui p,
+.teluguva-product-ui span {
+  color: var(--preview-secondary) !important;
+}
+
+/* DevYatra Preview Readability */
+.devyatra-product-ui {
+  background: var(--preview-bg) !important;
+  color: var(--preview-text) !important;
+}
+.devyatra-product-ui .dui-cat-pill,
+.devyatra-product-ui .dui-place-item,
+.devyatra-product-ui .dui-detail-card,
+.devyatra-product-ui .dui-meta-box {
+  background: var(--preview-surface) !important;
+  border-color: var(--preview-border) !important;
+}
+.devyatra-product-ui .dui-place-sub,
+.devyatra-product-ui .dui-meta-label,
+.devyatra-product-ui .dui-desc,
+.devyatra-product-ui .dui-cat-pill,
+.devyatra-product-ui li {
+  color: var(--preview-secondary) !important;
+}
+.devyatra-product-ui .dui-place-title,
+.devyatra-product-ui .dui-meta-val,
+.devyatra-product-ui h4 {
+  color: var(--preview-text) !important;
 }
 
 .project-cta-group .btn-source,
@@ -973,7 +1142,11 @@ body {
   border-radius: 999px !important;
 }
 
-/* Lab, About, Stack, Journey, Contact */
+.project-cta-group .inspect-icon {
+  color: var(--ink-primary) !important;
+}
+
+/* Lab, About, Stack, Journey, NOW, Contact — Unified Light Surface System */
 .lab-module-card,
 .about-philosophy-box,
 .about-philosophy-card,
@@ -984,6 +1157,16 @@ body {
 .stack-category-card,
 .timeline-card,
 .now-card,
+.now-col,
+.now-panel,
+.now-status-bar,
+.now-header,
+.now-grid,
+.doctrine-banner,
+.doctrine-card,
+.doctrine-box,
+.work-statement-banner,
+.build-with-box,
 .contact-card {
   background: var(--bg-surface) !important;
   color: var(--ink-primary) !important;
@@ -992,28 +1175,44 @@ body {
   box-shadow: 0 10px 28px -16px rgba(17, 17, 17, 0.07) !important;
 }
 
-.about-name,
-.about-lead,
-.edu-title,
-.edu-school,
-.cat-title,
-.timeline-card h3,
-.now-card-title,
-.contact-heading,
-.contact-headline,
-.contact-title {
-  font-family: var(--font-serif) !important;
-  font-weight: 400 !important;
+.section-anchor-btn,
+.section-anchor-link,
+.doctrine-next-anchor,
+.anchor-pill,
+.bw-source-btn,
+.bw-badge,
+.built-with-section a,
+.studio-source-btn {
+  background: var(--bg-surface) !important;
   color: var(--ink-primary) !important;
-  -webkit-text-fill-color: var(--ink-primary) !important;
-  background: none !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 999px !important;
 }
 
-.gradient-text,
-.gradient-text-cyan,
-.headline-gradient {
-  background: none !important;
-  -webkit-text-fill-color: var(--ink-primary) !important;
+.section-anchor-btn span,
+.section-anchor-link span,
+.doctrine-next-anchor span,
+.bw-badge span,
+.built-with-section a span,
+.bw-source-btn span,
+.studio-source-btn span,
+.profile-role,
+.edu-date,
+.box-kicker,
+.cat-num,
+.entry-kicker,
+.spine-dot.star,
+.now-kicker,
+.now-date,
+.doctrine-heading,
+.doctrine-tag,
+.doctrine-text {
+  color: var(--ink-secondary) !important;
+}
+
+.doctrine-heading,
+.now-kicker,
+.cat-num {
   color: var(--ink-primary) !important;
 }
 
@@ -1030,6 +1229,59 @@ body {
   box-shadow: none !important;
 }
 
+.about-name,
+.about-lead,
+.edu-title,
+.edu-school,
+.cat-title,
+.timeline-card h3,
+.now-card-title,
+.now-col-val,
+.contact-heading,
+.contact-headline,
+.contact-title {
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+  color: var(--ink-primary) !important;
+  -webkit-text-fill-color: var(--ink-primary) !important;
+  background: none !important;
+}
+
+.about-body,
+.edu-desc,
+.edu-period,
+.timeline-card p,
+.now-card-desc,
+.now-col-detail,
+.now-col-label,
+.bw-desc,
+.bw-id,
+.contact-subtext {
+  color: var(--ink-secondary) !important;
+}
+
+.now-col-label,
+.bw-id {
+  color: var(--ink-muted) !important;
+}
+
+.flow-pill.highlight,
+.ft-logo,
+.studio-source-btn,
+.studio-source-btn span,
+.build-with-box span {
+  color: var(--ink-primary) !important;
+  background: var(--bg-paper) !important;
+  border-color: var(--border-hairline) !important;
+}
+
+.copy-email-btn,
+.btn-copy-email {
+  background: var(--bg-paper) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+}
+
 .contact-card .btn-primary,
 .contact-actions .btn-primary {
   background: var(--ink-primary) !important;
@@ -1044,15 +1296,6 @@ body {
   color: var(--ink-primary) !important;
   border: 1px solid var(--border-hairline) !important;
   border-radius: 999px !important;
-}
-
-.about-body,
-.edu-desc,
-.edu-period,
-.timeline-card p,
-.now-card-desc,
-.contact-subtext {
-  color: var(--ink-secondary) !important;
 }
 
 .tech-row {
@@ -1085,23 +1328,64 @@ body {
   border: 1px solid var(--border-hairline) !important;
 }
 
-/* Case Studies */
+/* ==========================================================================
+   5. STANDALONE CASE STUDIES (/work/*/index.html) — FULL LIGHT PAPER CONTRAST
+   ========================================================================== */
 body.case-study-page {
   background: var(--bg-paper) !important;
   color: var(--ink-primary) !important;
 }
 
+.case-study-page .cs-nav,
+.case-study-page header {
+  background: rgba(243, 243, 241, 0.94) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+}
+
+.case-study-page .cs-nav a,
+.case-study-page .cs-name,
+.case-study-page .arr {
+  color: var(--ink-primary) !important;
+}
+
 .case-study-page h1,
 .case-study-page h2,
-.case-study-page h3 {
+.case-study-page h3,
+.case-study-page .n-title,
+.case-study-page th,
+.case-study-page td {
   font-family: var(--font-serif) !important;
   font-weight: 400 !important;
   color: var(--ink-primary) !important;
 }
 
 .case-study-page p,
-.case-study-page li {
+.case-study-page li,
+.case-study-page .n-desc,
+.case-study-page .tier-desc {
   color: var(--ink-secondary) !important;
+}
+
+.case-study-page .cs-kicker,
+.case-study-page .cs-category,
+.case-study-page .m-lbl,
+.case-study-page .cs-num,
+.case-study-page .n-step,
+.case-study-page .cs-flow-arr {
+  color: var(--ink-muted) !important;
+}
+
+.case-study-page .m-val.green,
+.case-study-page .integration-status-pill {
+  color: #166534 !important;
+  background: #DCFCE7 !important;
+  border-color: #86EFAC !important;
+}
+
+.case-study-page .disclaimer-banner {
+  color: #92400E !important;
+  background: #FEF3C7 !important;
+  border-color: #FCD34D !important;
 }
 
 .case-study-page .cs-card,
@@ -1109,10 +1393,68 @@ body.case-study-page {
 .case-study-page .decision-card,
 .case-study-page .challenge-card,
 .case-study-page .meta-card,
-.case-study-page .cs-section-card {
+.case-study-page .cs-section-card,
+.case-study-page .cs-flow-node,
+.case-study-page .cs-tier-card,
+.case-study-page .risk-tier-card,
+.case-study-page .tier-card,
+.case-study-page .tier-box,
+.case-study-page .risk-tier-grid > div,
+.case-study-page .cs-tier,
+.case-study-page .cs-grid-2 > div,
+.case-study-page .cs-box,
+.case-study-page .cs-panel,
+.case-study-page .cs-decision-card,
+.case-study-page .cs-challenge-card,
+.case-study-page .cs-arch-card,
+.case-study-page .cs-meta-grid,
+.case-study-page .cs-screenshot-caption,
+.case-study-page table {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-hairline) !important;
   border-radius: var(--radius-card) !important;
+}
+
+.case-study-page .tier-high .tier-name { color: #B91C1C !important; }
+.case-study-page .tier-suspicious .tier-name { color: #92400E !important; }
+.case-study-page .tier-unknown .tier-name { color: #475569 !important; }
+.case-study-page .tier-low .tier-name { color: #166534 !important; }
+
+.case-study-page .cs-badge,
+.case-study-page .cs-badge.lime,
+.case-study-page .a-badge {
+  background: var(--bg-surface-soft) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+}
+
+.case-study-page .cs-screenshot-caption,
+.case-study-page .cs-screenshot-caption span {
+  color: var(--ink-secondary) !important;
+}
+
+.case-study-page .cs-action-btn {
+  background: var(--bg-surface) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 999px !important;
+}
+
+.case-study-page .cs-action-btn.primary,
+.case-study-page .cs-action-btn.primary.lime,
+.case-study-page .cs-action-btn.primary *,
+.case-study-page .cs-action-btn.primary.lime *,
+.case-study-page .cs-footer-actions .btn-primary,
+.case-study-page .cs-footer-actions .btn-primary * {
+  background: var(--ink-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--ink-primary) !important;
+}
+
+.terminal-overlay .terminal-esc-hint,
+.terminal-overlay .prompt-prefix,
+.terminal-overlay .prompt-at {
+  color: #CBD5E1 !important;
 }
 
 @media (max-width: 640px) {

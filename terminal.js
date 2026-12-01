@@ -117,12 +117,26 @@
     { name: 'status', desc: 'Real-time telemetry (3D mode, audio, WebGL)' },
     { name: 'mode <name>', desc: 'Switch 3D mode: harmonic | core | neural | orbit' },
     { name: 'audio <on|off>', desc: 'Toggle procedural Web Audio SFX' },
-    { name: 'ask <query>', desc: 'Query Gokul\'s verified portfolio knowledge base' },
+    { name: 'ask <query>', desc: 'Ask the AI portfolio assistant (with local fallback)' },
+    { name: 'forget', desc: 'Clear AI assistant conversation context' },
     { name: 'clear', desc: 'Clear the terminal output screen' }
   ];
 
+  const APPROVED_PROJECT_MAP = Object.freeze({
+    aheadguard: { name: 'AheadGuard AI', caseStudy: 'work/aheadguard/index.html' },
+    valtora: { name: 'VALTORA', caseStudy: 'work/valtora/index.html' },
+    lifehub: { name: 'LifeHub', caseStudy: 'work/lifehub/index.html' },
+    teluguva: { name: 'Teluguva', caseStudy: 'work/teluguva/index.html' },
+    devyatra: { name: 'DevYatra / Templeora', caseStudy: 'work/devyatra/index.html' }
+  });
+  const VALID_CONFIDENCE = ['high', 'medium', 'low'];
+  const MAX_AI_HISTORY = 8;
+  const CLIENT_TIMEOUT_MS = 14000;
+
   let commandHistory = [];
   let historyIndex = -1;
+  let aiHistory = [];
+  let isAiPending = false;
   let isOpen = false;
   let lastActiveElement = null;
 
@@ -507,9 +521,15 @@
         return;
       }
 
-      case 'ask': {
-        resultHtml = handleGroundedQuery(args);
+      case 'forget': {
+        aiHistory = [];
+        resultHtml = `<div class="term-cmd-result"><span class="term-highlight">Conversation context cleared.</span> Starting fresh.</div>`;
         break;
+      }
+
+      case 'ask': {
+        handleAskCommand(raw, args);
+        return;
       }
 
       default: {
@@ -534,6 +554,140 @@
     `;
 
     printOutput(echoHtml);
+  }
+
+  function printOutputNode(htmlContent) {
+    const body = document.getElementById('term-body');
+    if (!body) return null;
+
+    const entry = document.createElement('div');
+    entry.className = 'term-history-entry';
+    entry.innerHTML = htmlContent;
+    body.appendChild(entry);
+    body.scrollTop = body.scrollHeight;
+    return entry;
+  }
+
+  function formatAiAnswerHtml(data) {
+    const safeAnswer = escapeHtml(data.answer.trim()).replace(/\n/g, '<br>');
+
+    const slugs = Array.isArray(data.relatedProjects) ? data.relatedProjects : [];
+    const approved = Array.from(new Set(slugs.map((s) => String(s).toLowerCase().trim())))
+      .filter((s) => Object.prototype.hasOwnProperty.call(APPROVED_PROJECT_MAP, s));
+
+    let relatedHtml = '';
+    if (approved.length > 0) {
+      const links = approved
+        .map((slug) => {
+          const info = APPROVED_PROJECT_MAP[slug];
+          return `<a href="${escapeHtml(info.caseStudy)}" class="term-url">${escapeHtml(info.name)} ↗</a>`;
+        })
+        .join(' · ');
+      relatedHtml = `<br><br><span class="term-dim">Related project${approved.length > 1 ? 's' : ''}:</span> ${links}`;
+    }
+
+    const metaParts = [];
+    if (typeof data.confidence === 'string' && VALID_CONFIDENCE.includes(data.confidence.toLowerCase())) {
+      const conf = data.confidence.toLowerCase();
+      metaParts.push(`Confidence: ${escapeHtml(conf.charAt(0).toUpperCase() + conf.slice(1))}`);
+    }
+    if (typeof data.provider === 'string' && data.provider.trim()) {
+      const prov = data.provider.trim();
+      metaParts.push(`Provider: ${escapeHtml(prov.charAt(0).toUpperCase() + prov.slice(1))}`);
+    }
+
+    const metaHtml = metaParts.length > 0
+      ? `<br><span class="term-dim">${metaParts.join(' · ')}</span>`
+      : '';
+
+    return `<div class="term-cmd-result">${safeAnswer}${relatedHtml}${metaHtml}</div>`;
+  }
+
+  async function handleAskCommand(raw, query) {
+    const trimmedQuery = (query || '').trim();
+    const echoHtml = `
+      <div class="term-cmd-echo">
+        <span class="prompt-user">gokul</span><span class="prompt-at">@</span><span class="prompt-host">labs</span>:<span class="prompt-path">~</span><span class="prompt-sym">$</span>
+        <span>${escapeHtml(raw)}</span>
+      </div>
+    `;
+
+    if (!trimmedQuery) {
+      if (window.GokulAudio) window.GokulAudio.play('terminalReturn');
+      printOutput(`${echoHtml}${handleGroundedQuery('')}`);
+      return;
+    }
+
+    if (isAiPending) {
+      if (window.GokulAudio) window.GokulAudio.play('terminalError');
+      printOutput(`${echoHtml}<div class="term-cmd-result term-dim">[AI ASSISTANT] A request is already in progress. Please wait.</div>`);
+      return;
+    }
+
+    isAiPending = true;
+    const entry = printOutputNode(`${echoHtml}<div class="term-cmd-result term-dim" data-ai-loading="true">[AI ASSISTANT] Thinking...</div>`);
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS) : null;
+
+    const boundedMessage = trimmedQuery.slice(0, 1000);
+    const boundedHistory = aiHistory.slice(-MAX_AI_HISTORY).map((item) => ({
+      role: item.role,
+      content: String(item.content || '').slice(0, 1000)
+    }));
+
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: boundedMessage,
+          history: boundedHistory
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+
+      if (timer) clearTimeout(timer);
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (parseErr) {
+        data = null;
+      }
+
+      if (
+        response.ok &&
+        data &&
+        data.status === 'success' &&
+        typeof data.answer === 'string' &&
+        data.answer.trim().length > 0
+      ) {
+        aiHistory.push({ role: 'user', content: boundedMessage });
+        aiHistory.push({ role: 'assistant', content: data.answer.trim().slice(0, 1000) });
+        if (aiHistory.length > MAX_AI_HISTORY) {
+          aiHistory = aiHistory.slice(-MAX_AI_HISTORY);
+        }
+
+        if (window.GokulAudio) window.GokulAudio.play('terminalReturn');
+        const rendered = formatAiAnswerHtml(data);
+        if (entry) entry.innerHTML = `${echoHtml}${rendered}`;
+        else printOutput(`${echoHtml}${rendered}`);
+      } else {
+        throw new Error('FALLBACK_REQUIRED');
+      }
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (window.GokulAudio) window.GokulAudio.play('terminalReturn');
+      const fallbackHtml = handleGroundedQuery(trimmedQuery);
+      const taggedFallback = `${fallbackHtml}<div class="term-dim" style="margin-top:6px;font-size:11px;">[Local Knowledge Engine]</div>`;
+      if (entry) entry.innerHTML = `${echoHtml}${taggedFallback}`;
+      else printOutput(`${echoHtml}${taggedFallback}`);
+    } finally {
+      isAiPending = false;
+      const body = document.getElementById('term-body');
+      if (body) body.scrollTop = body.scrollHeight;
+    }
   }
 
   // Grounded AI Query Resolver (Zero Hallucinations)

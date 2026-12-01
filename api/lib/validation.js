@@ -68,7 +68,7 @@ function validateAssistantRequest(req) {
 
   // 4. Body existence & size limit
   const body = req.body;
-  if (!body || typeof body !== 'object') {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return {
       valid: false,
       status: 400,
