@@ -228,6 +228,21 @@
   transform: scaleX(-1); /* Mirror camera preview */
 }
 
+.gesture-scroll-indicator {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(17, 24, 39, 0.88);
+  border: 1px solid rgba(163, 230, 53, 0.6);
+  color: #bef264;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
 .gesture-hud-readout {
   padding: 8px 12px;
   font-size: 10px;
@@ -341,6 +356,16 @@
   background: #bef264;
   border-color: #ffffff;
   box-shadow: 0 0 24px rgba(190, 242, 100, 0.9);
+}
+
+.gesture-virtual-cursor.is-scrolling {
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -14px;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.65);
 }
 
 /* Responsive adjustment for gesture HUD */

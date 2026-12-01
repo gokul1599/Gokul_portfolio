@@ -14,11 +14,16 @@
   const PINCH_START_RATIO = 0.36;
   const PINCH_RELEASE_RATIO = 0.52;
   const PINCH_COOLDOWN_MS = 450;
+  const SCROLL_DEAD_ZONE = 0.012;
+  const SCROLL_SENSITIVITY = 1850;
+  const SCROLL_SMOOTHING = 0.38;
+  const MODE_SWITCH_NEUTRAL_FRAMES = 2;
 
   let activeStream = null;
   let handsModel = null;
   let isTracking = false;
   let isSendingFrame = false;
+  let gestureMode = 'idle'; // 'idle' | 'pointer' | 'pinch' | 'scroll' | 'swipe'
   let isPinchingState = false;
   let lastClickTime = 0;
   let lastSwipeTime = 0;
@@ -26,6 +31,13 @@
   let neutralFrames = 0;
   let lastWristX = null;
   let wristHistory = [];
+
+  // Two-finger scroll state
+  let scrollAnchorY = null;
+  let pendingScrollPx = 0;
+  let scrollRafId = null;
+  let lastScrollDirection = null; // 'down' | 'up' | null
+  let scrollExitNeutralFrames = 0;
 
   let hasHand = false;
   let cursorX = window.innerWidth / 2;
@@ -44,6 +56,7 @@
   let hudCanvasCtx = null;
   let hudTopStatus = null;
   let hudReadoutText = null;
+  let hudScrollIndicator = null;
   let hudErrorBox = null;
   let hudRetryBtn = null;
   let videoEl = null;
@@ -103,7 +116,7 @@
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>Supported Gestures:</strong> Point index finger to move cursor · Pinch thumb + index to click · Swipe left/right to browse projects.</div>
+            <div><strong>Supported Gestures:</strong> Point index finger to move cursor · Pinch thumb + index to click · Hold 2 fingers (index + middle) to scroll · Swipe left/right to browse projects.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
@@ -150,13 +163,14 @@
       <div class="gesture-hud-viewport">
         <video id="gesture-video" class="gesture-hud-video" playsinline muted autoplay></video>
         <canvas id="gesture-canvas" class="gesture-hud-canvas" width="220" height="120"></canvas>
+        <div class="gesture-scroll-indicator" id="gesture-scroll-indicator" style="display:none;">↕ SCROLL MODE ACTIVE</div>
       </div>
       <div class="gesture-hud-readout">
         <span>STATUS:</span>
         <span class="gesture-hud-detected" id="gesture-readout-text">CAMERA PERMISSION REQUIRED</span>
       </div>
       <div class="gesture-hud-hint">
-        Point: Cursor · Pinch: Click · Swipe L/R: Carousel
+        Point: Cursor · Pinch: Click · 2 Fingers: Scroll · Swipe: Carousel
       </div>
       <div class="gesture-hud-error" id="gesture-hud-error" style="display:none;"></div>
       <div class="gesture-hud-actions">
@@ -179,6 +193,7 @@
     hudCanvasCtx = hudCanvas.getContext('2d');
     hudTopStatus = document.getElementById('gesture-top-status');
     hudReadoutText = document.getElementById('gesture-readout-text');
+    hudScrollIndicator = document.getElementById('gesture-scroll-indicator');
     hudErrorBox = document.getElementById('gesture-hud-error');
     hudRetryBtn = document.getElementById('gesture-retry-btn');
 
@@ -217,11 +232,25 @@
     isTracking = false;
     isSendingFrame = false;
     hasHand = false;
+    gestureMode = 'idle';
     isPinchingState = false;
     wristHistory = [];
     lastWristX = null;
     awaitingSwipeNeutral = false;
     neutralFrames = 0;
+    scrollAnchorY = null;
+    pendingScrollPx = 0;
+    lastScrollDirection = null;
+    scrollExitNeutralFrames = 0;
+
+    if (scrollRafId) {
+      cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
+
+    if (hudScrollIndicator) {
+      hudScrollIndicator.style.display = 'none';
+    }
 
     if (cursorRafId) {
       cancelAnimationFrame(cursorRafId);
@@ -387,26 +416,98 @@
     cursorRafId = requestAnimationFrame(animateVirtualCursor);
   }
 
+  function isFingerExtended(wrist, landmarks, tipIdx, pipIdx) {
+    const tip = landmarks[tipIdx];
+    const pip = landmarks[pipIdx];
+    const dTip = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+    const dPip = Math.hypot(pip.x - wrist.x, pip.y - wrist.y);
+    return dTip > dPip * 1.12;
+  }
+
+  function isFingerCurled(wrist, landmarks, tipIdx, pipIdx) {
+    const tip = landmarks[tipIdx];
+    const pip = landmarks[pipIdx];
+    const dTip = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+    const dPip = Math.hypot(pip.x - wrist.x, pip.y - wrist.y);
+    return dTip < dPip * 1.05;
+  }
+
+  function isTwoFingerScrollPose(landmarks) {
+    const wrist = landmarks[0];
+    const indexExtended = isFingerExtended(wrist, landmarks, 8, 6);
+    const middleExtended = isFingerExtended(wrist, landmarks, 12, 10);
+    const ringCurled = isFingerCurled(wrist, landmarks, 16, 14);
+    const pinkyCurled = isFingerCurled(wrist, landmarks, 20, 18);
+    return indexExtended && middleExtended && ringCurled && pinkyCurled;
+  }
+
+  function applyScrollStep() {
+    scrollRafId = null;
+    if (Math.abs(pendingScrollPx) < 0.5) {
+      pendingScrollPx = 0;
+      return;
+    }
+    const step = pendingScrollPx * SCROLL_SMOOTHING;
+    pendingScrollPx -= step;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const nextY = clamp(window.scrollY + step, 0, maxScroll);
+    window.scrollTo({ top: nextY, behavior: 'instant' });
+
+    if (Math.abs(pendingScrollPx) >= 0.5) {
+      scrollRafId = requestAnimationFrame(applyScrollStep);
+    } else {
+      pendingScrollPx = 0;
+    }
+  }
+
+  function scheduleScrollDelta(deltaPx) {
+    pendingScrollPx += deltaPx;
+    if (!scrollRafId) {
+      scrollRafId = requestAnimationFrame(applyScrollStep);
+    }
+  }
+
+  function setScrollIndicator(active, direction) {
+    if (!hudScrollIndicator) return;
+    if (!active) {
+      hudScrollIndicator.style.display = 'none';
+      return;
+    }
+    hudScrollIndicator.style.display = 'inline-flex';
+    hudScrollIndicator.textContent = direction === 'down'
+      ? '↓ SCROLL DOWN'
+      : direction === 'up'
+        ? '↑ SCROLL UP'
+        : '↕ SCROLL MODE ACTIVE';
+  }
+
   // 5. Hand Landmark Interpretation (Shared by live MediaPipe & fixture tests)
   function interpretLandmarks(landmarks, now = Date.now()) {
     if (!landmarks || landmarks.length < 21) {
       hasHand = false;
+      gestureMode = 'idle';
       isPinchingState = false;
       wristHistory = [];
       lastWristX = null;
       awaitingSwipeNeutral = false;
       neutralFrames = 0;
+      scrollAnchorY = null;
+      pendingScrollPx = 0;
+      lastScrollDirection = null;
+      scrollExitNeutralFrames = 0;
+      setScrollIndicator(false, null);
       setHudStatus('TRACKING ACTIVE', 'NO HAND DETECTED', false);
       if (virtualCursor) {
-        virtualCursor.classList.remove('is-visible', 'is-pinching');
+        virtualCursor.classList.remove('is-visible', 'is-pinching', 'is-scrolling');
       }
-      return { handDetected: false };
+      return { handDetected: false, mode: 'idle' };
     }
 
     hasHand = true;
     const wrist = landmarks[0];
     const thumbTip = landmarks[4];
     const indexTip = landmarks[8];
+    const middleTip = landmarks[12];
     const middleMcp = landmarks[9];
 
     // Mirrored X mapping with viewport clamping
@@ -415,12 +516,89 @@
     targetCursorX = clamp(normX * window.innerWidth, 8, Math.max(8, window.innerWidth - 8));
     targetCursorY = clamp(normY * window.innerHeight, 8, Math.max(8, window.innerHeight - 8));
 
-    // Snap cursor immediately if this is the first frame after hand appearance
     if (virtualCursor && !virtualCursor.classList.contains('is-visible')) {
       cursorX = targetCursorX;
       cursorY = targetCursorY;
       virtualCursor.classList.add('is-visible');
       virtualCursor.style.transform = `translate(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px)`;
+    }
+
+    // Check Two-Finger Scroll Mode (mutually exclusive with pinch & swipe)
+    const twoFingerScroll = isTwoFingerScrollPose(landmarks);
+
+    if (twoFingerScroll) {
+      const scrollMidY = (indexTip.y + middleTip.y) / 2;
+      if (gestureMode !== 'scroll') {
+        gestureMode = 'scroll';
+        scrollAnchorY = scrollMidY;
+        lastScrollDirection = null;
+        // Clear pinch & swipe state to prevent gesture conflicts
+        isPinchingState = false;
+        wristHistory = [];
+        awaitingSwipeNeutral = false;
+        neutralFrames = 0;
+        scrollExitNeutralFrames = 0;
+      } else if (scrollAnchorY !== null) {
+        const rawDeltaY = scrollMidY - scrollAnchorY;
+        if (Math.abs(rawDeltaY) > SCROLL_DEAD_ZONE) {
+          const effectiveDelta = rawDeltaY - Math.sign(rawDeltaY) * SCROLL_DEAD_ZONE;
+          // Hand upward (negative deltaY) -> scroll webpage downward (+px)
+          const deltaPx = (-effectiveDelta) * SCROLL_SENSITIVITY;
+          lastScrollDirection = deltaPx > 0 ? 'down' : 'up';
+          scheduleScrollDelta(deltaPx);
+          scrollAnchorY = scrollMidY;
+        }
+      }
+
+      if (virtualCursor) {
+        virtualCursor.classList.remove('is-pinching');
+        virtualCursor.classList.add('is-scrolling');
+      }
+
+      const scrollLabel = lastScrollDirection === 'down'
+        ? 'SCROLL DOWN'
+        : lastScrollDirection === 'up'
+          ? 'SCROLL UP'
+          : 'SCROLL MODE ACTIVE';
+      setScrollIndicator(true, lastScrollDirection);
+      setHudStatus('TRACKING ACTIVE', scrollLabel, false);
+
+      return {
+        handDetected: true,
+        mode: 'scroll',
+        scrollMidY,
+        scrollDirection: lastScrollDirection,
+        pendingScrollPx,
+        clicked: false,
+        swipe: null
+      };
+    }
+
+    // Exiting scroll mode -> require brief neutral frames before pinch or swipe
+    if (gestureMode === 'scroll') {
+      scrollAnchorY = null;
+      lastScrollDirection = null;
+      scrollExitNeutralFrames = MODE_SWITCH_NEUTRAL_FRAMES;
+      gestureMode = 'pointer';
+      setScrollIndicator(false, null);
+      if (virtualCursor) virtualCursor.classList.remove('is-scrolling');
+    }
+
+    if (scrollExitNeutralFrames > 0) {
+      scrollExitNeutralFrames--;
+      isPinchingState = false;
+      wristHistory = [];
+      lastWristX = 1 - wrist.x;
+      setHudStatus('TRACKING ACTIVE', 'POINTER MODE', false);
+      return {
+        handDetected: true,
+        mode: 'pointer',
+        cursorX: targetCursorX,
+        cursorY: targetCursorY,
+        pinching: false,
+        clicked: false,
+        swipe: null
+      };
     }
 
     // Pinch-to-click with palm-relative distance and hysteresis
@@ -430,6 +608,7 @@
     let clicked = false;
     if (!isPinchingState && pinchRatio < PINCH_START_RATIO) {
       isPinchingState = true;
+      gestureMode = 'pinch';
       if (now - lastClickTime >= PINCH_COOLDOWN_MS) {
         lastClickTime = now;
         clicked = true;
@@ -438,15 +617,22 @@
       }
     } else if (isPinchingState && pinchRatio > PINCH_RELEASE_RATIO) {
       isPinchingState = false;
+      gestureMode = 'pointer';
+    } else if (!isPinchingState) {
+      gestureMode = 'pointer';
     }
 
     if (virtualCursor) {
+      virtualCursor.classList.remove('is-scrolling');
       virtualCursor.classList.toggle('is-pinching', isPinchingState);
     }
 
-    // Time-windowed wrist swipe tracker
+    // Time-windowed wrist swipe tracker (disabled while pinching)
+    let swipeDirection = null;
     const mirroredWristX = 1 - wrist.x;
-    if (awaitingSwipeNeutral) {
+    if (isPinchingState) {
+      wristHistory = [];
+    } else if (awaitingSwipeNeutral) {
       const frameStep = lastWristX === null ? 0 : Math.abs(mirroredWristX - lastWristX);
       if (frameStep < 0.025) neutralFrames++;
       else neutralFrames = 0;
@@ -458,45 +644,46 @@
     } else {
       wristHistory.push({ x: mirroredWristX, t: now });
       wristHistory = wristHistory.filter((s) => now - s.t <= SWIPE_WINDOW_MS);
+
+      if (wristHistory.length >= 2 && now - lastSwipeTime >= SWIPE_COOLDOWN_MS) {
+        let bestDelta = 0;
+        for (let i = 0; i < wristHistory.length; i++) {
+          const sample = wristHistory[i];
+          const elapsed = now - sample.t;
+          if (elapsed < SWIPE_MIN_WINDOW_MS) continue;
+          const d = mirroredWristX - sample.x;
+          if (Math.abs(d) > Math.abs(bestDelta)) bestDelta = d;
+        }
+
+        if (Math.abs(bestDelta) >= SWIPE_MIN_DISPLACEMENT) {
+          lastSwipeTime = now;
+          awaitingSwipeNeutral = true;
+          neutralFrames = 0;
+          wristHistory = [];
+          gestureMode = 'swipe';
+          swipeDirection = bestDelta < 0 ? 'left' : 'right';
+          triggerCarouselSwipe(swipeDirection);
+        }
+      }
     }
 
     lastWristX = mirroredWristX;
 
-    let swipeDirection = null;
-    if (!awaitingSwipeNeutral && wristHistory.length >= 2 && now - lastSwipeTime >= SWIPE_COOLDOWN_MS) {
-      let bestDelta = 0;
-      for (let i = 0; i < wristHistory.length; i++) {
-        const sample = wristHistory[i];
-        const elapsed = now - sample.t;
-        if (elapsed < SWIPE_MIN_WINDOW_MS) continue;
-        const d = mirroredWristX - sample.x;
-        if (Math.abs(d) > Math.abs(bestDelta)) bestDelta = d;
-      }
-
-      if (Math.abs(bestDelta) >= SWIPE_MIN_DISPLACEMENT) {
-        lastSwipeTime = now;
-        awaitingSwipeNeutral = true;
-        neutralFrames = 0;
-        wristHistory = [];
-        swipeDirection = bestDelta < 0 ? 'left' : 'right';
-        triggerCarouselSwipe(swipeDirection);
-      }
-    }
-
     const readout = clicked
-      ? 'HAND DETECTED · PINCH CLICK'
+      ? 'PINCH CLICK'
       : swipeDirection === 'left'
-        ? 'HAND DETECTED · SWIPE LEFT (NEXT)'
+        ? 'CAROUSEL NEXT'
         : swipeDirection === 'right'
-          ? 'HAND DETECTED · SWIPE RIGHT (PREV)'
+          ? 'CAROUSEL PREVIOUS'
           : isPinchingState
-            ? 'HAND DETECTED · PINCH HOLD'
-            : 'HAND DETECTED';
+            ? 'PINCH CLICK'
+            : 'POINTER MODE';
 
     setHudStatus('TRACKING ACTIVE', readout, false);
 
     return {
       handDetected: true,
+      mode: gestureMode,
       cursorX: targetCursorX,
       cursorY: targetCursorY,
       pinching: isPinchingState,

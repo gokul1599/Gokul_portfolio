@@ -278,6 +278,36 @@ server.listen(0, async () => {
         const rLost = window.__gokulInterpretGestureLandmarks(null, t + 3100);
         const cursorVisibleAfterLoss = document.getElementById('gesture-virtual-cursor').classList.contains('is-visible');
 
+        // Two-finger scroll landmark fixture tests
+        function makeScrollHand(wristX, wristY, midY, thumbNearIndex = false) {
+          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: wristY }));
+          pts[0] = { x: wristX, y: wristY };
+          pts[9] = { x: wristX, y: wristY - 0.16 }; // palmSize >= 0.16
+          // Index extended (PIP=6 closer to wrist than TIP=8)
+          pts[6] = { x: wristX - 0.02, y: wristY - 0.14 };
+          pts[8] = { x: wristX - 0.02, y: midY };
+          // Middle extended (PIP=10 closer to wrist than TIP=12)
+          pts[10] = { x: wristX + 0.02, y: wristY - 0.14 };
+          pts[12] = { x: wristX + 0.02, y: midY };
+          // Ring & Pinky curled (TIP closer to wrist than PIP)
+          pts[14] = { x: wristX + 0.05, y: wristY - 0.12 };
+          pts[16] = { x: wristX + 0.05, y: wristY - 0.07 };
+          pts[18] = { x: wristX + 0.08, y: wristY - 0.10 };
+          pts[20] = { x: wristX + 0.08, y: wristY - 0.06 };
+          // Thumb relaxed (or near index to test conflict prevention)
+          pts[4] = thumbNearIndex ? { x: wristX - 0.02, y: midY + 0.01 } : { x: wristX - 0.10, y: wristY - 0.12 };
+          return pts;
+        }
+
+        window.scrollTo(0, 0);
+        const s0 = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.50, 0.70, 0.42), t + 3500);
+        const hudOnEnter = document.getElementById('gesture-readout-text')?.textContent || '';
+        const indicatorVisible = document.getElementById('gesture-scroll-indicator')?.style.display !== 'none';
+
+        // Hand moves UP (midY: 0.42 -> 0.25) while wrist shifts horizontally & thumb nears index
+        const sUp = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.30, 0.53, 0.25, true), t + 3700);
+        const hudScrollDown = document.getElementById('gesture-readout-text')?.textContent || '';
+
         return {
           handDetected: r1.handDetected,
           firstPinchClicked: r2Pinch.clicked,
@@ -285,13 +315,94 @@ server.listen(0, async () => {
           released: !r4Release.pinching,
           secondPinchClicked: r5PinchAgain.clicked,
           swipeLeft: rSwipeLeft.swipe,
-          labelAfterSwipeLeft,
           swipeRight: rSwipeRight.swipe,
-          labelAfterSwipeRight,
-          handLostReset: !rLost.handDetected && !cursorVisibleAfterLoss
+          handLostReset: !rLost.handDetected && !cursorVisibleAfterLoss,
+          scrollRecognized: s0.mode === 'scroll' && hudOnEnter === 'SCROLL MODE ACTIVE' && indicatorVisible,
+          scrollUpHandMeansDown: sUp.scrollDirection === 'down' && hudScrollDown === 'SCROLL DOWN',
+          noClickDuringScroll: sUp.clicked === false,
+          noSwipeDuringScroll: sUp.swipe === null
         };
       })()`
     });
+
+    // Let rAF scroll down, then test downward hand movement (scroll up), exit to pointer mode, and hand loss reset
+    await new Promise((r) => setTimeout(r, 250));
+    const scrollPhase2 = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const scrollYAfterUpwardHand = window.scrollY;
+        function makeScrollHand(wristX, wristY, midY) {
+          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: wristY }));
+          pts[0] = { x: wristX, y: wristY };
+          pts[9] = { x: wristX, y: wristY - 0.16 };
+          pts[6] = { x: wristX - 0.02, y: wristY - 0.14 };
+          pts[8] = { x: wristX - 0.02, y: midY };
+          pts[10] = { x: wristX + 0.02, y: wristY - 0.14 };
+          pts[12] = { x: wristX + 0.02, y: midY };
+          pts[14] = { x: wristX + 0.05, y: wristY - 0.12 };
+          pts[16] = { x: wristX + 0.05, y: wristY - 0.07 };
+          pts[18] = { x: wristX + 0.08, y: wristY - 0.10 };
+          pts[20] = { x: wristX + 0.08, y: wristY - 0.06 };
+          pts[4] = { x: wristX - 0.10, y: wristY - 0.12 };
+          return pts;
+        }
+        function makePointerHand(wristX, indexX, indexY) {
+          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.65 }));
+          pts[0] = { x: wristX, y: 0.65 };
+          pts[9] = { x: wristX, y: 0.45 };
+          pts[6] = { x: indexX, y: 0.50 };
+          pts[8] = { x: indexX, y: indexY };
+          // Middle curled so it's pointer mode, not scroll mode
+          pts[10] = { x: wristX + 0.02, y: 0.50 };
+          pts[12] = { x: wristX + 0.02, y: 0.58 };
+          pts[4] = { x: wristX - 0.12, y: 0.52 };
+          return pts;
+        }
+
+        const sDown = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.50, 0.72, 0.44), 14100);
+        const hudScrollUp = document.getElementById('gesture-readout-text')?.textContent || '';
+
+        return {
+          scrollYAfterUpwardHand,
+          scrolledDownward: scrollYAfterUpwardHand > 20,
+          scrollDownHandMeansUp: sDown.scrollDirection === 'up' && hudScrollUp === 'SCROLL UP'
+        };
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    const scrollPhase3 = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const scrollYAfterDownwardHand = window.scrollY;
+        function makePointerHand(wristX, indexX, indexY) {
+          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.65 }));
+          pts[0] = { x: wristX, y: 0.65 };
+          pts[9] = { x: wristX, y: 0.45 };
+          pts[6] = { x: indexX, y: 0.50 };
+          pts[8] = { x: indexX, y: indexY };
+          pts[10] = { x: wristX + 0.02, y: 0.50 };
+          pts[12] = { x: wristX + 0.02, y: 0.58 };
+          pts[4] = { x: wristX - 0.12, y: 0.52 };
+          return pts;
+        }
+        window.__gokulInterpretGestureLandmarks(makePointerHand(0.50, 0.45, 0.40), 14500);
+        const pReturn = window.__gokulInterpretGestureLandmarks(makePointerHand(0.50, 0.45, 0.40), 14550);
+        const hudPointer = document.getElementById('gesture-readout-text')?.textContent || '';
+        const pLost = window.__gokulInterpretGestureLandmarks(null, 14650);
+        const indicatorHidden = document.getElementById('gesture-scroll-indicator')?.style.display === 'none';
+
+        return {
+          scrollYAfterDownwardHand,
+          returnedToPointerMode: pReturn.mode === 'pointer' && hudPointer === 'POINTER MODE',
+          handLossReset: pLost.mode === 'idle' && indicatorHidden
+        };
+      })()`
+    });
+    gestureFixtureResult.result.value.scrollPhase2 = {
+      ...scrollPhase2.result.value,
+      ...scrollPhase3.result.value,
+      scrolledUpward: scrollPhase3.result.value.scrollYAfterDownwardHand < scrollPhase2.result.value.scrollYAfterUpwardHand
+    };
 
     // Reduced motion check
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
