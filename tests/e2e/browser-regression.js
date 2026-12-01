@@ -169,16 +169,21 @@ server.listen(0, async () => {
         const opened = document.getElementById('tools-popover').classList.contains('is-open');
         document.getElementById('tools-toggle-btn').click();
         const closed = !document.getElementById('tools-popover').classList.contains('is-open');
-        const crystalOk = Boolean(document.getElementById('webgl-canvas')) && Boolean(window.gokulArtifactInstallation);
+        const crystalRemoved = !document.getElementById('webgl-canvas')
+          && !document.getElementById('hero-artifact-hud')
+          && !document.querySelector('.artifact-mode-selector')
+          && !document.querySelector('.mode-chip')
+          && !window.gokulArtifactInstallation
+          && !window.THREE;
         const captionRemoved = !document.querySelector('.artifact-caption') && !document.body.innerText.includes('FIG. 01 / INTELLIGENCE, IN FORM');
         const previewsOk = ['aheadguard-preview-frame', 'valtora-preview-frame', 'lifehub-preview-frame', 'teluguva-preview-frame', 'devyatra-preview-frame']
           .every(c => Boolean(document.querySelector('.' + c)));
-        return { opened, closed, crystalOk, captionRemoved, previewsOk };
+        return { opened, closed, crystalRemoved, captionRemoved, previewsOk };
       })()`
     });
-    results.interactions.toolsAndCrystal = toolsOk.result.value;
+    results.interactions.toolsAndCrystalRemoval = toolsOk.result.value;
 
-    // Carousel & Crystal Core 4-mode interaction assertions
+    // Carousel interaction assertions
     const carouselInitial = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -219,7 +224,6 @@ server.listen(0, async () => {
       expression: `document.getElementById('carousel-active-label')?.textContent || ''`
     });
 
-    // Pointer drag-to-orbit should rotate without navigating away
     await send('Runtime.evaluate', {
       expression: `(() => {
         const ring = document.getElementById('hero-orbital-ring');
@@ -234,20 +238,58 @@ server.listen(0, async () => {
       expression: `({ url: location.pathname, label: document.getElementById('carousel-active-label')?.textContent || '' })`
     });
 
-    // Crystal Core 4 modes
-    const crystalModes = await send('Runtime.evaluate', {
+    // Reset carousel to 01 before gesture fixture tests
+    await send('Runtime.evaluate', { expression: `window.gokulHeroCarousel.goTo(0);` });
+    await new Promise((r) => setTimeout(r, 350));
+
+    // Gesture landmark fixture verification (cursor, pinch hysteresis, swipe L/R, hand loss)
+    const gestureFixtureResult = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
-        const modes = ['harmonic', 'core', 'neural', 'orbit'];
-        return modes.map(m => {
-          const btn = document.querySelector('.mode-chip[data-spatial-mode="' + m + '"]');
-          btn.click();
-          return {
-            mode: m,
-            activeClass: btn.classList.contains('active'),
-            apiMode: window.gokulArtifactInstallation ? window.gokulArtifactInstallation.getMode() : null
-          };
-        });
+        function makeHand(wristX, indexX, indexY, thumbX, thumbY) {
+          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.6 }));
+          pts[0] = { x: wristX, y: 0.65 };
+          pts[9] = { x: wristX, y: 0.45 }; // palmSize = 0.20
+          pts[4] = { x: thumbX, y: thumbY };
+          pts[8] = { x: indexX, y: indexY };
+          return pts;
+        }
+        let t = 10000;
+        const r1 = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.45, 0.4), t);
+        const r2Pinch = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.32, 0.4), t + 50);
+        const r3Hold = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.32, 0.4), t + 100);
+        const r4Release = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.48, 0.4), t + 600);
+        const r5PinchAgain = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.31, 0.4), t + 700);
+        const r6Unpinch = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.48, 0.4), t + 1200);
+
+        // Swipe Left: mirrored wrist moves left => raw wrist.x increases from 0.35 to 0.60 (mirrored 0.65 -> 0.40 = -0.25)
+        window.__gokulInterpretGestureLandmarks(makeHand(0.35, 0.35, 0.4, 0.50, 0.4), t + 1300);
+        const rSwipeLeft = window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 1520);
+        const labelAfterSwipeLeft = document.getElementById('carousel-active-label')?.textContent || '';
+
+        // Stabilize neutral frames, then Swipe Right: raw wrist.x decreases from 0.60 to 0.35 (mirrored 0.40 -> 0.65 = +0.25)
+        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2600);
+        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2650);
+        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2700);
+        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2750);
+        const rSwipeRight = window.__gokulInterpretGestureLandmarks(makeHand(0.35, 0.35, 0.4, 0.50, 0.4), t + 2950);
+        const labelAfterSwipeRight = document.getElementById('carousel-active-label')?.textContent || '';
+
+        const rLost = window.__gokulInterpretGestureLandmarks(null, t + 3100);
+        const cursorVisibleAfterLoss = document.getElementById('gesture-virtual-cursor').classList.contains('is-visible');
+
+        return {
+          handDetected: r1.handDetected,
+          firstPinchClicked: r2Pinch.clicked,
+          holdDidNotReclick: !r3Hold.clicked,
+          released: !r4Release.pinching,
+          secondPinchClicked: r5PinchAgain.clicked,
+          swipeLeft: rSwipeLeft.swipe,
+          labelAfterSwipeLeft,
+          swipeRight: rSwipeRight.swipe,
+          labelAfterSwipeRight,
+          handLostReset: !rLost.handDetected && !cursorVisibleAfterLoss
+        };
       })()`
     });
 
@@ -263,16 +305,16 @@ server.listen(0, async () => {
     });
     await send('Emulation.setEmulatedMedia', { features: [] });
 
-    results.interactions.carouselAndCrystal = {
+    results.interactions.carousel = {
       initial: carouselInitial.result.value,
       afterNext: afterNext.result.value,
       afterPrev: afterPrev.result.value,
       afterDot4: afterDot4.result.value,
       afterKey: afterKey.result.value,
       afterDrag: afterDrag.result.value,
-      crystalModes: crystalModes.result.value,
       reducedMotionOk: reducedMotionOk.result.value
     };
+    results.interactions.gestureFixtures = gestureFixtureResult.result.value;
 
     await send('Runtime.evaluate', {
       expression: `(() => {

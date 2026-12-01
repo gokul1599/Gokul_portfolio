@@ -22,26 +22,26 @@
     let dpr = 1;
 
     const clouds = [
-      { x: 0.08, y: 0.88, r: 210, speed: 0.004, tone: 'warm' },
-      { x: 0.22, y: 0.92, r: 260, speed: 0.003, tone: 'gold' },
-      { x: 0.38, y: 0.95, r: 230, speed: 0.0035, tone: 'warm' },
-      { x: 0.56, y: 0.91, r: 280, speed: 0.0028, tone: 'gold' },
-      { x: 0.74, y: 0.87, r: 250, speed: 0.0038, tone: 'warm' },
-      { x: 0.90, y: 0.82, r: 270, speed: 0.0032, tone: 'gold' },
-      { x: 0.14, y: 0.78, r: 150, speed: 0.005, tone: 'soft' },
-      { x: 0.84, y: 0.68, r: 190, speed: 0.0045, tone: 'soft' },
-      { x: 0.66, y: 0.76, r: 170, speed: 0.0042, tone: 'soft' },
-      { x: 0.45, y: 0.84, r: 185, speed: 0.0036, tone: 'soft' }
+      { x: 0.08, y: 0.88, r: 210, speed: 0.004, tone: 'ivory' },
+      { x: 0.22, y: 0.92, r: 260, speed: 0.003, tone: 'champagne' },
+      { x: 0.38, y: 0.95, r: 230, speed: 0.0035, tone: 'ivory' },
+      { x: 0.56, y: 0.91, r: 280, speed: 0.0028, tone: 'champagne' },
+      { x: 0.74, y: 0.87, r: 250, speed: 0.0038, tone: 'ivory' },
+      { x: 0.90, y: 0.82, r: 270, speed: 0.0032, tone: 'champagne' },
+      { x: 0.14, y: 0.78, r: 150, speed: 0.005, tone: 'sage' },
+      { x: 0.84, y: 0.68, r: 190, speed: 0.0045, tone: 'sage' },
+      { x: 0.66, y: 0.76, r: 170, speed: 0.0042, tone: 'sage' },
+      { x: 0.45, y: 0.84, r: 185, speed: 0.0036, tone: 'sage' }
     ];
 
-    const motes = Array.from({ length: 18 }, (_, i) => ({
-      x: (i * 0.057 + 0.03) % 1,
+    const motes = Array.from({ length: 16 }, (_, i) => ({
+      x: (i * 0.063 + 0.03) % 1,
       y: (i * 0.083 + 0.08) % 0.85,
-      size: 2.2 + (i % 4) * 1.1,
-      vx: 0.007 + (i % 3) * 0.003,
-      vy: 0.004 + (i % 2) * 0.002,
+      size: 2.0 + (i % 4) * 1.0,
+      vx: 0.006 + (i % 3) * 0.0025,
+      vy: 0.0035 + (i % 2) * 0.002,
       rot: (i * 0.7) % Math.PI,
-      color: i % 3 === 0 ? 'rgba(255, 224, 140, 0.72)' : i % 3 === 1 ? 'rgba(255, 168, 120, 0.58)' : 'rgba(255, 255, 255, 0.65)'
+      color: i % 3 === 0 ? 'rgba(255, 250, 240, 0.72)' : i % 3 === 1 ? 'rgba(238, 217, 191, 0.65)' : 'rgba(214, 222, 211, 0.62)'
     }));
 
     function resize() {
@@ -57,20 +57,20 @@
 
     function drawCloudPuff(cx, cy, r, tone) {
       const grad = ctx.createRadialGradient(cx, cy - r * 0.25, r * 0.08, cx, cy, r);
-      if (tone === 'gold') {
-        grad.addColorStop(0, 'rgba(255, 245, 228, 0.94)');
-        grad.addColorStop(0.45, 'rgba(253, 214, 174, 0.82)');
-        grad.addColorStop(0.78, 'rgba(244, 174, 148, 0.42)');
-        grad.addColorStop(1, 'rgba(244, 174, 148, 0)');
-      } else if (tone === 'warm') {
-        grad.addColorStop(0, 'rgba(255, 249, 242, 0.92)');
-        grad.addColorStop(0.5, 'rgba(252, 222, 198, 0.74)');
-        grad.addColorStop(0.82, 'rgba(229, 178, 176, 0.34)');
-        grad.addColorStop(1, 'rgba(229, 178, 176, 0)');
+      if (tone === 'champagne') {
+        grad.addColorStop(0, 'rgba(255, 251, 244, 0.86)');
+        grad.addColorStop(0.45, 'rgba(242, 225, 200, 0.70)');
+        grad.addColorStop(0.80, 'rgba(238, 217, 191, 0.30)');
+        grad.addColorStop(1, 'rgba(238, 217, 191, 0)');
+      } else if (tone === 'ivory') {
+        grad.addColorStop(0, 'rgba(255, 253, 249, 0.84)');
+        grad.addColorStop(0.5, 'rgba(243, 238, 228, 0.62)');
+        grad.addColorStop(0.82, 'rgba(234, 227, 214, 0.28)');
+        grad.addColorStop(1, 'rgba(234, 227, 214, 0)');
       } else {
-        grad.addColorStop(0, 'rgba(255, 252, 248, 0.65)');
-        grad.addColorStop(0.55, 'rgba(246, 224, 212, 0.36)');
-        grad.addColorStop(1, 'rgba(246, 224, 212, 0)');
+        grad.addColorStop(0, 'rgba(247, 249, 245, 0.56)');
+        grad.addColorStop(0.55, 'rgba(225, 226, 215, 0.34)');
+        grad.addColorStop(1, 'rgba(225, 226, 215, 0)');
       }
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -79,22 +79,21 @@
     }
 
     function draw(tSec) {
-      // 1. Rich cerulean-to-peach sky gradient
+      // 1. Warm editorial sage-to-champagne backdrop
       const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, '#5E98EA');
-      sky.addColorStop(0.42, '#86B6F6');
-      sky.addColorStop(0.74, '#C8C5EC');
-      sky.addColorStop(0.92, '#F4C4A4');
-      sky.addColorStop(1, '#F8D4B4');
+      sky.addColorStop(0, '#D6DED3');
+      sky.addColorStop(0.34, '#E1E2D7');
+      sky.addColorStop(0.68, '#EAE3D6');
+      sky.addColorStop(1, '#EED9BF');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Soft sunlit upper wisps
+      // 2. Soft natural sunlit upper-right diffusion
       ctx.save();
-      const sunGlow = ctx.createRadialGradient(width * 0.78, height * 0.28, 20, width * 0.78, height * 0.28, width * 0.55);
-      sunGlow.addColorStop(0, 'rgba(255, 232, 196, 0.36)');
-      sunGlow.addColorStop(0.6, 'rgba(255, 204, 178, 0.14)');
-      sunGlow.addColorStop(1, 'rgba(255, 204, 178, 0)');
+      const sunGlow = ctx.createRadialGradient(width * 0.78, height * 0.24, 20, width * 0.78, height * 0.24, width * 0.55);
+      sunGlow.addColorStop(0, 'rgba(255, 250, 240, 0.42)');
+      sunGlow.addColorStop(0.6, 'rgba(244, 234, 218, 0.16)');
+      sunGlow.addColorStop(1, 'rgba(244, 234, 218, 0)');
       ctx.fillStyle = sunGlow;
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
@@ -263,6 +262,19 @@
 
     if (prevBtn) prevBtn.addEventListener('click', () => stepCarousel(1));
     if (nextBtn) nextBtn.addEventListener('click', () => stepCarousel(-1));
+
+    window.gokulHeroCarousel = {
+      next: () => stepCarousel(-1),
+      prev: () => stepCarousel(1),
+      goTo: (idx) => {
+        const currentIdx = mod(Math.round(-targetOffset), total);
+        let diff = mod(idx, total) - currentIdx;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        targetOffset -= diff;
+        kickAnimation();
+      }
+    };
 
     dots.forEach((dot, idx) => {
       dot.addEventListener('click', () => {

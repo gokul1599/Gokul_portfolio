@@ -1,23 +1,40 @@
 /**
- * GOKUL LABS — Experimental Gesture Navigation Engine
+ * GOKUL LABS — Hand Gesture Navigation Engine
  * Zero camera access without explicit user consent.
  * 100% client-side MediaPipe Hands in browser memory.
- * Instant hardware killswitch stops all camera tracks on ESC or STOP.
+ * Instant hardware killswitch stops all camera tracks on ESC, STOP, or tab hide.
  */
 (function () {
   'use strict';
 
+  const SWIPE_MIN_DISPLACEMENT = 0.16;
+  const SWIPE_WINDOW_MS = 600;
+  const SWIPE_MIN_WINDOW_MS = 120;
+  const SWIPE_COOLDOWN_MS = 900;
+  const PINCH_START_RATIO = 0.36;
+  const PINCH_RELEASE_RATIO = 0.52;
+  const PINCH_COOLDOWN_MS = 450;
+
   let activeStream = null;
   let handsModel = null;
   let isTracking = false;
-  let lastPinchState = false;
+  let isSendingFrame = false;
+  let isPinchingState = false;
+  let lastClickTime = 0;
   let lastSwipeTime = 0;
-  let prevWristX = null;
+  let awaitingSwipeNeutral = false;
+  let neutralFrames = 0;
+  let lastWristX = null;
+  let wristHistory = [];
+
+  let hasHand = false;
   let cursorX = window.innerWidth / 2;
   let cursorY = window.innerHeight / 2;
   let targetCursorX = cursorX;
   let targetCursorY = cursorY;
-  let animFrameId = null;
+  let cursorRafId = null;
+  let frameLoopId = null;
+  let frameLoopType = null; // 'rvfc' | 'raf'
 
   // DOM Elements
   let consentOverlay = null;
@@ -25,8 +42,37 @@
   let virtualCursor = null;
   let hudCanvas = null;
   let hudCanvasCtx = null;
+  let hudTopStatus = null;
   let hudReadoutText = null;
+  let hudErrorBox = null;
+  let hudRetryBtn = null;
   let videoEl = null;
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function setHudStatus(topLabel, readoutLabel, isError = false) {
+    if (hudTopStatus && topLabel) hudTopStatus.textContent = topLabel;
+    if (hudReadoutText && readoutLabel) hudReadoutText.textContent = readoutLabel;
+    if (hudElement) hudElement.classList.toggle('has-error', Boolean(isError));
+  }
+
+  function showHudError(message) {
+    if (hudErrorBox) {
+      hudErrorBox.textContent = message;
+      hudErrorBox.style.display = 'block';
+    }
+    if (hudRetryBtn) hudRetryBtn.style.display = 'inline-flex';
+  }
+
+  function clearHudError() {
+    if (hudErrorBox) {
+      hudErrorBox.textContent = '';
+      hudErrorBox.style.display = 'none';
+    }
+    if (hudRetryBtn) hudRetryBtn.style.display = 'none';
+  }
 
   // 1. Build Consent Dialog
   function createConsentModalDOM() {
@@ -47,21 +93,17 @@
         </div>
         <h3 class="gesture-modal-title">Enable Hand Gesture Navigation</h3>
         <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.6;">
-          Navigate GOKUL LABS in 3D spatial space using hand tracking powered by client-side computer vision (MediaPipe Hands).
+          Navigate the GOKUL LABS project carousel and links using client-side computer vision (MediaPipe Hands).
         </p>
 
         <div class="gesture-privacy-list">
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>100% Local Frame Processing:</strong> Camera frames are processed strictly in your local browser memory via WebAssembly. Zero video or imagery is uploaded to any server.</div>
+            <div><strong>100% Local Frame Processing:</strong> Camera frames are processed strictly in your browser memory. Zero video or imagery is uploaded.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
-            <div><strong>On-Demand Model Download:</strong> Open-source MediaPipe model assets are fetched securely from Google/jsDelivr CDN only upon your consent.</div>
-          </div>
-          <div class="gesture-privacy-item">
-            <span class="gesture-check-icon">✓</span>
-            <div><strong>Hardware Indicator Active:</strong> Your device physical camera LED will illuminate while tracking is running.</div>
+            <div><strong>Supported Gestures:</strong> Point index finger to move cursor · Pinch thumb + index to click · Swipe left/right to browse projects.</div>
           </div>
           <div class="gesture-privacy-item">
             <span class="gesture-check-icon">✓</span>
@@ -78,7 +120,6 @@
 
     document.body.appendChild(consentOverlay);
 
-    // Event listeners
     document.getElementById('gesture-btn-cancel').addEventListener('click', closeConsentModal);
     document.getElementById('gesture-btn-enable').addEventListener('click', () => {
       closeConsentModal();
@@ -103,7 +144,7 @@
       <div class="gesture-hud-topbar">
         <span class="gesture-hud-status">
           <span class="hud-pulse-dot"></span>
-          <span>CAM ACTIVE (LOCAL)</span>
+          <span id="gesture-top-status">CAMERA PERMISSION REQUIRED</span>
         </span>
       </div>
       <div class="gesture-hud-viewport">
@@ -111,12 +152,19 @@
         <canvas id="gesture-canvas" class="gesture-hud-canvas" width="220" height="120"></canvas>
       </div>
       <div class="gesture-hud-readout">
-        <span>DETECTED:</span>
-        <span class="gesture-hud-detected" id="gesture-readout-text">INITIALIZING...</span>
+        <span>STATUS:</span>
+        <span class="gesture-hud-detected" id="gesture-readout-text">CAMERA PERMISSION REQUIRED</span>
       </div>
-      <button type="button" class="gesture-hud-stop-btn" id="gesture-stop-btn" title="Instantly kill camera tracks (ESC)">
-        <span>🛑 STOP CAMERA (ESC)</span>
-      </button>
+      <div class="gesture-hud-hint">
+        Point: Cursor · Pinch: Click · Swipe L/R: Carousel
+      </div>
+      <div class="gesture-hud-error" id="gesture-hud-error" style="display:none;"></div>
+      <div class="gesture-hud-actions">
+        <button type="button" class="gesture-hud-retry-btn" id="gesture-retry-btn" style="display:none;">RETRY</button>
+        <button type="button" class="gesture-hud-stop-btn" id="gesture-stop-btn" title="Instantly kill camera tracks (ESC)">
+          <span>STOP CAMERA (ESC)</span>
+        </button>
+      </div>
     `;
 
     document.body.appendChild(hudElement);
@@ -129,9 +177,13 @@
     videoEl = document.getElementById('gesture-video');
     hudCanvas = document.getElementById('gesture-canvas');
     hudCanvasCtx = hudCanvas.getContext('2d');
+    hudTopStatus = document.getElementById('gesture-top-status');
     hudReadoutText = document.getElementById('gesture-readout-text');
+    hudErrorBox = document.getElementById('gesture-hud-error');
+    hudRetryBtn = document.getElementById('gesture-retry-btn');
 
     document.getElementById('gesture-stop-btn').addEventListener('click', stopGestureControl);
+    hudRetryBtn.addEventListener('click', startGestureControl);
   }
 
   function openConsentModal() {
@@ -152,225 +204,38 @@
       const script = document.createElement('script');
       script.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js';
       script.crossOrigin = 'anonymous';
-      script.onload = () => resolve(true);
+      script.onload = () => {
+        if (window.Hands) resolve(true);
+        else reject(new Error('MediaPipe Hands global unavailable after load.'));
+      };
       script.onerror = () => reject(new Error('Failed to load MediaPipe Hands library.'));
       document.head.appendChild(script);
     });
   }
 
-  // 4. Start Gesture Control Lifecycle
-  async function startGestureControl() {
-    if (isTracking || activeStream) {
-      stopGestureControl();
-    }
-    createHUDDOM();
-    hudElement.classList.add('is-active');
-    if (hudReadoutText) hudReadoutText.textContent = 'CONNECTING CAMERA...';
-
-    try {
-      // 1. Request hardware camera access
-      activeStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 320 },
-          height: { ideal: 240 },
-          facingMode: 'user'
-        },
-        audio: false
-      });
-
-      videoEl.srcObject = activeStream;
-      await videoEl.play();
-
-      if (window.GokulAudio) window.GokulAudio.play('gesture');
-
-      // 2. Load MediaPipe Hands
-      if (hudReadoutText) hudReadoutText.textContent = 'LOADING AI MODEL...';
-      await loadMediaPipeHands();
-
-      // 3. Initialize Model
-      handsModel = new window.Hands({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-      });
-
-      handsModel.setOptions({
-        maxNumHands: 1,
-        modelComplexity: 1,
-        minDetectionConfidence: 0.5,
-        minTrackingConfidence: 0.5
-      });
-
-      handsModel.onResults(onHandResults);
-
-      isTracking = true;
-      if (hudReadoutText) hudReadoutText.textContent = 'TRACKING ACTIVE';
-
-      // Start processing loop
-      processVideoFrame();
-      animateVirtualCursor();
-
-    } catch (err) {
-      console.warn('Gesture navigation start error:', err);
-      if (hudReadoutText) hudReadoutText.textContent = 'CAMERA UNAVAILABLE';
-      setTimeout(stopGestureControl, 2200);
-    }
-  }
-
-  // Frame processing loop
-  async function processVideoFrame() {
-    if (!isTracking || !handsModel || !videoEl || videoEl.paused || videoEl.ended) return;
-
-    try {
-      await handsModel.send({ image: videoEl });
-    } catch (_) {}
-
-    if (isTracking) {
-      requestAnimationFrame(processVideoFrame);
-    }
-  }
-
-  // Smooth virtual cursor animation loop
-  function animateVirtualCursor() {
-    if (!isTracking) return;
-
-    cursorX += (targetCursorX - cursorX) * 0.25;
-    cursorY += (targetCursorY - cursorY) * 0.25;
-
-    if (virtualCursor) {
-      virtualCursor.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
-    }
-
-    animFrameId = requestAnimationFrame(animateVirtualCursor);
-  }
-
-  // 5. Hand Landmark Interpretation
-  function onHandResults(results) {
-    if (!hudCanvasCtx || !isTracking) return;
-
-    // Clear mini preview canvas
-    hudCanvasCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
-
-    // Draw video feed mirrored
-    hudCanvasCtx.drawImage(results.image, 0, 0, hudCanvas.width, hudCanvas.height);
-
-    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-      const landmarks = results.multiHandLandmarks[0];
-
-      // Draw skeleton joints on HUD
-      drawMiniSkeleton(hudCanvasCtx, landmarks, hudCanvas.width, hudCanvas.height);
-
-      // Landmark 8: Index Finger Tip (Target coordinate)
-      const indexTip = landmarks[8];
-      const thumbTip = landmarks[4];
-      const wrist = landmarks[0];
-
-      // Coordinate mapping (Mirrored X coordinate)
-      const normX = 1 - indexTip.x;
-      const normY = indexTip.y;
-
-      targetCursorX = normX * window.innerWidth;
-      targetCursorY = normY * window.innerHeight;
-
-      // Interaction 1: Pinch to Click (Distance between Index Tip and Thumb Tip)
-      const pinchDist = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y);
-      const isPinching = pinchDist < 0.07;
-
-      if (virtualCursor) {
-        virtualCursor.classList.toggle('is-pinching', isPinching);
-      }
-
-      if (isPinching && !lastPinchState) {
-        // Trigger click at cursor position
-        if (hudReadoutText) hudReadoutText.textContent = 'PINCH (CLICK)';
-        triggerClickAt(cursorX, cursorY);
-        if (window.GokulAudio) window.GokulAudio.play('click');
-      }
-      lastPinchState = isPinching;
-
-      // Interaction 2: Closed Fist (Reset 3D Scene View)
-      const isFist = checkFist(landmarks);
-      if (isFist) {
-        if (hudReadoutText) hudReadoutText.textContent = 'FIST (RESET 3D)';
-        if (window.gokulArtifactInstallation) {
-          window.gokulArtifactInstallation.resetView();
-        }
-      }
-
-      // Interaction 3: Horizontal Swipe (Cycle 3D Mode)
-      const now = Date.now();
-      if (prevWristX !== null && now - lastSwipeTime > 750) {
-        const deltaX = (1 - wrist.x) - prevWristX;
-        if (Math.abs(deltaX) > 0.18) {
-          lastSwipeTime = now;
-          if (hudReadoutText) hudReadoutText.textContent = deltaX > 0 ? 'SWIPE RIGHT' : 'SWIPE LEFT';
-          cycleNext3DMode();
-        }
-      }
-      prevWristX = 1 - wrist.x;
-
-      if (!isPinching && !isFist && hudReadoutText && hudReadoutText.textContent.includes('CLICK')) {
-        hudReadoutText.textContent = 'OPEN PALM';
-      }
-    } else {
-      if (hudReadoutText) hudReadoutText.textContent = 'SEARCHING FOR HAND...';
-      prevWristX = null;
-    }
-  }
-
-  function checkFist(landmarks) {
-    const wrist = landmarks[0];
-    const tips = [8, 12, 16, 20];
-    const avgDist = tips.reduce((acc, tipIdx) => {
-      const tip = landmarks[tipIdx];
-      return acc + Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
-    }, 0) / tips.length;
-    return avgDist < 0.28;
-  }
-
-  function cycleNext3DMode() {
-    if (!window.gokulArtifactInstallation) return;
-    const modes = ['harmonic', 'core', 'neural', 'orbit'];
-    const current = window.gokulArtifactInstallation.getMode();
-    const nextIdx = (modes.indexOf(current) + 1) % modes.length;
-    const nextMode = modes[nextIdx];
-    window.gokulArtifactInstallation.setMode(nextMode);
-    if (window.GokulAudio) window.GokulAudio.play('mode');
-  }
-
-  function triggerClickAt(x, y) {
-    // Hide virtual cursor momentarily so elementFromPoint picks actual underlying UI element
-    if (virtualCursor) virtualCursor.style.display = 'none';
-    const target = document.elementFromPoint(x, y);
-    if (virtualCursor) virtualCursor.style.display = '';
-
-    if (target) {
-      const clickable = target.closest('a, button, .mode-chip, .project-card, .term-chip');
-      if (clickable) clickable.click();
-    }
-  }
-
-  function drawMiniSkeleton(ctx, landmarks, w, h) {
-    ctx.fillStyle = '#a3e635';
-    ctx.strokeStyle = 'rgba(163, 230, 53, 0.6)';
-    ctx.lineWidth = 1.5;
-
-    // Draw joints
-    for (let i = 0; i < landmarks.length; i++) {
-      const pt = landmarks[i];
-      const px = pt.x * w;
-      const py = pt.y * h;
-      ctx.beginPath();
-      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // 6. Instant Hardware Killswitch
-  function stopGestureControl() {
+  function stopTracksAndLoops() {
     isTracking = false;
+    isSendingFrame = false;
+    hasHand = false;
+    isPinchingState = false;
+    wristHistory = [];
+    lastWristX = null;
+    awaitingSwipeNeutral = false;
+    neutralFrames = 0;
 
-    if (animFrameId) {
-      cancelAnimationFrame(animFrameId);
-      animFrameId = null;
+    if (cursorRafId) {
+      cancelAnimationFrame(cursorRafId);
+      cursorRafId = null;
+    }
+
+    if (frameLoopId) {
+      if (frameLoopType === 'rvfc' && videoEl && typeof videoEl.cancelVideoFrameCallback === 'function') {
+        try { videoEl.cancelVideoFrameCallback(frameLoopId); } catch (_) {}
+      } else {
+        cancelAnimationFrame(frameLoopId);
+      }
+      frameLoopId = null;
+      frameLoopType = null;
     }
 
     if (videoEl) {
@@ -380,10 +245,9 @@
       } catch (_) {}
     }
 
-    // Hardware tracks release immediately
     if (activeStream) {
       activeStream.getTracks().forEach((track) => {
-        track.stop();
+        try { track.stop(); } catch (_) {}
       });
       activeStream = null;
     }
@@ -393,14 +257,324 @@
       handsModel = null;
     }
 
-    if (hudElement) hudElement.classList.remove('is-active');
-    if (virtualCursor) virtualCursor.style.transform = 'translate(-100px, -100px)';
+    if (virtualCursor) {
+      virtualCursor.classList.remove('is-visible', 'is-pinching');
+      virtualCursor.style.transform = 'translate(-120px, -120px)';
+    }
+  }
+
+  // 4. Start Gesture Control Lifecycle
+  async function startGestureControl() {
+    stopTracksAndLoops();
+    createHUDDOM();
+    clearHudError();
+    hudElement.classList.add('is-active');
+
+    if (!window.isSecureContext) {
+      setHudStatus('SECURE CONTEXT REQUIRED', 'CAMERA PERMISSION DENIED', true);
+      showHudError('Camera access requires HTTPS or localhost.');
+      return;
+    }
+
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      setHudStatus('UNSUPPORTED BROWSER', 'CAMERA PERMISSION DENIED', true);
+      showHudError('navigator.mediaDevices.getUserMedia is unavailable.');
+      return;
+    }
+
+    setHudStatus('CONNECTING CAMERA', 'CONNECTING CAMERA', false);
+
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: 'user'
+        },
+        audio: false
+      });
+
+      videoEl.srcObject = activeStream;
+      await videoEl.play();
+
+      if (window.GokulAudio) window.GokulAudio.play('gesture');
+    } catch (err) {
+      const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+      setHudStatus(
+        denied ? 'CAMERA PERMISSION DENIED' : 'CAMERA ERROR',
+        denied ? 'CAMERA PERMISSION DENIED' : 'CAMERA UNAVAILABLE',
+        true
+      );
+      showHudError(denied ? 'Camera permission denied. Allow access and retry.' : (err.message || 'Unable to access camera.'));
+      stopTracksAndLoops();
+      return;
+    }
+
+    setHudStatus('LOADING HAND MODEL', 'LOADING HAND MODEL', false);
+
+    try {
+      await loadMediaPipeHands();
+      handsModel = new window.Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+      });
+      handsModel.setOptions({
+        maxNumHands: 1,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.55,
+        minTrackingConfidence: 0.55
+      });
+      handsModel.onResults(onHandResults);
+    } catch (err) {
+      setHudStatus('MODEL LOAD FAILED', 'MODEL LOAD FAILED', true);
+      showHudError(err.message || 'Failed to initialize hand tracking model.');
+      stopTracksAndLoops();
+      return;
+    }
+
+    isTracking = true;
+    setHudStatus('TRACKING ACTIVE', 'NO HAND DETECTED', false);
+    scheduleNextFrame();
+    animateVirtualCursor();
+  }
+
+  function scheduleNextFrame() {
+    if (!isTracking || !videoEl) return;
+    if (typeof videoEl.requestVideoFrameCallback === 'function') {
+      frameLoopType = 'rvfc';
+      frameLoopId = videoEl.requestVideoFrameCallback(processVideoFrame);
+    } else {
+      frameLoopType = 'raf';
+      frameLoopId = requestAnimationFrame(processVideoFrame);
+    }
+  }
+
+  async function processVideoFrame() {
+    if (!isTracking || !handsModel || !videoEl || videoEl.paused || videoEl.ended) return;
+
+    if (!isSendingFrame && videoEl.readyState >= 2) {
+      isSendingFrame = true;
+      try {
+        await handsModel.send({ image: videoEl });
+      } catch (err) {
+        console.warn('MediaPipe frame inference error:', err);
+        setHudStatus('MODEL LOAD FAILED', 'MODEL LOAD FAILED', true);
+        showHudError('Hand model processing failed. Click RETRY.');
+        stopTracksAndLoops();
+        return;
+      } finally {
+        isSendingFrame = false;
+      }
+    }
+
+    if (isTracking) {
+      scheduleNextFrame();
+    }
+  }
+
+  function animateVirtualCursor() {
+    if (!isTracking) return;
+
+    cursorX += (targetCursorX - cursorX) * 0.35;
+    cursorY += (targetCursorY - cursorY) * 0.35;
+
+    if (virtualCursor) {
+      virtualCursor.classList.toggle('is-visible', hasHand);
+      if (hasHand) {
+        virtualCursor.style.transform = `translate(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px)`;
+      }
+    }
+
+    cursorRafId = requestAnimationFrame(animateVirtualCursor);
+  }
+
+  // 5. Hand Landmark Interpretation (Shared by live MediaPipe & fixture tests)
+  function interpretLandmarks(landmarks, now = Date.now()) {
+    if (!landmarks || landmarks.length < 21) {
+      hasHand = false;
+      isPinchingState = false;
+      wristHistory = [];
+      lastWristX = null;
+      awaitingSwipeNeutral = false;
+      neutralFrames = 0;
+      setHudStatus('TRACKING ACTIVE', 'NO HAND DETECTED', false);
+      if (virtualCursor) {
+        virtualCursor.classList.remove('is-visible', 'is-pinching');
+      }
+      return { handDetected: false };
+    }
+
+    hasHand = true;
+    const wrist = landmarks[0];
+    const thumbTip = landmarks[4];
+    const indexTip = landmarks[8];
+    const middleMcp = landmarks[9];
+
+    // Mirrored X mapping with viewport clamping
+    const normX = clamp(1 - indexTip.x, 0, 1);
+    const normY = clamp(indexTip.y, 0, 1);
+    targetCursorX = clamp(normX * window.innerWidth, 8, Math.max(8, window.innerWidth - 8));
+    targetCursorY = clamp(normY * window.innerHeight, 8, Math.max(8, window.innerHeight - 8));
+
+    // Snap cursor immediately if this is the first frame after hand appearance
+    if (virtualCursor && !virtualCursor.classList.contains('is-visible')) {
+      cursorX = targetCursorX;
+      cursorY = targetCursorY;
+      virtualCursor.classList.add('is-visible');
+      virtualCursor.style.transform = `translate(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px)`;
+    }
+
+    // Pinch-to-click with palm-relative distance and hysteresis
+    const palmSize = Math.max(0.05, Math.hypot(wrist.x - middleMcp.x, wrist.y - middleMcp.y));
+    const pinchRatio = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y) / palmSize;
+
+    let clicked = false;
+    if (!isPinchingState && pinchRatio < PINCH_START_RATIO) {
+      isPinchingState = true;
+      if (now - lastClickTime >= PINCH_COOLDOWN_MS) {
+        lastClickTime = now;
+        clicked = true;
+        triggerClickAt(targetCursorX, targetCursorY);
+        if (window.GokulAudio) window.GokulAudio.play('click');
+      }
+    } else if (isPinchingState && pinchRatio > PINCH_RELEASE_RATIO) {
+      isPinchingState = false;
+    }
+
+    if (virtualCursor) {
+      virtualCursor.classList.toggle('is-pinching', isPinchingState);
+    }
+
+    // Time-windowed wrist swipe tracker
+    const mirroredWristX = 1 - wrist.x;
+    if (awaitingSwipeNeutral) {
+      const frameStep = lastWristX === null ? 0 : Math.abs(mirroredWristX - lastWristX);
+      if (frameStep < 0.025) neutralFrames++;
+      else neutralFrames = 0;
+
+      if (neutralFrames >= 3 && now - lastSwipeTime >= SWIPE_COOLDOWN_MS) {
+        awaitingSwipeNeutral = false;
+        wristHistory = [{ x: mirroredWristX, t: now }];
+      }
+    } else {
+      wristHistory.push({ x: mirroredWristX, t: now });
+      wristHistory = wristHistory.filter((s) => now - s.t <= SWIPE_WINDOW_MS);
+    }
+
+    lastWristX = mirroredWristX;
+
+    let swipeDirection = null;
+    if (!awaitingSwipeNeutral && wristHistory.length >= 2 && now - lastSwipeTime >= SWIPE_COOLDOWN_MS) {
+      let bestDelta = 0;
+      for (let i = 0; i < wristHistory.length; i++) {
+        const sample = wristHistory[i];
+        const elapsed = now - sample.t;
+        if (elapsed < SWIPE_MIN_WINDOW_MS) continue;
+        const d = mirroredWristX - sample.x;
+        if (Math.abs(d) > Math.abs(bestDelta)) bestDelta = d;
+      }
+
+      if (Math.abs(bestDelta) >= SWIPE_MIN_DISPLACEMENT) {
+        lastSwipeTime = now;
+        awaitingSwipeNeutral = true;
+        neutralFrames = 0;
+        wristHistory = [];
+        swipeDirection = bestDelta < 0 ? 'left' : 'right';
+        triggerCarouselSwipe(swipeDirection);
+      }
+    }
+
+    const readout = clicked
+      ? 'HAND DETECTED · PINCH CLICK'
+      : swipeDirection === 'left'
+        ? 'HAND DETECTED · SWIPE LEFT (NEXT)'
+        : swipeDirection === 'right'
+          ? 'HAND DETECTED · SWIPE RIGHT (PREV)'
+          : isPinchingState
+            ? 'HAND DETECTED · PINCH HOLD'
+            : 'HAND DETECTED';
+
+    setHudStatus('TRACKING ACTIVE', readout, false);
+
+    return {
+      handDetected: true,
+      cursorX: targetCursorX,
+      cursorY: targetCursorY,
+      pinching: isPinchingState,
+      clicked,
+      swipe: swipeDirection
+    };
+  }
+
+  function onHandResults(results) {
+    if (!hudCanvasCtx || !isTracking) return;
+
+    hudCanvasCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+    if (results.image) {
+      hudCanvasCtx.drawImage(results.image, 0, 0, hudCanvas.width, hudCanvas.height);
+    }
+
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+      const landmarks = results.multiHandLandmarks[0];
+      drawMiniSkeleton(hudCanvasCtx, landmarks, hudCanvas.width, hudCanvas.height);
+      interpretLandmarks(landmarks, Date.now());
+    } else {
+      interpretLandmarks(null, Date.now());
+    }
+  }
+
+  function triggerCarouselSwipe(direction) {
+    if (direction === 'left') {
+      const nextBtn = document.getElementById('carousel-next-btn');
+      if (nextBtn) nextBtn.click();
+      else if (window.gokulHeroCarousel) window.gokulHeroCarousel.next();
+    } else if (direction === 'right') {
+      const prevBtn = document.getElementById('carousel-prev-btn');
+      if (prevBtn) prevBtn.click();
+      else if (window.gokulHeroCarousel) window.gokulHeroCarousel.prev();
+    }
+    if (window.GokulAudio) window.GokulAudio.play('mode');
+  }
+
+  function triggerClickAt(x, y) {
+    if (virtualCursor) virtualCursor.style.display = 'none';
+    const target = document.elementFromPoint(x, y);
+    if (virtualCursor) virtualCursor.style.display = '';
+
+    if (!target) return;
+    // Never click inside Gesture HUD or Consent Modal
+    if (target.closest('#gesture-hud, #gesture-consent-overlay, #gesture-stop-btn')) return;
+
+    const clickable = target.closest('a, button, .orbital-card, .work-gallery-card a, .term-chip');
+    if (clickable) clickable.click();
+  }
+
+  function drawMiniSkeleton(ctx, landmarks, w, h) {
+    ctx.fillStyle = '#a3e635';
+    ctx.strokeStyle = 'rgba(163, 230, 53, 0.65)';
+    ctx.lineWidth = 1.5;
+
+    for (let i = 0; i < landmarks.length; i++) {
+      const pt = landmarks[i];
+      ctx.beginPath();
+      ctx.arc(pt.x * w, pt.y * h, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 6. Instant Hardware Killswitch
+  function stopGestureControl() {
+    stopTracksAndLoops();
+    if (hudElement) {
+      hudElement.classList.remove('is-active', 'has-error');
+    }
+    clearHudError();
+    setHudStatus('CAMERA PERMISSION REQUIRED', 'CAMERA PERMISSION REQUIRED', false);
   }
 
   // Keyboard shortcut: ESC stops camera immediately
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (isTracking) {
+      if (isTracking || activeStream || (hudElement && hudElement.classList.contains('is-active'))) {
         e.preventDefault();
         stopGestureControl();
       } else if (consentOverlay && consentOverlay.classList.contains('is-open')) {
@@ -409,20 +583,18 @@
     }
   });
 
-  // Background tab & pagehide killswitches (kill camera when user switches tabs or navigates away)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && isTracking) {
+    if (document.hidden && (isTracking || activeStream)) {
       stopGestureControl();
     }
   });
 
   window.addEventListener('pagehide', () => {
-    if (isTracking) {
+    if (isTracking || activeStream) {
       stopGestureControl();
     }
   });
 
-  // Wire Triggers
   function initGestureTriggers() {
     createConsentModalDOM();
 
@@ -449,4 +621,8 @@
   window.startGestureControl = startGestureControl;
   window.stopGestureControl = stopGestureControl;
   window.isGestureActive = () => isTracking;
+  window.__gokulInterpretGestureLandmarks = (landmarks, now) => {
+    createHUDDOM();
+    return interpretLandmarks(landmarks, now);
+  };
 })();

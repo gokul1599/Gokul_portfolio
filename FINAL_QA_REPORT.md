@@ -1,90 +1,81 @@
-# GOKUL LABS — Final Production QA & Release Readiness Report
+# GOKUL LABS — Final QA & Refinement Report
 
-## A. Executive Summary
-- **Local Implementation Status:** `READY FOR APPROVAL`
-- **Production Deployment Status (for new reconstruction):** `NOT TESTED` (changes are local and uncommitted; awaiting user approval to commit, push to `main`, and verify live Vercel auto-deployment).
-
-The GOKUL LABS frontend reconstruction has been independently audited across visual parity screenshots, carousel & 3D Crystal Core interactions, WCAG 2.2 AA contrast, responsive viewports (`1440×900` down to `320×700`), AI backend/terminal integration, and Git/Vercel release readiness. During this audit, one interactive regression was caught and fixed: `.mode-chip` click listeners in `cinematic-scene.js` previously queried `#hero-artifact-hud` instead of `document`, preventing Crystal Core mode switching from the new `.hero-stage-controls` bar. A tablet (`768×1024`) bottom-bar label overlap was also resolved. All automated suites now pass with zero failures.
-
----
-
-## B. Visual Verification
-- **Inspected Screenshots (`artifacts/visual-parity/final/`):**
-  - Desktop (`1440×900`): `gokul-hero-1440x900.png`, `gokul-work-1440x900.png`, `gokul-about-1440x900.png`, `gokul-learn-1440x900.png`, `gokul-contact-1440x900.png`
-  - Tablet (`768×1024`): `gokul-hero-768x1024.png`
-  - Mobile (`390×844`): `gokul-hero-390x844.png`
-  - Additional hero viewports captured: `1366×768`, `1024×768`, `360×800`, `320×700`
-- **Section Observations:**
-  - **Header & Navigation:** Flat `#F3F3F1` bar with `GOKUL LABS. / Build / About / Learn` and `Experience / Read · Tools / Resume ↗`.
-  - **Panoramic Hero Stage:** Canvas2D sky and golden-peach cumulus clouds (`#hero-sky-canvas`), concave 3D perspective carousel of 5 genuine product screenshots, and integrated Three.js Crystal Core centered behind the arc.
-  - **Hero Editorial Statement & KPIs:** Multi-line `Instrument Serif` headline with colored underlines (`01`–`04`) and right-aligned factual metrics (`05 LIVE PRODUCTS`, `02 CS PROGRAMS`, `2026 SHIPPED`).
-  - **Work, About/Now, Learn, Contact:** Asymmetric 12-column media gallery (`7+5`, `4+4+4`), full-width `7+5` About + 4-column light hairline Now strip, hairline Technical Index + chronological Journey under `#learn`, and wide editorial Contact closing section.
-- **Remaining Differences vs. Reference (`avivashishta.com`):** Intentional identity differences only — GOKUL LABS retains its interactive Three.js Crystal Core, Developer Terminal/AI Assistant, Tools popover, and factual portfolio KPIs instead of social view/follower counters.
+## 1. Summary of Changes
+1. **3D Crystal Core Removed:** Completely removed `#hero-artifact-hud`, `#webgl-canvas`, `#crystal-fallback`, `.artifact-hud-overlay`, `.artifact-drag-hint`, `.artifact-mode-selector`, `.mode-chip`, `initLivingDigitalArtifact()`, and `cinematic-scene.js` loading from the homepage hero so the 5-project carousel is the sole hero focal point and Three.js is not loaded on `/`.
+2. **Warm Editorial Hero Palette:** Replaced the cerulean-blue hero sky with the requested warm editorial palette (`#D6DED3` muted sage → `#E1E2D7` warm limestone → `#EAE3D6` soft ivory → `#EED9BF` pale champagne) in both `redesign.css` and `redesign.js` (`initHeroSkyCanvas()`), with ivory/champagne/sage clouds and a sage-neutral focus ring.
+3. **Hand Gesture Navigation Repaired:** Rewrote gesture tracking in `gesture.js` and updated `gesture.css` with time-windowed wrist swipe detection mapped to the project carousel, palm-relative pinch-to-click with hysteresis, mirrored & clamped cursor tracking, explicit camera/MediaPipe lifecycle & error handling, and truthful HUD statuses.
 
 ---
 
-## C. Carousel & Crystal Core Verification
-Verified via `tests/e2e/browser-regression.js` in headless Chromium:
-- **All 5 Projects Rendered:** `AheadGuard AI`, `VALTORA`, `LifeHub`, `Teluguva`, `DevYatra` (`count: 5`).
-- **Prev / Next Controls:** `#carousel-next-btn` (`01 / 05 — AheadGuard AI` → `02 / 05 — VALTORA`) and `#carousel-prev-btn` (`02 / 05` → `01 / 05 — AheadGuard AI`) — `PASS`.
-- **Dot Indicators:** Clicking 4th/5th dot selects corresponding project (`05 / 05 — DevYatra`) — `PASS`.
-- **Keyboard Navigation:** `ArrowRight` on `.avi-hero-stage` updates active project state — `PASS`.
-- **Pointer Drag-to-Orbit:** Pointer drag rotates carousel without accidentally triggering link navigation (`url: "/"` preserved) — `PASS`.
-- **Mobile Touch Swipe:** `390×844` uses native horizontal `scroll-snap-type: x mandatory` deck with zero document horizontal overflow — `PASS`.
-- **Crystal Core (All 4 Modes):** `harmonic`, `core`, `neural`, and `orbit` all update `.mode-chip.active` and `window.gokulArtifactInstallation.getMode()` — `PASS`.
-- **Reduced Motion (`prefers-reduced-motion: reduce`):** All 5 cards and navigation controls remain visible and functional — `PASS`.
+## 2. Files Modified
+- [index.html](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/index.html)
+- [script.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/script.js)
+- [terminal.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/terminal.js)
+- [redesign.css](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/redesign.css)
+- [redesign.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/redesign.js)
+- [gesture.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/gesture.js)
+- [gesture.css](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/gesture.css)
+- [tests/e2e/browser-regression.js](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/tests/e2e/browser-regression.js)
+- [FINAL_QA_REPORT.md](file:///c:/Users/gokul/OneDrive/Documents/gokul-labs-premium/FINAL_QA_REPORT.md)
 
 ---
 
-## D. Accessibility (WCAG 2.2 AA Contrast)
-- **Audited Element Count:** **1,044 / 1,044 passed, 0 failures** (`node tests/visual/contrast-audit.js`).
-- **Route Coverage:**
-  - `/`: `257 / 257`
-  - `/work/aheadguard/index.html`: `177 / 177`
-  - `/work/valtora/index.html`: `83 / 83`
-  - `/work/lifehub/index.html`: `83 / 83`
-  - `/work/teluguva/index.html`: `80 / 80`
-  - `/work/devyatra/index.html`: `84 / 84`
-  - `terminal-open` (interactive state): `280 / 280`
-- **Explanation of Element Count Change (`1,539` → `1,044`):**
-  - `tests/visual/contrast-audit.js` was **unchanged** from commit `0f947a2`. It uses the exact same 6 routes, `terminal-open` state, leaf-node selector, and visibility filters.
-  - The 495-element reduction on `/` came strictly from replacing the five inline HTML product mockups inside `#work` (VALTORA's 12-module blueprint DOM, LifeHub's live dashboard widgets, Teluguva's OCR card, DevYatra's interactive explorer/planner DOM) with genuine `<img>` screenshots and concise editorial captions. All 5 `/work/*/index.html` routes and `terminal-open` retained identical element counts.
+## 3. Crystal Core Removal Details
+- Removed `#hero-artifact-hud`, `#webgl-canvas`, `#crystal-fallback`, `DRAG 3D CORE`, and the 4 spatial mode chips (`HARMONIC`, `CORE`, `NEURAL SWARM`, `ORBITALS`) from `index.html`.
+- Removed `<script src="cinematic-scene.js"></script>` from `index.html` and `initLivingDigitalArtifact()` from `script.js`.
+- Updated `terminal.js` `status` and `mode` commands to report Reading Mode (`EXPERIENCE` / `READ`) instead of 3D Crystal Core state.
+- Removed obsolete `.hero-artifact-hud`, `#webgl-canvas`, `.crystal-fallback`, `.artifact-hud-overlay`, `.artifact-drag-hint`, `.artifact-mode-selector`, and `.mode-chip` rules from `redesign.css`.
+- Verified via `tests/e2e/browser-regression.js` (`crystalRemoved: true`, `window.THREE` undefined on homepage).
 
 ---
 
-## E. Regression Test Results
+## 4. New Hero Colour Palette
+- **Top:** Muted sage `#D6DED3`
+- **Upper middle:** Warm limestone `#E1E2D7`
+- **Lower middle:** Soft ivory `#EAE3D6`
+- **Bottom:** Pale champagne `#EED9BF`
+- Updated both `.avi-hero-stage` CSS fallback gradient and `initHeroSkyCanvas()` Canvas2D `draw()` gradient, cloud puffs, and light motes, plus `.avi-hero-stage:focus-visible` neutral sage outline.
+
+---
+
+## 5. Gesture Bugs Identified (Before Repair)
+1. **Broken single-frame swipe check:** Used consecutive-frame `deltaX > 0.18`, failing on natural hand swipes across multiple frames and firing against the deleted Crystal Core (`cycleNext3DMode()`).
+2. **Pinch false positives / multi-clicks:** Used a raw normalized distance `< 0.07` with no palm-size normalization, no release hysteresis, and no click cooldown.
+3. **No overlap guard & silent MediaPipe errors:** `processVideoFrame()` could overlap `handsModel.send()` calls and swallowed errors in `catch (_) {}`.
+4. **Truthless HUD states & Crystal dependencies:** Displayed `CAM ACTIVE (LOCAL)` regardless of detection, and contained `checkFist()` / `resetView()` / `cycleNext3DMode()`.
+
+---
+
+## 6. Gesture Implementation Changes
+- **Time-Windowed Swipe Tracker (`gesture.js`):** Tracks mirrored wrist X over `600ms` (`120ms` min window, `0.16` min displacement, `900ms` cooldown, 3-frame neutral stabilization) and maps **Swipe Left → `#carousel-next-btn`** and **Swipe Right → `#carousel-prev-btn`** via `#carousel-next-btn` / `#carousel-prev-btn` and `window.gokulHeroCarousel`.
+- **Palm-Relative Pinch with Hysteresis:** Normalizes thumb–index distance by palm size (`wrist` to `middleMcp`), using `PINCH_START_RATIO = 0.36`, `PINCH_RELEASE_RATIO = 0.52`, `450ms` cooldown, and blocking clicks on `#gesture-hud`, `#gesture-consent-overlay`, and `#gesture-stop-btn`.
+- **Cursor Tracking:** Mirrored X, clamped to `[8, width - 8]` × `[8, height - 8]`, smoothed (`0.35`), hidden when no hand is detected.
+- **Lifecycle & Truthful HUD:** Checks `window.isSecureContext` and `navigator.mediaDevices.getUserMedia`, requests `640×480`, enforces single-flight `isSendingFrame` lock, uses `requestVideoFrameCallback` with `rAF` fallback, surfaces explicit states (`CAMERA PERMISSION REQUIRED`, `CONNECTING CAMERA`, `LOADING HAND MODEL`, `TRACKING ACTIVE`, `HAND DETECTED`, `NO HAND DETECTED`, `CAMERA PERMISSION DENIED`, `MODEL LOAD FAILED`) with a `RETRY` button, and stops all tracks/loops on `STOP CAMERA`, `ESC`, `visibilitychange`, and `pagehide`.
+
+---
+
+## 7. Automated Test Results (All Executed After Final Edits)
 | Suite | Command | Result |
 |---|---|---|
 | AI Backend & Terminal | `node --test tests/ai/backend.test.mjs tests/ai/terminal-integration.test.mjs` | **20 / 20 passed** (`0` failed) |
-| WCAG 2.2 AA Contrast | `node tests/visual/contrast-audit.js` | **1,044 / 1,044 passed** (`0` failed) |
+| WCAG 2.2 AA Contrast | `node tests/visual/contrast-audit.js` | **1,034 / 1,034 passed** (`0` failed across 6 routes + `terminal-open`) |
 | Responsive Viewports | `node tests/visual/responsive-audit.js` | **7 / 7 viewports passed** (`overflow: false`) |
-| Browser E2E Regression | `node tests/e2e/browser-regression.js` | **All assertions passed**, `6/6` routes, `0` broken images, `0` console errors |
+| Browser E2E Regression | `node tests/e2e/browser-regression.js` | **All passed** (`crystalRemoved: true`, carousel next/prev/dots/keyboard/drag/reduced-motion, 21-landmark gesture fixtures for cursor, pinch hysteresis, swipe L/R, hand-loss reset, `6/6` routes, `0` broken images, `0` console errors) |
 
 ---
 
-## F. AI Assistant Verification
-- **Mocked Provider & Validation Tests:** `20 / 20` passing (Groq & OpenRouter parsing, malformed JSON, timeouts, rate limiting, origin checks, XSS escaping, slug allowlisting, pending lock).
-- **Terminal UI & Fallback Tests (E2E):** Both `[Local Knowledge Engine]` fallback and mocked `/api/assistant` `ask` command verified in Chromium (`terminalFallback: true`, `terminalApiSuccess: true`).
-- **Real Local / Deployed Production Endpoint:** Live `POST https://gokul-labs.vercel.app/api/assistant` was previously verified on commit `0f947a2` (`status: "success"`, `provider: "openrouter"`, `model: "openrouter/free"`). Re-verification on the new commit is pending deployment (`NOT TESTED` for post-reconstruction commit until pushed).
+## 8. Manual Camera Test Results
+- **Automated vs. Manual Distinction:** Physical webcam hardware capture + live MediaPipe CDN model download in an interactive desktop browser (`HTTPS`) was **NOT PERFORMED** in this headless CLI environment (headless Chromium has no physical webcam). All gesture recognition logic, pinch hysteresis, swipe directionality, cursor clamping, and hand-loss reset were verified deterministically using 21-landmark MediaPipe fixtures in Chromium (`tests/e2e/browser-regression.js`).
 
 ---
 
-## G. Content & KPI Verification
-- All 5 projects (`AheadGuard AI`, `VALTORA`, `LifeHub`, `Teluguva`, `DevYatra / Templeora`) are present with accurate descriptions, tech stacks, live links, GitHub links, and `/work/<slug>/index.html` case studies.
-- `data/projects.js` records `year: "2026"` for all 5 projects; `05 LIVE PRODUCTS`, `02 CS PROGRAMS`, and `2026 SHIPPED` are factually supported.
+## 9. Responsive Test Results
+Verified via `node tests/visual/responsive-audit.js` and visual screenshot inspection (`artifacts/visual-parity/final/`) at `1440×900`, `1280×800`, `1024×768`, `768×1024`, `390×844`, `360×800`, and `320×700`:
+- Zero horizontal overflow (`overflow: false`) on all viewports.
+- Zero Crystal Core remnants, zero blue sky flash, clean card legibility and non-overlapping carousel controls.
 
 ---
 
-## H. Git State & Release File List
-- **Modified Source Files:** `index.html`, `redesign.css`, `redesign.js`, `cinematic-scene.js`
-- **Modified Test Files:** `tests/e2e/browser-regression.js`
-- **Documentation:** `FINAL_QA_REPORT.md`, `FINAL_VISUAL_PARITY_REPORT.md`, `DESIGN_SYSTEM.md`, `REFERENCE_COMPARISON_AND_CHANGE_SPEC.md`
-- **New Project Assets:** `assets/projects/valtora/valtora-cover.png`, `assets/projects/lifehub/lifehub-cover.png`, `assets/projects/teluguva/teluguva-cover.png`, `assets/projects/devyatra/devyatra-cover.png`
-- **Ignored (Not Committed):** `artifacts/`, `scratch/`, `.vercel/`
-
----
-
-## I. Production Readiness Decision
-- **Local Build & QA:** `PASS`
-- **Vercel Configuration:** Connected to `gokul1599/Gokul_portfolio` (`main` auto-deploys Production). `AI_PROVIDER`, `OPENROUTER_MODEL`, and `OPENROUTER_API_KEY` are confirmed present in Vercel Production Environment Variables.
-- **Release Gate:** `READY FOR APPROVAL` — waiting for user confirmation before committing, pushing to `main`, and running post-deploy verification.
+## 10. Remaining Known Limitations
+- Physical webcam + live MediaPipe CDN fetch should be spot-checked manually by opening Tools → `✋ GESTURE` on `https://gokul-labs.vercel.app/` after deployment.
+- Local changes remain uncommitted/undeployed awaiting explicit user approval.

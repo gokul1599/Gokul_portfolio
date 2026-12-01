@@ -462,20 +462,20 @@
       }
 
       case 'status': {
-        const mode = window.gokulArtifactInstallation ? window.gokulArtifactInstallation.getMode() : 'standard';
+        const mode = document.documentElement.dataset.mode === 'read' ? 'READ' : 'EXPERIENCE';
         const audioMuted = window.GokulAudio ? window.GokulAudio.isMuted() : true;
         resultHtml = `
           <div class="term-cmd-result">
             <span class="term-highlight">LIVE SYSTEM TELEMETRY:</span>
             <div class="term-table">
-              <div class="term-table-key">3D Scene State</div>
-              <div class="term-table-val">Active (Mode: <strong class="term-highlight">${mode.toUpperCase()}</strong>)</div>
+              <div class="term-table-key">Reading Mode</div>
+              <div class="term-table-val">Active (<strong class="term-highlight">${mode}</strong>)</div>
               <div class="term-table-key">Audio SFX</div>
               <div class="term-table-val">${audioMuted ? 'Muted (🔇)' : 'Active (🔊)'}</div>
               <div class="term-table-key">Viewport</div>
               <div class="term-table-val">${window.innerWidth}px × ${window.innerHeight}px (DPR: ${window.devicePixelRatio || 1})</div>
               <div class="term-table-key">Color System</div>
-              <div class="term-table-val">Midnight Black (#030507), Lime Green (#a3e635), Pure White (#ffffff)</div>
+              <div class="term-table-val">Warm Stone (#F3F3F1), Ink (#111111), Sage &amp; Champagne Hero</div>
               <div class="term-table-key">Availability</div>
               <div class="term-table-val">Open for AI / Full-Stack Software Engineering Internships</div>
             </div>
@@ -486,16 +486,16 @@
 
       case 'mode': {
         const targetMode = args.toLowerCase();
-        if (['harmonic', 'core', 'neural', 'orbit'].includes(targetMode)) {
-          if (window.gokulArtifactInstallation) {
-            window.gokulArtifactInstallation.setMode(targetMode);
-            resultHtml = `Spatial 3D mode successfully set to <strong class="term-highlight">${targetMode.toUpperCase()}</strong>.`;
-          } else {
-            resultHtml = `Spatial 3D mode queued: ${targetMode.toUpperCase()}.`;
+        if (['experience', 'read'].includes(targetMode)) {
+          const btn = document.getElementById('mode-toggle-btn');
+          const isRead = document.documentElement.dataset.mode === 'read';
+          if ((targetMode === 'read' && !isRead) || (targetMode === 'experience' && isRead)) {
+            if (btn) btn.click();
           }
+          resultHtml = `Display mode set to <strong class="term-highlight">${targetMode.toUpperCase()}</strong>.`;
         } else {
           isError = true;
-          resultHtml = `<span class="term-error">Error: Invalid mode '${escapeHtml(args)}'. Choose from: harmonic | core | neural | orbit</span>`;
+          resultHtml = `<span class="term-error">Error: Invalid mode '${escapeHtml(args)}'. Choose from: experience | read</span>`;
         }
         break;
       }

@@ -262,21 +262,9 @@
          SECTION 01: HERO — THE LIVING DIGITAL ARCHITECTURE
          ============================================================ -->
     <section class="section-hero" id="hero" aria-label="Introduction">
-      <!-- Top Band: Panoramic Atmospheric Stage with Concave 3D Project Carousel + Integrated Crystal Core -->
-      <div class="avi-hero-stage" tabindex="0" aria-label="Interactive 3D project carousel and Crystal Core. Use left and right arrow keys or drag to orbit.">
+      <!-- Top Band: Panoramic Warm Editorial Stage with Concave 3D Project Carousel -->
+      <div class="avi-hero-stage" tabindex="0" aria-label="Interactive 3D project carousel. Use left and right arrow keys, buttons, or drag to browse projects.">
         <canvas id="hero-sky-canvas" aria-hidden="true"></canvas>
-
-        <!-- Integrated 3D Crystal Core (Centered in Depth Behind Arc) -->
-        <div class="hero-artifact-hud" id="hero-artifact-hud" role="region" aria-label="Interactive 3D living digital artifact. Drag to rotate in 3D space.">
-          <img class="crystal-fallback webgl-fallback-emblem" id="crystal-fallback" src="assets/crystal-fallback.svg" alt="" width="640" height="660" aria-hidden="true">
-          <canvas id="webgl-canvas" aria-hidden="true"></canvas>
-          <div class="artifact-hud-overlay" aria-hidden="true">
-            <div class="artifact-drag-hint">
-              <span class="drag-hint-icon">⤾</span>
-              <span class="drag-hint-text">DRAG 3D CORE</span>
-            </div>
-          </div>
-        </div>
 
         <!-- Concave 3D Perspective Product Carousel -->
         <div class="stage-orbital-carousel" aria-label="Featured builds showcase">
@@ -342,21 +330,6 @@
               <button type="button" class="carousel-dot" aria-label="DevYatra" aria-pressed="false"></button>
             </div>
             <span class="carousel-active-label" id="carousel-active-label">01 / 05 — AheadGuard AI</span>
-          </div>
-
-          <div class="artifact-mode-selector" role="group" aria-label="3D Spatial Modes">
-            <button type="button" class="mode-chip active" data-spatial-mode="harmonic" aria-pressed="true" title="Balanced harmonic geometry">
-              <span class="chip-dot"></span><span class="chip-name">HARMONIC</span>
-            </button>
-            <button type="button" class="mode-chip" data-spatial-mode="core" aria-pressed="false" title="Focus inner quantum core">
-              <span class="chip-dot"></span><span class="chip-name">CORE</span>
-            </button>
-            <button type="button" class="mode-chip" data-spatial-mode="neural" aria-pressed="false" title="Expand neural particle swarm">
-              <span class="chip-dot"></span><span class="chip-name">NEURAL SWARM</span>
-            </button>
-            <button type="button" class="mode-chip" data-spatial-mode="orbit" aria-pressed="false" title="Accelerate gyroscopic gimbal orbitals">
-              <span class="chip-dot"></span><span class="chip-name">ORBITALS</span>
-            </button>
           </div>
         </div>
       </div>
@@ -1205,9 +1178,6 @@
   <script src="data/projects.js"></script>
   <script src="data/devyatra_places.js"></script>
   <script src="data/now.js"></script>
-
-  <!-- Three.js Library -->
-  <script src="cinematic-scene.js"></script>
 
   <!-- Procedural Web Audio Engine -->
   <script src="audio-fx.js"></script>

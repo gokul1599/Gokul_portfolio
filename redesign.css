@@ -546,7 +546,7 @@ body {
 }
 
 /* ==========================================================================
-   3. HERO — PANORAMIC SKY STAGE + CONCAVE 3D CAROUSEL + CRYSTAL CORE
+   3. HERO — PANORAMIC WARM EDITORIAL STAGE + CONCAVE 3D CAROUSEL
    ========================================================================== */
 .section-hero {
   padding: 76px 28px 28px !important;
@@ -562,14 +562,14 @@ body {
   height: clamp(470px, 60vh, 610px);
   border-radius: var(--radius-stage);
   overflow: hidden;
-  background: linear-gradient(180deg, #5E98EA 0%, #8BB9F7 44%, #D2C7EA 76%, #F6CAA8 100%);
+  background: linear-gradient(180deg, #D6DED3 0%, #E1E2D7 34%, #EAE3D6 68%, #EED9BF 100%);
   border: 1px solid var(--border-hairline);
   box-shadow: 0 22px 60px rgba(17, 17, 17, 0.08);
   outline: none;
 }
 
 .avi-hero-stage:focus-visible {
-  box-shadow: 0 0 0 3px var(--underline-blue), 0 22px 60px rgba(17, 17, 17, 0.12);
+  box-shadow: 0 0 0 3px rgba(92, 114, 96, 0.55), 0 22px 60px rgba(17, 17, 17, 0.12);
 }
 
 #hero-sky-canvas {
@@ -580,67 +580,6 @@ body {
   display: block;
   z-index: 1;
   pointer-events: none;
-}
-
-/* Integrated 3D Crystal Core in Center-Back Depth */
-.hero-artifact-hud {
-  position: absolute !important;
-  inset: 0 !important;
-  margin: auto !important;
-  width: min(370px, 40vw) !important;
-  height: min(370px, 40vw) !important;
-  transform: translateY(-22px);
-  z-index: 2 !important;
-  pointer-events: auto;
-  opacity: 0.92;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#webgl-canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-}
-
-.crystal-fallback {
-  position: absolute;
-  width: 72%;
-  height: 72%;
-  object-fit: contain;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hero-artifact-hud.scene-fallback .crystal-fallback {
-  opacity: 0.85;
-}
-
-.artifact-hud-overlay {
-  position: absolute;
-  top: 14px;
-  right: -28%;
-  pointer-events: none;
-}
-
-.artifact-drag-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 9999px;
-  background: rgba(17, 17, 17, 0.86) !important;
-  backdrop-filter: blur(8px);
-  color: #FFFFFF !important;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-}
-
-.artifact-drag-hint .drag-hint-icon,
-.artifact-drag-hint .drag-hint-text {
-  color: #FFFFFF !important;
 }
 
 /* Concave 3D Perspective Carousel */
@@ -778,8 +717,7 @@ body {
   pointer-events: none;
 }
 
-.carousel-controls-left,
-.artifact-mode-selector {
+.carousel-controls-left {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
@@ -843,44 +781,6 @@ body {
   color: var(--ink-primary);
   padding: 0 6px 0 2px;
   white-space: nowrap;
-}
-
-.artifact-mode-selector {
-  gap: 4px;
-  padding: 4px 6px;
-}
-
-.artifact-mode-selector .mode-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  border: none;
-  background: transparent;
-  color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.artifact-mode-selector .mode-chip .chip-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.55;
-}
-
-.artifact-mode-selector .mode-chip.active {
-  background: var(--ink-primary);
-  color: #FFFFFF;
-}
-
-.artifact-mode-selector .mode-chip.active .chip-dot {
-  opacity: 1;
 }
 
 /* ==========================================================================
@@ -1744,14 +1644,6 @@ body {
     line-height: 1.24 !important;
   }
   .carousel-controls-left {
-    display: none;
-  }
-  .hero-artifact-hud {
-    width: 240px !important;
-    height: 240px !important;
-    opacity: 0.45;
-  }
-  .artifact-hud-overlay {
     display: none;
   }
   /* Mobile touch-swipeable horizontal card deck */
