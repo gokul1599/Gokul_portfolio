@@ -1,72 +1,422 @@
 /**
- * GOKUL LABS — Reference-Accurate Interaction Controller
+ * GOKUL LABS — Reference-Accurate Creative Engineering Controller
  * Handles:
- *  - Minimal Editorial Tools Popover (#tools-toggle-btn / #tools-popover)
- *  - Pointer-responsive 3D Orbital Ring inside Hero Stage
+ *  1. Procedural Atmospheric Sky & Golden-Peach Cloud Canvas (#hero-sky-canvas)
+ *  2. Concave 3D Perspective Project Carousel (drag, wheel, keyboard, prev/next, touch)
+ *  3. Header Experience / Read mode switch synced with #mode-toggle-btn
+ *  4. Minimal Editorial Tools Popover (#tools-toggle-btn / #tools-popover)
  */
 (function () {
   'use strict';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    // 1. Tools Popover Toggle
+  function initHeroSkyCanvas() {
+    const canvas = document.getElementById('hero-sky-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const clouds = [
+      { x: 0.08, y: 0.88, r: 210, speed: 0.004, tone: 'warm' },
+      { x: 0.22, y: 0.92, r: 260, speed: 0.003, tone: 'gold' },
+      { x: 0.38, y: 0.95, r: 230, speed: 0.0035, tone: 'warm' },
+      { x: 0.56, y: 0.91, r: 280, speed: 0.0028, tone: 'gold' },
+      { x: 0.74, y: 0.87, r: 250, speed: 0.0038, tone: 'warm' },
+      { x: 0.90, y: 0.82, r: 270, speed: 0.0032, tone: 'gold' },
+      { x: 0.14, y: 0.78, r: 150, speed: 0.005, tone: 'soft' },
+      { x: 0.84, y: 0.68, r: 190, speed: 0.0045, tone: 'soft' },
+      { x: 0.66, y: 0.76, r: 170, speed: 0.0042, tone: 'soft' },
+      { x: 0.45, y: 0.84, r: 185, speed: 0.0036, tone: 'soft' }
+    ];
+
+    const motes = Array.from({ length: 18 }, (_, i) => ({
+      x: (i * 0.057 + 0.03) % 1,
+      y: (i * 0.083 + 0.08) % 0.85,
+      size: 2.2 + (i % 4) * 1.1,
+      vx: 0.007 + (i % 3) * 0.003,
+      vy: 0.004 + (i % 2) * 0.002,
+      rot: (i * 0.7) % Math.PI,
+      color: i % 3 === 0 ? 'rgba(255, 224, 140, 0.72)' : i % 3 === 1 ? 'rgba(255, 168, 120, 0.58)' : 'rgba(255, 255, 255, 0.65)'
+    }));
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(0);
+    }
+
+    function drawCloudPuff(cx, cy, r, tone) {
+      const grad = ctx.createRadialGradient(cx, cy - r * 0.25, r * 0.08, cx, cy, r);
+      if (tone === 'gold') {
+        grad.addColorStop(0, 'rgba(255, 245, 228, 0.94)');
+        grad.addColorStop(0.45, 'rgba(253, 214, 174, 0.82)');
+        grad.addColorStop(0.78, 'rgba(244, 174, 148, 0.42)');
+        grad.addColorStop(1, 'rgba(244, 174, 148, 0)');
+      } else if (tone === 'warm') {
+        grad.addColorStop(0, 'rgba(255, 249, 242, 0.92)');
+        grad.addColorStop(0.5, 'rgba(252, 222, 198, 0.74)');
+        grad.addColorStop(0.82, 'rgba(229, 178, 176, 0.34)');
+        grad.addColorStop(1, 'rgba(229, 178, 176, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 252, 248, 0.65)');
+        grad.addColorStop(0.55, 'rgba(246, 224, 212, 0.36)');
+        grad.addColorStop(1, 'rgba(246, 224, 212, 0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function draw(tSec) {
+      // 1. Rich cerulean-to-peach sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, '#5E98EA');
+      sky.addColorStop(0.42, '#86B6F6');
+      sky.addColorStop(0.74, '#C8C5EC');
+      sky.addColorStop(0.92, '#F4C4A4');
+      sky.addColorStop(1, '#F8D4B4');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Soft sunlit upper wisps
+      ctx.save();
+      const sunGlow = ctx.createRadialGradient(width * 0.78, height * 0.28, 20, width * 0.78, height * 0.28, width * 0.55);
+      sunGlow.addColorStop(0, 'rgba(255, 232, 196, 0.36)');
+      sunGlow.addColorStop(0.6, 'rgba(255, 204, 178, 0.14)');
+      sunGlow.addColorStop(1, 'rgba(255, 204, 178, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+
+      // 3. Layered billowing cumulus clouds
+      const scale = Math.max(0.65, width / 1360);
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        const drift = Math.sin(tSec * c.speed * 18 + i) * 18;
+        const cx = ((c.x * width + tSec * c.speed * width * 0.35) % (width + c.r * 2)) - c.r * 0.5 + drift;
+        const cy = c.y * height;
+        const r = c.r * scale;
+        drawCloudPuff(cx, cy, r, c.tone);
+        drawCloudPuff(cx - r * 0.42, cy + r * 0.14, r * 0.72, c.tone);
+        drawCloudPuff(cx + r * 0.45, cy + r * 0.12, r * 0.76, c.tone);
+      }
+
+      // 4. Subtle drifting atmospheric light motes
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const mx = ((m.x + tSec * m.vx * 0.45) % 1.06 - 0.03) * width;
+        const my = ((m.y + Math.sin(tSec * 0.6 + i) * 0.02 + tSec * m.vy * 0.12) % 0.92) * height;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(m.rot + tSec * 0.35);
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.size * 1.4, m.size * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    let startTs = 0;
+    function loop(ts) {
+      if (reducedMotion.matches || document.documentElement.dataset.mode === 'read' || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      if (!startTs) startTs = ts;
+      draw((ts - startTs) / 1000);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (!reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !rafId && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
+        rafId = requestAnimationFrame(loop);
+      }
+    });
+  }
+
+  function initHeroCarousel() {
+    const stage = document.querySelector('.avi-hero-stage');
+    const ring = document.getElementById('hero-orbital-ring');
+    if (!stage || !ring) return;
+
+    const cards = Array.from(ring.querySelectorAll('.orbital-card'));
+    if (!cards.length) return;
+
+    const prevBtn = document.getElementById('carousel-prev-btn');
+    const nextBtn = document.getElementById('carousel-next-btn');
+    const indicatorText = document.getElementById('carousel-active-label');
+    const dotsWrap = document.getElementById('carousel-dots');
+    const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.carousel-dot')) : [];
+    const total = cards.length;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let targetOffset = 0;
+    let currentOffset = 0;
+    let pointerParallaxX = 0;
+    let pointerParallaxY = 0;
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartOffset = 0;
+    let rafId = 0;
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function updateCards() {
+      const mobile = window.innerWidth < 768;
+      const tablet = window.innerWidth >= 768 && window.innerWidth < 1100;
+
+      if (mobile) {
+        cards.forEach((card) => {
+          card.style.transform = '';
+          card.style.zIndex = '';
+          card.style.opacity = '';
+        });
+        const idx = mod(Math.round(-currentOffset), total);
+        updateIndicator(idx);
+        return;
+      }
+
+      const spreadX = tablet ? 225 : 295;
+      const arcDepth = tablet ? 95 : 155;
+
+      cards.forEach((card, i) => {
+        // Signed circular distance in [-total/2, +total/2]
+        let rel = mod(i + currentOffset, total);
+        if (rel > total / 2) rel -= total;
+
+        const absRel = Math.abs(rel);
+        // Concave panoramic arc: outer cards are closer & larger, center recedes gently
+        const tx = rel * spreadX + pointerParallaxX * (12 + absRel * 5);
+        const tz = (absRel * absRel) * 34 - arcDepth;
+        const rotY = -rel * (tablet ? 15 : 21) + pointerParallaxX * 4;
+        const rotX = pointerParallaxY * -3;
+        const scale = 0.78 + absRel * 0.145;
+        const opacity = absRel > 2.35 ? 0 : 1;
+        const z = Math.round(10 + absRel * 10);
+
+        card.style.transform = `translate3d(${tx.toFixed(1)}px, 0px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.zIndex = String(z);
+        card.style.opacity = String(opacity);
+        card.classList.toggle('is-center', absRel < 0.45);
+      });
+
+      const activeIdx = mod(Math.round(-currentOffset), total);
+      updateIndicator(activeIdx);
+    }
+
+    function updateIndicator(idx) {
+      const activeCard = cards[idx];
+      if (indicatorText && activeCard) {
+        const num = String(idx + 1).padStart(2, '0');
+        const title = activeCard.dataset.projectTitle || '';
+        indicatorText.textContent = `${num} / 0${total} — ${title}`;
+      }
+      dots.forEach((dot, i) => {
+        const isCurrent = i === idx;
+        dot.classList.toggle('is-active', isCurrent);
+        dot.setAttribute('aria-pressed', String(isCurrent));
+      });
+    }
+
+    function animate() {
+      const diff = targetOffset - currentOffset;
+      if (Math.abs(diff) < 0.001 && !isDragging) {
+        currentOffset = targetOffset;
+        updateCards();
+        rafId = 0;
+        return;
+      }
+      currentOffset += diff * (reducedMotion.matches ? 1 : 0.12);
+      updateCards();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function kickAnimation() {
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    }
+
+    function stepCarousel(delta) {
+      targetOffset = Math.round(targetOffset) + delta;
+      kickAnimation();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => stepCarousel(1));
+    if (nextBtn) nextBtn.addEventListener('click', () => stepCarousel(-1));
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        let currentIdx = mod(Math.round(-targetOffset), total);
+        let diff = idx - currentIdx;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        targetOffset -= diff;
+        kickAnimation();
+      });
+    });
+
+    // Pointer drag-to-orbit on desktop/tablet
+    ring.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth < 768) return;
+      if (e.target.closest('button')) return;
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartOffset = targetOffset;
+      ring.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) dragMoved = true;
+        targetOffset = dragStartOffset + dx / 260;
+        kickAnimation();
+      } else if (window.innerWidth >= 960 && !reducedMotion.matches) {
+        const rect = stage.getBoundingClientRect();
+        if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          pointerParallaxX = (e.clientX - rect.left) / rect.width - 0.5;
+          pointerParallaxY = (e.clientY - rect.top) / rect.height - 0.5;
+          updateCards();
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      ring.classList.remove('is-dragging');
+      targetOffset = Math.round(targetOffset);
+      kickAnimation();
+    });
+
+    // Prevent accidental click navigation right after dragging
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (dragMoved) {
+          e.preventDefault();
+          dragMoved = false;
+        }
+      });
+    });
+
+    // Keyboard navigation when focused inside stage
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepCarousel(1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepCarousel(-1);
+      }
+    });
+
+    window.addEventListener('resize', updateCards, { passive: true });
+    updateCards();
+  }
+
+  function initToolsPopover() {
     const toolsBtn = document.getElementById('tools-toggle-btn');
     const toolsPopover = document.getElementById('tools-popover');
+    if (!toolsBtn || !toolsPopover) return;
 
-    if (toolsBtn && toolsPopover) {
-      const closePopover = (restoreFocus = false) => {
-        toolsPopover.classList.remove('is-open');
-        toolsPopover.setAttribute('aria-hidden', 'true');
-        toolsBtn.setAttribute('aria-expanded', 'false');
-        if (restoreFocus) toolsBtn.focus();
-      };
+    const closePopover = (restoreFocus = false) => {
+      toolsPopover.classList.remove('is-open');
+      toolsPopover.setAttribute('aria-hidden', 'true');
+      toolsBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toolsBtn.focus();
+    };
 
-      const openPopover = () => {
-        toolsPopover.classList.add('is-open');
-        toolsPopover.setAttribute('aria-hidden', 'false');
-        toolsBtn.setAttribute('aria-expanded', 'true');
-      };
+    const openPopover = () => {
+      toolsPopover.classList.add('is-open');
+      toolsPopover.setAttribute('aria-hidden', 'false');
+      toolsBtn.setAttribute('aria-expanded', 'true');
+    };
 
-      toolsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (toolsPopover.classList.contains('is-open')) closePopover();
-        else openPopover();
+    toolsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (toolsPopover.classList.contains('is-open')) closePopover();
+      else openPopover();
+    });
+
+    toolsPopover.addEventListener('click', (e) => {
+      if (e.target.closest('button')) {
+        setTimeout(() => closePopover(false), 60);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (toolsPopover.classList.contains('is-open') && !toolsPopover.contains(e.target) && e.target !== toolsBtn) {
+        closePopover();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toolsPopover.classList.contains('is-open')) {
+        closePopover(true);
+      }
+    });
+  }
+
+  function initHeaderModeSwitch() {
+    const headerSwitch = document.getElementById('header-mode-switch');
+    const modeToggleBtn = document.getElementById('mode-toggle-btn');
+    if (!headerSwitch || !modeToggleBtn) return;
+
+    const syncUI = () => {
+      const isRead = document.documentElement.dataset.mode === 'read';
+      const opts = headerSwitch.querySelectorAll('.hm-opt');
+      opts.forEach((opt) => {
+        const target = opt.dataset.modeOpt;
+        opt.classList.toggle('is-active', isRead ? target === 'read' : target === 'experience');
       });
+    };
 
-      toolsPopover.addEventListener('click', (e) => {
-        if (e.target.closest('button')) {
-          setTimeout(() => closePopover(false), 60);
-        }
-      });
+    headerSwitch.addEventListener('click', () => {
+      modeToggleBtn.click();
+      setTimeout(syncUI, 20);
+    });
 
-      document.addEventListener('click', (e) => {
-        if (toolsPopover.classList.contains('is-open') && !toolsPopover.contains(e.target) && e.target !== toolsBtn) {
-          closePopover();
-        }
-      });
+    modeToggleBtn.addEventListener('click', () => setTimeout(syncUI, 20));
+    syncUI();
+  }
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && toolsPopover.classList.contains('is-open')) {
-          closePopover(true);
-        }
+  function initSecondaryTerminalTrigger() {
+    const heroBtn = document.getElementById('hero-terminal-btn');
+    const inlineBtn = document.getElementById('hero-terminal-inline-btn');
+    if (inlineBtn) {
+      inlineBtn.addEventListener('click', () => {
+        if (typeof window.openTerminal === 'function') window.openTerminal();
+        else if (heroBtn) heroBtn.click();
       });
     }
+  }
 
-    // 2. Subtle Pointer Parallax on Hero Orbital Ring
-    const stage = document.querySelector('.avi-hero-stage');
-    const ring = document.querySelector('.orbital-ring');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (stage && ring && !reduced) {
-      stage.addEventListener('pointermove', (e) => {
-        if (window.innerWidth < 960) return;
-        const rect = stage.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        ring.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 4}deg)`;
-      });
-      stage.addEventListener('pointerleave', () => {
-        ring.style.transform = '';
-      });
-    }
+  document.addEventListener('DOMContentLoaded', () => {
+    initHeroSkyCanvas();
+    initHeroCarousel();
+    initToolsPopover();
+    initHeaderModeSwitch();
+    initSecondaryTerminalTrigger();
   });
 })();

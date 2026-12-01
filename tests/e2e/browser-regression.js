@@ -178,6 +178,102 @@ server.listen(0, async () => {
     });
     results.interactions.toolsAndCrystal = toolsOk.result.value;
 
+    // Carousel & Crystal Core 4-mode interaction assertions
+    const carouselInitial = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const cards = Array.from(document.querySelectorAll('#hero-orbital-ring .orbital-card'));
+        const titles = cards.map(c => c.dataset.projectTitle);
+        const label = document.getElementById('carousel-active-label')?.textContent || '';
+        return { count: cards.length, titles, label };
+      })()`
+    });
+
+    await send('Runtime.evaluate', { expression: `document.getElementById('carousel-next-btn').click();` });
+    await new Promise((r) => setTimeout(r, 350));
+    const afterNext = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
+    });
+
+    await send('Runtime.evaluate', { expression: `document.getElementById('carousel-prev-btn').click();` });
+    await new Promise((r) => setTimeout(r, 350));
+    const afterPrev = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
+    });
+
+    await send('Runtime.evaluate', { expression: `document.querySelectorAll('#carousel-dots .carousel-dot')[3].click();` });
+    await new Promise((r) => setTimeout(r, 350));
+    const afterDot4 = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
+    });
+
+    await send('Runtime.evaluate', {
+      expression: `document.querySelector('.avi-hero-stage').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));`
+    });
+    await new Promise((r) => setTimeout(r, 350));
+    const afterKey = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
+    });
+
+    // Pointer drag-to-orbit should rotate without navigating away
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const ring = document.getElementById('hero-orbital-ring');
+        ring.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, bubbles: true }));
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 240, bubbles: true }));
+        window.dispatchEvent(new PointerEvent('pointerup', { clientX: 240, bubbles: true }));
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 350));
+    const afterDrag = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({ url: location.pathname, label: document.getElementById('carousel-active-label')?.textContent || '' })`
+    });
+
+    // Crystal Core 4 modes
+    const crystalModes = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const modes = ['harmonic', 'core', 'neural', 'orbit'];
+        return modes.map(m => {
+          const btn = document.querySelector('.mode-chip[data-spatial-mode="' + m + '"]');
+          btn.click();
+          return {
+            mode: m,
+            activeClass: btn.classList.contains('active'),
+            apiMode: window.gokulArtifactInstallation ? window.gokulArtifactInstallation.getMode() : null
+          };
+        });
+      })()`
+    });
+
+    // Reduced motion check
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await new Promise((r) => setTimeout(r, 200));
+    const reducedMotionOk = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => ({
+        cardsVisible: document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 5,
+        controlsVisible: Boolean(document.getElementById('carousel-next-btn'))
+      }))()`
+    });
+    await send('Emulation.setEmulatedMedia', { features: [] });
+
+    results.interactions.carouselAndCrystal = {
+      initial: carouselInitial.result.value,
+      afterNext: afterNext.result.value,
+      afterPrev: afterPrev.result.value,
+      afterDot4: afterDot4.result.value,
+      afterKey: afterKey.result.value,
+      afterDrag: afterDrag.result.value,
+      crystalModes: crystalModes.result.value,
+      reducedMotionOk: reducedMotionOk.result.value
+    };
+
     await send('Runtime.evaluate', {
       expression: `(() => {
         window.openTerminal();

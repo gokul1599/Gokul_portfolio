@@ -543,7 +543,7 @@
       });
 
       // Wire Mode Chips Click Handlers
-      const modeChips = host.querySelectorAll('.mode-chip');
+      const modeChips = document.querySelectorAll('.mode-chip');
       modeChips.forEach((chip) => {
         listen(chip, 'click', (e) => {
           e.stopPropagation();
