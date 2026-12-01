@@ -17,6 +17,10 @@
   --border-hairline: rgba(17, 17, 17, 0.11);
   --border-strong: rgba(17, 17, 17, 0.24);
 
+  --accent-sage: #4B604F;
+  --accent-sage-soft: #E5ECE2;
+  --accent-earth: #7D6142;
+
   --underline-blue: #2563EB;
   --underline-red: #DC2626;
   --underline-amber: #D97706;
@@ -25,7 +29,12 @@
   --radius-stage: 20px;
   --radius-card: 14px;
   --radius-pill: 9999px;
+  --shadow-soft: 0 14px 36px rgba(17, 17, 17, 0.06);
+  --shadow-card: 0 22px 52px rgba(17, 17, 17, 0.10);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 0.2s;
+  --duration-med: 0.36s;
+  --focus-ring: 2px solid var(--accent-sage);
 
   /* Compatibility mappings for legacy stylesheets */
   --bg-void: var(--bg-paper);
@@ -208,6 +217,45 @@ main,
 .cs-arch-card .a-title,
 .tier-card .tier-title {
   color: var(--ink-primary) !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+}
+
+.cs-headline {
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.8rem, 5vw, 4.4rem) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ink-primary) !important;
+}
+
+.cs-sec-head h2 {
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.85rem, 2.8vw, 2.5rem) !important;
+  letter-spacing: -0.02em !important;
+  color: var(--ink-primary) !important;
+}
+
+.cs-badge {
+  background: var(--accent-sage-soft) !important;
+  color: var(--accent-sage) !important;
+  border: 1px solid rgba(75, 96, 79, 0.25) !important;
+}
+
+.cs-screenshot-frame {
+  border-radius: var(--radius-card) !important;
+  border: 1px solid var(--border-hairline) !important;
+  box-shadow: var(--shadow-soft) !important;
+  overflow: hidden;
+  margin: 32px 0;
+}
+
+.cs-screenshot-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .cs-card p,
@@ -270,6 +318,12 @@ body {
   line-height: 1.6 !important;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .ambient-light-bloom {
@@ -428,8 +482,11 @@ body {
 .nav-desktop .nav-link:hover,
 .nav-desktop .nav-link.active {
   color: var(--ink-primary) !important;
-  border-bottom: none !important;
   box-shadow: none !important;
+}
+
+.nav-desktop .nav-link.active {
+  border-bottom: 1.5px solid var(--accent-sage) !important;
 }
 
 .nav-desktop .nav-link::after {
@@ -986,15 +1043,15 @@ body {
   flex-direction: column;
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   overflow: hidden;
-  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+  transition: transform var(--duration-med) var(--ease-out), box-shadow var(--duration-med) var(--ease-out), border-color var(--duration-med) var(--ease-out);
 }
 
 .work-gallery-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   border-color: var(--border-strong);
-  box-shadow: 0 20px 44px rgba(17, 17, 17, 0.08);
+  box-shadow: var(--shadow-soft);
 }
 
 .card-span-7 { grid-column: span 7; }
@@ -1056,11 +1113,38 @@ body {
 }
 
 .work-card-cat,
+.work-card-cat,
 .work-card-year {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   color: var(--ink-muted);
+}
+
+.work-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--accent-sage);
+  font-weight: 500;
+}
+
+.work-card-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-sage);
+}
+
+.work-card-contribution {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin: 0 0 14px;
 }
 
 .work-card-title {
