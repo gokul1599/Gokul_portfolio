@@ -13,6 +13,7 @@
     let currentSpatialMode = 'harmonic'; // 'harmonic' | 'core' | 'neural' | 'orbit'
     let applySpatialMode = null;
     let doResetView = null;
+    let applyThemePalette = null;
 
     const publicApi = {
       update(values) { Object.assign(params, values); },
@@ -23,6 +24,9 @@
         if (applySpatialMode) applySpatialMode(mode);
       },
       getMode() { return currentSpatialMode; },
+      setTheme(theme) {
+        if (applyThemePalette) applyThemePalette(theme);
+      },
       resetView() {
         if (doResetView) doResetView();
       }
@@ -579,6 +583,27 @@
 
       applySpatialMode = (mode) => setSpatialMode(mode);
       doResetView = () => resetView();
+      applyThemePalette = (theme) => {
+        const isDark = theme === 'dark';
+        glass.color.setHex(isDark ? 0x9edb42 : 0xf0732d);
+        edgeMat.color.setHex(isDark ? 0xd9f99d : 0x111111);
+        edgeMat.opacity = isDark ? 0.72 : 0.45;
+        coreMat.color.setHex(isDark ? 0x4d7c0f : 0xc2410c);
+        coreMat.emissive.setHex(isDark ? 0x84cc16 : 0xf0732d);
+        latticeMat.color.setHex(isDark ? 0xa3e635 : 0xf0732d);
+        beam.material.color.setHex(isDark ? 0xa3e635 : 0xf0732d);
+        pedestalMat.color.setHex(isDark ? 0x05080c : 0x1c1917);
+        orbital.forEach((o, i) => {
+          o.ring.material.color.setHex(i === 1 ? (isDark ? 0xffffff : 0x111111) : (isDark ? 0x84cc16 : 0xf0732d));
+          o.satellite.material.emissive.setHex(isDark ? 0xa3e635 : 0xf0732d);
+        });
+        if (!frame && visible && !document.hidden && !motion.matches && !readMode()) {
+          frame = requestAnimationFrame(tick);
+        }
+      };
+
+      const initialTheme = document.body.classList.contains('theme-dark') ? 'dark' : 'editorial';
+      applyThemePalette(initialTheme);
 
       if (currentSpatialMode !== 'harmonic') {
         applyModeTransitions();

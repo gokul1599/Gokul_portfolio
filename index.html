@@ -10,7 +10,7 @@
   <meta name="description" content="Gokul Karpurapu is a CSE student focused on AI, software and product building, creating intelligent digital experiences and real-world products including AheadGuard AI, VALTORA, LifeHub, Teluguva, and DevYatra.">
   <meta name="keywords" content="Gokul Karpurapu, Gokul Labs, AI Developer, Product Builder, Software Engineer, AheadGuard AI, VALTORA, LifeHub, Teluguva, DevYatra, Digital Trust, BITS Pilani, Scaler School of Technology">
   <meta name="author" content="Gokul Karpurapu">
-  <meta name="theme-color" content="#030507">
+  <meta name="theme-color" content="#F3F3F1">
   <link rel="canonical" href="https://gokul-labs.vercel.app">
 
   <!-- Open Graph / Facebook / LinkedIn -->
@@ -31,10 +31,10 @@
   <!-- Modern Vector Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-  <!-- Editorial Typography Matrix: Space Grotesk, Sora, Instrument Serif, IBM Plex Mono, Manrope, DM Sans, DM Mono -->
+  <!-- Editorial Typography Matrix: Instrument Serif, DM Sans, DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   
   <!-- Core Stylesheet -->
   <link rel="stylesheet" href="style.css">
@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="cinematic.css">
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="gesture.css">
+  <link rel="stylesheet" href="redesign.css">
 
   <!-- Structured Data / JSON-LD -->
   <script type="application/ld+json">
@@ -93,7 +94,7 @@
   }
   </script>
 </head>
-<body class="theme-dark">
+<body class="theme-editorial">
   <!-- Skip Link for Accessibility -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -107,67 +108,85 @@
   <!-- HEADER & PRIMARY NAVIGATION (Desktop + Mobile) -->
   <header class="site-header" id="navbar">
     <div class="header-inner">
-      <!-- Brand Signature -->
-      <a href="#hero" class="brand-signature" aria-label="Gokul Labs Home">
-        <span class="brand-monogram">GL</span>
-        <span class="brand-title">GOKUL LABS</span>
-        <span class="brand-status-dot" title="Available for internships &amp; collaborations" aria-hidden="true"></span>
-      </a>
+      <div class="header-left-cluster">
+        <!-- Brand Signature -->
+        <a href="#hero" class="brand-signature" aria-label="Gokul Labs Home">
+          <span class="brand-monogram">GL</span>
+          <span class="brand-title">GOKUL LABS</span>
+          <span class="brand-status-dot" title="Available for internships &amp; collaborations" aria-hidden="true"></span>
+        </a>
 
-      <!-- Desktop Navigation Menu -->
-      <nav class="nav-desktop" id="nav-desktop" aria-label="Primary Navigation">
-        <ul class="nav-list">
-          <li><a href="#hero" class="nav-link active" data-nav="hero">HERO</a></li>
-          <li><a href="#work" class="nav-link" data-nav="work">WORK</a></li>
-          <li><a href="#about" class="nav-link" data-nav="about">ABOUT</a></li>
-          <li><a href="#stack" class="nav-link" data-nav="stack">STACK</a></li>
-          <li><a href="#journey" class="nav-link" data-nav="journey">JOURNEY</a></li>
-          <li><a href="#contact" class="nav-link" data-nav="contact">CONTACT</a></li>
-        </ul>
-      </nav>
+        <!-- Desktop Navigation Menu -->
+        <nav class="nav-desktop" id="nav-desktop" aria-label="Primary Navigation">
+          <ul class="nav-list">
+            <li><a href="#hero" class="nav-link active" data-nav="hero">Hero</a></li>
+            <li><a href="#work" class="nav-link" data-nav="work">Work</a></li>
+            <li><a href="#about" class="nav-link" data-nav="about">About</a></li>
+            <li><a href="#stack" class="nav-link" data-nav="stack">Stack</a></li>
+            <li><a href="#journey" class="nav-link" data-nav="journey">Journey</a></li>
+            <li><a href="#contact" class="nav-link" data-nav="contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
 
       <!-- Header Utilities -->
       <div class="header-actions">
-        <!-- Command Palette Trigger (Cmd+K / Ctrl+K) -->
-        <button class="cmd-trigger-btn magnetic-btn" id="cmd-trigger-btn" aria-label="Open Command Palette (Ctrl+K)" title="Command Palette (Ctrl+K / ⌘K)">
-          <span class="cmd-icon-svg">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="6.5" cy="6.5" r="4.5"/>
-              <path d="M10 10l4 4" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="cmd-kbd-badge" id="cmd-kbd-badge"><kbd id="cmd-key-symbol">Ctrl</kbd><kbd>K</kbd></span>
-        </button>
+        <!-- Expandable Studio Tools Popover -->
+        <div class="header-tools-wrap">
+          <button type="button" class="tools-toggle-btn" id="tools-toggle-btn" aria-expanded="false" aria-controls="tools-popover" aria-label="Open Studio Tools and Utilities">
+            <span>Tools</span>
+          </button>
 
-        <!-- Experience Mode / Read Mode Toggle -->
-        <button class="mode-toggle-btn magnetic-btn" id="mode-toggle-btn" aria-label="Toggle Experience Mode / Read Mode" title="Toggle Experience Mode / Minimal Read Mode">
-          <span class="mode-sparkle">✦</span>
-          <span class="mode-label" id="mode-label">EXPERIENCE</span>
-        </button>
+          <div class="tools-popover" id="tools-popover" aria-hidden="true" role="region" aria-label="Studio Utilities">
+            <span class="tools-popover-label">INTERACTIVE UTILITIES</span>
 
-        <!-- Developer Terminal Trigger -->
-        <button class="terminal-trigger-btn magnetic-btn" id="terminal-trigger-btn" aria-label="Open Developer Terminal (Press ` or ~)" title="Developer Terminal (`)">
-          <span>&gt;_ TERMINAL</span>
-        </button>
+            <!-- Command Palette Trigger (Cmd+K / Ctrl+K) -->
+            <button class="cmd-trigger-btn magnetic-btn" id="cmd-trigger-btn" aria-label="Open Command Palette (Ctrl+K)" title="Command Palette (Ctrl+K / ⌘K)">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <span class="cmd-icon-svg">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="13" height="13">
+                    <circle cx="6.5" cy="6.5" r="4.5"/>
+                    <path d="M10 10l4 4" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>COMMAND PALETTE</span>
+              </span>
+              <span class="cmd-kbd-badge" id="cmd-kbd-badge"><kbd id="cmd-key-symbol">Ctrl</kbd><kbd>K</kbd></span>
+            </button>
 
-        <!-- Experimental Gesture Control Trigger -->
-        <button class="gesture-trigger-btn magnetic-btn" id="gesture-trigger-btn" aria-label="Experimental Gesture Control" title="Experimental Hand Gesture Navigation">
-          <span>✋ GESTURE</span>
-        </button>
+            <!-- Experience Mode / Read Mode Toggle -->
+            <button class="mode-toggle-btn magnetic-btn" id="mode-toggle-btn" aria-label="Toggle Experience Mode / Read Mode" title="Toggle Experience Mode / Minimal Read Mode">
+              <span class="mode-sparkle">✦</span>
+              <span class="mode-label" id="mode-label">EXPERIENCE</span>
+            </button>
 
-        <!-- Audio SFX Toggle -->
-        <button class="sound-toggle-btn magnetic-btn" id="sound-toggle-btn" aria-label="Toggle Sound Effects" title="Toggle Procedural Audio FX">
-          <span class="sound-icon-symbol" id="sound-icon">🔇</span>
-          <span class="sound-label" id="sound-label">SOUND</span>
-        </button>
+            <!-- Developer Terminal Trigger -->
+            <button class="terminal-trigger-btn magnetic-btn" id="terminal-trigger-btn" aria-label="Open Developer Terminal (Press ` or ~)" title="Developer Terminal (`)">
+              <span>&gt;_ TERMINAL</span>
+            </button>
 
-        <!-- Recruiter 30s Quick View Trigger -->
-        <button class="recruiter-quick-btn magnetic-btn" id="recruiter-quick-btn" aria-label="Recruiter 30-second executive summary">
-          <span>30S SCAN</span>
-        </button>
+            <!-- Experimental Gesture Control Trigger -->
+            <button class="gesture-trigger-btn magnetic-btn" id="gesture-trigger-btn" aria-label="Experimental Gesture Control" title="Experimental Hand Gesture Navigation">
+              <span>✋ GESTURE</span>
+            </button>
+
+            <!-- Audio SFX Toggle -->
+            <button class="sound-toggle-btn magnetic-btn" id="sound-toggle-btn" aria-label="Toggle Sound Effects" title="Toggle Procedural Audio FX">
+              <span class="sound-icon-symbol" id="sound-icon">🔇</span>
+              <span class="sound-label" id="sound-label">SOUND</span>
+            </button>
+
+            <!-- Recruiter 30s Quick View Trigger -->
+            <button class="recruiter-quick-btn magnetic-btn" id="recruiter-quick-btn" aria-label="Recruiter 30-second executive summary">
+              <span>30S SCAN</span>
+            </button>
+          </div>
+        </div>
+
+        <span class="tools-slash" aria-hidden="true">/</span>
 
         <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="header-resume-btn magnetic-btn" aria-label="View Gokul's Resume">
-          <span>RESUME</span>
+          <span>Resume</span>
           <span class="btn-arr-icon">↗</span>
         </a>
 
@@ -239,82 +258,50 @@
          SECTION 01: HERO — THE LIVING DIGITAL ARCHITECTURE
          ============================================================ -->
     <section class="section-hero" id="hero" aria-label="Introduction">
-      <div class="hero-container">
-        <!-- Hero Left Column: Editorial Typography Dominance -->
-        <div class="hero-text-pane">
-          <!-- Subtle Editorial Kicker -->
-          <div class="hero-meta-kicker reveal">
-            <span class="section-idx">01 / INTRODUCTION</span>
-            <span class="meta-separator">—</span>
-            <span class="hero-badge">AI DEVELOPER · PRODUCT BUILDER</span>
-          </div>
-
-          <!-- Creator Identity -->
-          <h2 class="hero-creator-name reveal">
-            GOKUL KARPURAPU
-          </h2>
-
-          <!-- Main Core Statement (Huge Editorial Scale) -->
-          <h1 class="hero-headline reveal">
-            <span>I build</span><br>
-            <span class="headline-gradient">intelligent</span><br>
-            <span>experiences.</span>
-          </h1>
-
-          <!-- Concise Supporting Copy -->
-          <p class="hero-subtext reveal">
-            I explore the intersection of AI, engineering, and product design to turn real problems into thoughtful digital experiences.
-          </p>
-
-          <p class="studio-availability"><span aria-hidden="true"></span>Open to internships &amp; collaborations</p>
-
-          <!-- Core Transformation Sequence Pill -->
-          <div class="hero-doctrine-strip reveal" aria-label="Brand narrative transformation">
-            <span class="doctrine-node active">IDEA</span>
-            <span class="doctrine-arrow">→</span>
-            <span class="doctrine-node active">INTELLIGENCE</span>
-            <span class="doctrine-arrow">→</span>
-            <span class="doctrine-node active">CODE</span>
-            <span class="doctrine-arrow">→</span>
-            <span class="doctrine-node active highlight">PRODUCT</span>
-          </div>
-
-          <!-- Hero Action CTAs -->
-          <div class="hero-cta-group reveal">
-            <a href="#work" class="btn-primary magnetic-btn">
-              <span>VIEW WORK</span>
-              <svg viewBox="0 0 12 12" fill="none" class="btn-icon" aria-hidden="true">
-                <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+      <!-- Top Band: Avi-inspired Rounded Atmospheric Stage with 3D Orbital Product Ring + 3D Crystal -->
+      <div class="avi-hero-stage">
+        <div class="stage-orbital-carousel" aria-label="Featured builds showcase">
+          <div class="orbital-ring">
+            <a href="#project-aheadguard" class="orbital-card">
+              <img class="orbital-card-bg" src="assets/projects/aheadguard/aheadguard-dashboard.png" alt="">
+              <div class="orbital-card-top"><span>01</span><span>TRUST</span></div>
+              <div class="orbital-card-bottom">
+                <div class="orbital-card-title">AheadGuard AI</div>
+                <div class="orbital-card-tag"><span>2026</span><span>↗</span></div>
+              </div>
             </a>
-
-            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-resume-cta magnetic-btn">
-              <span>VIEW RESUME</span>
-              <svg viewBox="0 0 12 12" fill="none" class="btn-icon" aria-hidden="true">
-                <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+            <a href="#project-valtora" class="orbital-card" style="background:#151822;">
+              <div class="orbital-card-top"><span>02</span><span>STRATEGY</span></div>
+              <div class="orbital-card-bottom">
+                <div class="orbital-card-title">VALTORA</div>
+                <div class="orbital-card-tag"><span>2026</span><span>↗</span></div>
+              </div>
             </a>
-
-            <button type="button" class="btn-secondary btn-terminal-cta magnetic-btn" id="hero-terminal-btn" aria-label="Open Developer Terminal (Press ` or ~)">
-              <span class="terminal-prompt-sym">&gt;_</span>
-              <span>TERMINAL</span>
-            </button>
-
-            <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-github-cta magnetic-btn">
-              <svg viewBox="0 0 16 16" fill="currentColor" class="gh-icon" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-              <span>GITHUB</span>
+            <a href="#project-lifehub" class="orbital-card" style="background:#161C18;">
+              <div class="orbital-card-top"><span>03</span><span>OS</span></div>
+              <div class="orbital-card-bottom">
+                <div class="orbital-card-title">LifeHub</div>
+                <div class="orbital-card-tag"><span>2026</span><span>↗</span></div>
+              </div>
             </a>
-
-            <a href="#contact" class="btn-tertiary btn-contact-cta">
-              <span>CONTACT</span>
-              <span class="arrow-down">↓</span>
+            <a href="#project-teluguva" class="orbital-card" style="background:#211915;">
+              <div class="orbital-card-top"><span>04</span><span>OCR</span></div>
+              <div class="orbital-card-bottom">
+                <div class="orbital-card-title">Teluguva</div>
+                <div class="orbital-card-tag"><span>2026</span><span>↗</span></div>
+              </div>
+            </a>
+            <a href="#project-devyatra" class="orbital-card" style="background:#1C1614;">
+              <div class="orbital-card-top"><span>05</span><span>ATLAS</span></div>
+              <div class="orbital-card-bottom">
+                <div class="orbital-card-title">DevYatra</div>
+                <div class="orbital-card-tag"><span>2026</span><span>↗</span></div>
+              </div>
             </a>
           </div>
         </div>
 
-        <!-- Hero Right Column: Spatial Zone for 3D Living Digital Artifact -->
+        <!-- Spatial Zone for 3D Living Digital Artifact -->
         <div class="hero-artifact-hud" id="hero-artifact-hud" role="region" aria-label="Interactive 3D living digital artifact. Drag to rotate in 3D space.">
           <img class="crystal-fallback webgl-fallback-emblem" id="crystal-fallback" src="assets/crystal-fallback.svg" alt="" width="640" height="660" aria-hidden="true">
           <canvas id="webgl-canvas" aria-hidden="true"></canvas>
@@ -339,6 +326,76 @@
             </button>
           </div>
           <span class="artifact-caption" aria-hidden="true"><span>FIG. 01 / INTELLIGENCE, IN FORM</span><span>Ideas, taking shape.</span></span>
+        </div>
+      </div>
+
+      <!-- Bottom Band: Editorial Statement + 3 Factual KPI Columns -->
+      <div class="hero-editorial-footer">
+        <div class="hero-text-pane">
+          <div class="hero-meta-kicker reveal">
+            <span class="section-idx">01 / INTRODUCTION</span>
+            <span class="meta-separator">—</span>
+            <span class="hero-badge">AI DEVELOPER · PRODUCT BUILDER</span>
+          </div>
+
+          <h2 class="hero-creator-name reveal">GOKUL KARPURAPU</h2>
+
+          <h1 class="hero-headline reveal">
+            <span>I build</span>
+            <span class="headline-gradient">intelligent</span>
+            <span>experiences.</span>
+          </h1>
+
+          <p class="hero-subtext reveal">
+            I explore the intersection of AI, engineering, and product design to turn real problems into thoughtful digital experiences.
+          </p>
+
+          <div class="hero-inline-meta">
+            <p class="studio-availability"><span aria-hidden="true"></span>Open to internships &amp; collaborations</p>
+            <div class="hero-doctrine-strip reveal" aria-label="Brand narrative transformation">
+              <span class="doctrine-node active">IDEA</span>
+              <span class="doctrine-arrow">→</span>
+              <span class="doctrine-node active">INTELLIGENCE</span>
+              <span class="doctrine-arrow">→</span>
+              <span class="doctrine-node active">CODE</span>
+              <span class="doctrine-arrow">→</span>
+              <span class="doctrine-node active highlight">PRODUCT</span>
+            </div>
+          </div>
+
+          <div class="hero-cta-group reveal">
+            <a href="#work" class="btn-primary magnetic-btn">
+              <span>VIEW WORK</span><sup>01</sup>
+            </a>
+            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-resume-cta magnetic-btn">
+              <span>VIEW RESUME</span><sup>02</sup>
+            </a>
+            <button type="button" class="btn-secondary btn-terminal-cta magnetic-btn" id="hero-terminal-btn" aria-label="Open Developer Terminal (Press ` or ~)">
+              <span>TERMINAL</span><sup>03</sup>
+            </button>
+            <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-github-cta magnetic-btn">
+              <span>GITHUB</span><sup>04</sup>
+            </a>
+            <a href="#contact" class="btn-tertiary btn-contact-cta">
+              <span>CONTACT</span>
+              <span class="arrow-down">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-kpi-strip" aria-label="Portfolio highlights">
+          <div class="hero-kpi-item">
+            <div class="hero-kpi-val">05</div>
+            <div class="hero-kpi-lbl">LIVE PRODUCTS</div>
+          </div>
+          <div class="hero-kpi-item">
+            <div class="hero-kpi-val">02</div>
+            <div class="hero-kpi-lbl">CS PROGRAMS</div>
+          </div>
+          <div class="hero-kpi-item">
+            <div class="hero-kpi-val">2026</div>
+            <div class="hero-kpi-lbl">SHIPPED</div>
+          </div>
         </div>
       </div>
 
@@ -1914,5 +1971,7 @@
 
   <!-- Experimental Gesture Navigation (Privacy First) -->
   <script src="gesture.js"></script>
+  <!-- Editorial Redesign Theme & Constellation Layer -->
+  <script src="redesign.js"></script>
 </body>
 </html>
