@@ -83,6 +83,73 @@ function checkRateLimit(req, options = {}) {
 }
 
 /**
+ * Optional shared Vercel KV / Upstash Redis REST rate limiter.
+ * Activates automatically when KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*)
+ * are configured; otherwise falls back seamlessly to per-instance in-memory sliding window.
+ * @param {object} req
+ * @param {object} [options]
+ * @returns {Promise<{ allowed: boolean, limit: number, remaining: number, retryAfter: number, store: string }>}
+ */
+async function checkRateLimitAsync(req, options = {}) {
+  const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const windowMs = options.windowMs || WINDOW_MS;
+  const maxRequests = options.maxRequests || MAX_REQUESTS_PER_WINDOW;
+
+  if (!kvUrl || !kvToken) {
+    return { ...checkRateLimit(req, options), store: 'memory' };
+  }
+
+  const ip = getClientIp(req);
+  const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
+  const bucket = Math.floor(Date.now() / windowMs);
+  const key = `gokul_rl:${ip}:${bucket}`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const resp = await fetch(`${kvUrl.replace(/\/$/, '')}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kvToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([
+        ['INCR', key],
+        ['EXPIRE', key, windowSec]
+      ]),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+
+    if (!resp.ok) throw new Error(`KV HTTP ${resp.status}`);
+    const data = await resp.json();
+    const count = Number(data?.[0]?.result);
+    if (!Number.isFinite(count)) throw new Error('Invalid KV count');
+
+    if (count > maxRequests) {
+      return {
+        allowed: false,
+        limit: maxRequests,
+        remaining: 0,
+        retryAfter: windowSec,
+        store: 'kv'
+      };
+    }
+
+    return {
+      allowed: true,
+      limit: maxRequests,
+      remaining: Math.max(0, maxRequests - count),
+      retryAfter: 0,
+      store: 'kv'
+    };
+  } catch (err) {
+    return { ...checkRateLimit(req, options), store: 'memory-fallback' };
+  }
+}
+
+/**
  * Resets all stored rate limits (useful for test isolation).
  */
 function resetRateLimits() {
@@ -94,5 +161,6 @@ module.exports = {
   MAX_REQUESTS_PER_WINDOW,
   getClientIp,
   checkRateLimit,
+  checkRateLimitAsync,
   resetRateLimits
 };

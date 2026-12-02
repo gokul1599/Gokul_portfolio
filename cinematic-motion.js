@@ -68,6 +68,20 @@
             ],
             { duration: isMobile ? 380 : 540, delay: staggerDelay, easing: EASE }
           );
+
+          if (entry.target.classList.contains('work-gallery-card') && !isMobile) {
+            const media = entry.target.querySelector('.work-media-link');
+            if (media) {
+              play(
+                media,
+                [
+                  { clipPath: 'inset(6% 0% 0% 0%)', transform: 'scale(1.02)' },
+                  { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' }
+                ],
+                { duration: 680, delay: staggerDelay + 60, easing: EASE }
+              );
+            }
+          }
         }
       },
       { threshold: 0.08 }

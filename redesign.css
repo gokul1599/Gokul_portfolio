@@ -1083,14 +1083,46 @@ button:focus-visible {
   color: var(--ink-primary);
 }
 
-.selected-index a {
+.selected-index > a {
   text-decoration: none;
-  padding: 4px 0;
-  transition: opacity 0.2s ease;
+  padding: 6px 10px;
+  margin: -2px -10px;
+  border-radius: 6px;
+  border-left: none;
+  background: transparent;
+  color: var(--ink-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.selected-index a:hover {
-  opacity: 0.68;
+.selected-index > a:hover,
+.selected-index > a:focus-visible,
+.selected-index > a:active {
+  background: var(--accent-sage-soft) !important;
+  color: var(--ink-primary) !important;
+  opacity: 1;
+}
+
+.selected-index > a:focus-visible {
+  outline: 2px solid var(--accent-sage);
+  outline-offset: 2px;
+}
+
+.selected-index > a:hover > span,
+.selected-index > a:focus-visible > span,
+.selected-index > a:active > span {
+  color: var(--ink-muted) !important;
+}
+
+.selected-index > a:hover strong,
+.selected-index > a:focus-visible strong,
+.selected-index > a:active strong {
+  color: var(--ink-primary) !important;
+}
+
+.selected-index > a:hover strong span[aria-hidden="true"],
+.selected-index > a:focus-visible strong span[aria-hidden="true"],
+.selected-index > a:active strong span[aria-hidden="true"] {
+  color: var(--accent-sage) !important;
 }
 
 .work-editorial-header {

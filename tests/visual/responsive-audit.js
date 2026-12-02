@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
+const { resolveChromePath } = require('../lib/resolve-chrome');
 
 const rootDir = path.resolve(__dirname, '..', '..');
 const afterDir = path.join(rootDir, 'artifacts', 'visual-parity', 'gokul-after');
@@ -80,8 +81,9 @@ server.listen(0, async () => {
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-resp-'));
-  const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  const chromePath = resolveChromePath();
   const chrome = spawn(chromePath, [
+    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--headless=new',
     '--disable-gpu',
     '--remote-debugging-port=9240',

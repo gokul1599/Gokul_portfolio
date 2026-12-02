@@ -1,4 +1,21 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & Coverage
+node_modules/
+coverage/
+
+# Vercel & Local Scratch
 .vercel
-ChatGPT Image *.png
 scratch/
 artifacts/
+ChatGPT Image *.png
+
+# OS & Temp Clutter
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.old

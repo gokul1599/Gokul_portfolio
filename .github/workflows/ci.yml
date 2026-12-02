@@ -1,0 +1,49 @@
+name: GOKUL LABS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Locate or install Chromium
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          elif command -v chromium-browser >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v chromium-browser)" >> "$GITHUB_ENV"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v chromium)" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+            echo "CHROME_PATH=$(command -v chromium-browser)" >> "$GITHUB_ENV"
+          fi
+
+      - name: AI Backend & Terminal Unit Tests
+        run: node --test tests/ai/backend.test.mjs tests/ai/terminal-integration.test.mjs
+
+      - name: Repository Integrity, Link, SEO & Security Audit
+        run: node tests/repo/integrity-audit.js
+
+      - name: WCAG 2.2 AA Contrast Audit
+        run: node tests/visual/contrast-audit.js
+
+      - name: Responsive 7-Viewport Audit
+        run: node tests/visual/responsive-audit.js
+
+      - name: Full E2E, Cinematic Intro & Modal Focus Regression
+        run: node tests/e2e/browser-regression.js

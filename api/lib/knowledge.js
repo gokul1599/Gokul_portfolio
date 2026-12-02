@@ -44,7 +44,7 @@ const KNOWLEDGE_BASE = {
       "Next.js 16 / 15 (App Router, Server Actions, Turbopack)",
       "React 19 / 18 (Hooks, Suspense, Concurrent Mode)",
       "Tailwind CSS v4",
-      "Three.js / WebGL (Custom shaders, 3D scenes, particle physics)",
+      "Canvas 2D, SVG Motion Choreography & CSS 3D Perspective",
       "Web Audio API (Procedural synthesis, zero-bandwidth haptics)",
       "Zustand 5 (Atomic decoupled state)",
       "MapLibre GL (Geospatial vector mapping)",

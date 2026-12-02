@@ -5,7 +5,7 @@
  */
 
 const { validateAssistantRequest, isAllowedOrigin, MAX_BODY_BYTES } = require('./lib/validation');
-const { checkRateLimit } = require('./lib/rate-limit');
+const { checkRateLimitAsync } = require('./lib/rate-limit');
 const { callAIProvider } = require('./lib/providers');
 
 /**
@@ -127,8 +127,8 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  // 5. Check sliding-window rate limit
-  const rateLimit = checkRateLimit(req);
+  // 5. Check rate limit (shared KV when configured, else per-instance sliding window)
+  const rateLimit = await checkRateLimitAsync(req);
   res.setHeader('X-RateLimit-Limit', String(rateLimit.limit));
   res.setHeader('X-RateLimit-Remaining', String(rateLimit.remaining));
 

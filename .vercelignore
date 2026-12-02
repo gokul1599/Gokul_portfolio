@@ -1,5 +1,16 @@
+# Version control, CI & Local Dev Artifacts
+.git/
+.github/
 scratch/
 artifacts/
 tests/
-.git/
+node_modules/
+
+# Internal Audit, Parity & Planning Docs (kept in GitHub, excluded from production)
+*_REPORT.md
+*_AUDIT.md
 AUDIT.md
+DESIGN-NOTES.md
+DESIGN_SYSTEM.md
+*.tmp
+*.bak

@@ -1,0 +1,318 @@
+/* ==========================================================================
+   GOKUL LABS — LIVING INTELLIGENCE ENVIRONMENT & SCROLL CHOREOGRAPHY
+   Continuous Canvas 2D Backdrop, Editorial Clip-Path Reveals & Closing Scene
+   ========================================================================== */
+
+:root {
+  --env-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --env-charcoal: #161B18;
+  --env-charcoal-deep: #111513;
+  --env-ivory-ink: #F3F3F1;
+  --env-sage-soft: #9FB3A2;
+}
+
+/* 1. Persistent Full-Viewport Living Environment Canvas */
+#living-environment-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Layer page chrome cleanly above the living environment */
+.site-header,
+#main-content,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Make main section wrappers transparent so the continuous living terrain breathes through */
+body {
+  background-color: var(--bg-paper, #F3F3F1);
+}
+
+.section-hero,
+.section-wrapper,
+#work,
+#about,
+#learn,
+.built-with-section {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.work-gallery-card,
+.ai-discovery-card,
+.built-with-card,
+.now-col,
+.selected-index {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* 2. Hero-to-Content Scroll Continuity & Subtle Scroll Cue */
+.section-hero {
+  position: relative;
+}
+
+.avi-hero-stage {
+  transition: transform 180ms linear;
+  will-change: transform;
+}
+
+.hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #595959);
+  opacity: 0.85;
+  transition: opacity 420ms var(--env-ease), transform 420ms var(--env-ease);
+}
+
+.hero-scroll-cue.is-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.hero-scroll-cue-line {
+  width: 28px;
+  height: 1px;
+  background: var(--accent-sage, #4B604F);
+  transform-origin: left center;
+}
+
+/* 3. Editorial Project Reel Enhancements */
+.work-media-link {
+  clip-path: inset(0% 0% 0% 0% round 0px);
+  will-change: clip-path, transform;
+}
+
+.work-gallery-card {
+  position: relative;
+}
+
+.work-gallery-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(75, 96, 79, 0);
+  pointer-events: none;
+  transition: border-color 420ms var(--env-ease);
+}
+
+.work-gallery-card.is-env-active::after {
+  border-color: rgba(75, 96, 79, 0.34);
+}
+
+/* 4. Subtle Scroll Chapter & Progress Indicator */
+.scroll-chapter-pill {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-primary, #111111);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 380ms var(--env-ease),
+              transform 380ms var(--env-ease),
+              background 380ms var(--env-ease),
+              color 380ms var(--env-ease),
+              border-color 380ms var(--env-ease);
+}
+
+.scroll-chapter-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-chapter-pill.is-dark {
+  background: rgba(22, 27, 24, 0.9);
+  border-color: rgba(159, 179, 162, 0.3);
+  color: #F3F3F1;
+}
+
+.scroll-chapter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-sage, #4B604F);
+  flex-shrink: 0;
+}
+
+.scroll-chapter-pill.is-dark .scroll-chapter-dot {
+  background: #9FB3A2;
+}
+
+/* 5. Contrasting Charcoal/Sage Concluding Environment (#contact + .site-footer) */
+#contact.contact-section.is-closing-environment {
+  background-color: #161B18 !important;
+  background-image: linear-gradient(180deg, rgba(22, 27, 24, 0.96) 0%, #161B18 28%, #111513 100%) !important;
+  color: var(--env-ivory-ink) !important;
+  border-top: 1px solid rgba(159, 179, 162, 0.24);
+  margin-top: 48px;
+  padding-top: 84px;
+  padding-bottom: 72px;
+}
+
+.contact-section.is-closing-environment .section-number,
+.contact-section.is-closing-environment .section-tag,
+.contact-section.is-closing-environment .ch-label {
+  color: #B7C4B8 !important;
+}
+
+.contact-section.is-closing-environment .section-line {
+  background: rgba(159, 179, 162, 0.28);
+}
+
+.contact-section.is-closing-environment .contact-headline {
+  color: #F3F3F1 !important;
+}
+
+.contact-section.is-closing-environment .contact-headline .heading-italic {
+  color: #D5C3A5;
+}
+
+.contact-section.is-closing-environment .contact-subtext {
+  color: #D2D7D2;
+}
+
+.contact-section.is-closing-environment .btn-primary {
+  background: #F3F3F1 !important;
+  color: #111513 !important;
+  border-color: #F3F3F1 !important;
+}
+
+.contact-section.is-closing-environment .btn-primary:hover {
+  background: #EED9BF !important;
+  border-color: #EED9BF !important;
+  color: #111513 !important;
+}
+
+.contact-section.is-closing-environment .btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F3F3F1;
+  border-color: rgba(159, 179, 162, 0.36);
+}
+
+.contact-section.is-closing-environment .btn-secondary:hover {
+  background: rgba(159, 179, 162, 0.2);
+  border-color: #9FB3A2;
+  color: #FFFFFF;
+}
+
+.contact-section.is-closing-environment .contact-channels-matrix {
+  border-top-color: rgba(159, 179, 162, 0.24);
+}
+
+.contact-section.is-closing-environment .channel-unit {
+  border-color: rgba(159, 179, 162, 0.18);
+}
+
+.contact-section.is-closing-environment .ch-link {
+  color: #F3F3F1;
+}
+
+.contact-section.is-closing-environment .ch-link:hover {
+  color: #EED9BF;
+}
+
+.contact-section.is-closing-environment .btn-copy-email {
+  background-color: #252E28;
+  color: #F3F3F1;
+  border-color: rgba(159, 179, 162, 0.36);
+}
+
+.site-footer.is-closing-footer {
+  background: #111513 !important;
+  border-top: 1px solid rgba(159, 179, 162, 0.2) !important;
+  color: #C7D0C8 !important;
+}
+
+.site-footer.is-closing-footer .ft-logo {
+  background: #F3F3F1;
+  color: #111513;
+}
+
+.site-footer.is-closing-footer .ft-name,
+.site-footer.is-closing-footer .ft-tag,
+.site-footer.is-closing-footer .ft-tagline,
+.site-footer.is-closing-footer .ft-copy,
+.site-footer.is-closing-footer .ft-meta,
+.site-footer.is-closing-footer .footer-copy {
+  color: #C7D0C8;
+}
+
+.site-footer.is-closing-footer .ft-name {
+  color: #F3F3F1;
+}
+
+.site-footer.is-closing-footer a,
+.site-footer.is-closing-footer .back-top-link {
+  color: #E6EBE6;
+}
+
+.site-footer.is-closing-footer a:hover {
+  color: #EED9BF;
+}
+
+/* 6. Responsive & Reduced Motion */
+@media (max-width: 767px) {
+  .scroll-chapter-pill {
+    display: none;
+  }
+  .work-gallery-card,
+  .ai-discovery-card,
+  .built-with-card,
+  .now-col,
+  .selected-index {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .contact-section.is-closing-environment {
+    padding-top: 60px;
+    padding-bottom: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #living-environment-canvas {
+    opacity: 0.42;
+  }
+  .scroll-chapter-pill,
+  .hero-scroll-cue {
+    display: none !important;
+  }
+  .avi-hero-stage,
+  .work-media-link {
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

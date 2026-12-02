@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="cinematic.css">
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="redesign.css">
+  <link rel="stylesheet" href="environment.css">
   <link rel="stylesheet" href="intro.css">
   <script>
     try {
@@ -146,6 +147,9 @@
   </script>
 </head>
 <body class="theme-editorial">
+  <!-- Persistent Living Intelligence Environment Backdrop -->
+  <canvas id="living-environment-canvas" aria-hidden="true"></canvas>
+
   <!-- Cinematic Rope-Pulled Theatre & 3-Scene Typographic Portfolio Introduction -->
   <div id="cinematic-intro" class="cinematic-intro" role="region" aria-label="Portfolio Introduction" aria-hidden="true">
     <div class="intro-ambient" aria-hidden="true"></div>
@@ -602,6 +606,10 @@
             <a href="#contact" class="hero-link-cta">CONTACT ↓</a>
           </div>
         </div>
+        <div class="hero-scroll-cue" id="hero-scroll-cue" aria-hidden="true">
+          <span class="hero-scroll-cue-line"></span>
+          <span>SCROLL TO EXPLORE</span>
+        </div>
       </div>
     </section>
 
@@ -1054,9 +1062,75 @@
 
 
     <!-- ============================================================
+         AI PORTFOLIO ASSISTANT DISCOVERY
+         ============================================================ -->
+    <section class="ai-discovery-section reveal" id="ai-assistant" aria-label="AI Portfolio Assistant">
+      <div class="section-container">
+        <div class="ai-discovery-card">
+          <div class="ai-discovery-head">
+            <div>
+              <span class="ai-discovery-kicker">AI PORTFOLIO ASSISTANT · AUTOMATED KNOWLEDGE ENGINE</span>
+              <h3 class="ai-discovery-title">Explore Gokul's projects, technical decisions and engineering work with the AI portfolio assistant.</h3>
+            </div>
+            <button type="button" class="btn-secondary ai-open-btn" id="ai-discovery-open-btn">
+              <span>OPEN TERMINAL</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="ai-prompt-chips" role="group" aria-label="Example AI Assistant prompts">
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="What projects has Gokul built?">What projects has Gokul built?</button>
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="Explain the architecture of AheadGuard AI.">Explain the architecture of AheadGuard AI.</button>
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="What technologies does Gokul work with?">What technologies does Gokul work with?</button>
+            <button type="button" class="ai-prompt-chip" data-ai-prompt="Which project demonstrates his AI engineering work?">Which project demonstrates his AI engineering work?</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="built-with-section reveal" id="studio-architecture" aria-label="Studio Architecture">
+      <div class="section-container">
+        <div class="built-with-card">
+          <div class="bw-header">
+            <div class="bw-badge">
+              <span class="pulse-beacon"></span>
+              <span>STUDIO ARCHITECTURE</span>
+            </div>
+            <span class="bw-id">GOKUL LABS // PLATFORM</span>
+          </div>
+          <div class="bw-body">
+            <div class="bw-left">
+              <h3 class="bw-title">BUILT WITH INTENTIONAL CRAFT.</h3>
+              <p class="bw-desc">
+                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, Canvas 2D warm editorial atmosphere, rope-pulled SVG theatre intro, serverless AI integration, and production edge deployment.
+              </p>
+            </div>
+            <div class="bw-right">
+              <div class="bw-stack-list">
+                <span class="bw-tag">HTML5 Semantics</span>
+                <span class="bw-tag">Modern CSS Architecture</span>
+                <span class="bw-tag">Vanilla ES6+ JavaScript</span>
+                <span class="bw-tag">Canvas 2D &amp; SVG Motion</span>
+                <span class="bw-tag">Local Data Registries</span>
+                <span class="bw-tag">Vercel Edge Platform</span>
+              </div>
+              <a href="https://github.com/gokul1599/Gokul_portfolio" target="_blank" rel="noopener noreferrer" class="bw-repo-link magnetic-btn">
+                <svg viewBox="0 0 16 16" fill="currentColor" class="gh-icon" aria-hidden="true">
+                  <path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                <span>VIEW STUDIO SOURCE CODE ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- ============================================================
          SECTION 04: CONTACT — WIDE EDITORIAL CLOSING SECTION
          ============================================================ -->
-    <section class="section-wrapper contact-section" id="contact" aria-label="Contact and Connect">
+    <section class="section-wrapper contact-section is-closing-environment" id="contact" aria-label="Contact and Connect">
       <div class="section-container">
         <div class="section-header-meta reveal">
           <span class="section-number">04</span>
@@ -1134,76 +1208,13 @@
     <!-- ============================================================
          STUDIO ARCHITECTURE & BUILT WITH PLATFORM
          ============================================================ -->
-    <!-- ============================================================
-         AI PORTFOLIO ASSISTANT DISCOVERY
-         ============================================================ -->
-    <section class="ai-discovery-section reveal" id="ai-assistant" aria-label="AI Portfolio Assistant">
-      <div class="section-container">
-        <div class="ai-discovery-card">
-          <div class="ai-discovery-head">
-            <div>
-              <span class="ai-discovery-kicker">AI PORTFOLIO ASSISTANT · AUTOMATED KNOWLEDGE ENGINE</span>
-              <h3 class="ai-discovery-title">Explore Gokul's projects, technical decisions and engineering work with the AI portfolio assistant.</h3>
-            </div>
-            <button type="button" class="btn-secondary ai-open-btn" id="ai-discovery-open-btn">
-              <span>OPEN TERMINAL</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div class="ai-prompt-chips" role="group" aria-label="Example AI Assistant prompts">
-            <button type="button" class="ai-prompt-chip" data-ai-prompt="What projects has Gokul built?">What projects has Gokul built?</button>
-            <button type="button" class="ai-prompt-chip" data-ai-prompt="Explain the architecture of AheadGuard AI.">Explain the architecture of AheadGuard AI.</button>
-            <button type="button" class="ai-prompt-chip" data-ai-prompt="What technologies does Gokul work with?">What technologies does Gokul work with?</button>
-            <button type="button" class="ai-prompt-chip" data-ai-prompt="Which project demonstrates his AI engineering work?">Which project demonstrates his AI engineering work?</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="built-with-section reveal" id="studio-architecture" aria-label="Studio Architecture">
-      <div class="section-container">
-        <div class="built-with-card">
-          <div class="bw-header">
-            <div class="bw-badge">
-              <span class="pulse-beacon"></span>
-              <span>STUDIO ARCHITECTURE</span>
-            </div>
-            <span class="bw-id">GOKUL LABS // PLATFORM</span>
-          </div>
-          <div class="bw-body">
-            <div class="bw-left">
-              <h3 class="bw-title">BUILT WITH INTENTIONAL CRAFT.</h3>
-              <p class="bw-desc">
-                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, Canvas 2D warm editorial atmosphere, rope-pulled SVG theatre intro, serverless AI integration, and production edge deployment.
-              </p>
-            </div>
-            <div class="bw-right">
-              <div class="bw-stack-list">
-                <span class="bw-tag">HTML5 Semantics</span>
-                <span class="bw-tag">Modern CSS Architecture</span>
-                <span class="bw-tag">Vanilla ES6+ JavaScript</span>
-                <span class="bw-tag">Canvas 2D &amp; SVG Motion</span>
-                <span class="bw-tag">Local Data Registries</span>
-                <span class="bw-tag">Vercel Edge Platform</span>
-              </div>
-              <a href="https://github.com/gokul1599/Gokul_portfolio" target="_blank" rel="noopener noreferrer" class="bw-repo-link magnetic-btn">
-                <svg viewBox="0 0 16 16" fill="currentColor" class="gh-icon" aria-hidden="true">
-                  <path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                </svg>
-                <span>VIEW STUDIO SOURCE CODE ↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
   </main>
 
   <!-- ============================================================
        SITE FOOTER
        ============================================================ -->
-  <footer class="site-footer">
+  <footer class="site-footer is-closing-footer">
     <div class="footer-container">
       <div class="footer-top">
         <div class="footer-brand">
@@ -1492,7 +1503,14 @@
   <!-- Interactive Developer Terminal & Grounded AI Assistant -->
   <script src="terminal.js"></script>
 
-  <!-- Editorial Redesign Theme & Constellation Layer -->
+  <!-- Subtle Scroll Chapter Indicator -->
+  <div class="scroll-chapter-pill" id="scroll-chapter-pill" aria-hidden="true">
+    <span class="scroll-chapter-dot"></span>
+    <span id="scroll-chapter-text">00 · LIVING ENVIRONMENT</span>
+  </div>
+
+  <!-- Editorial Redesign Theme & Living Environment Layer -->
   <script src="redesign.js"></script>
+  <script src="environment.js"></script>
 </body>
 </html>
