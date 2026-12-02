@@ -1271,17 +1271,32 @@
   </div>
 
   <!-- ============================================================
-       COMMAND PALETTE (Cmd+K / Ctrl+K)
+       COMMAND PALETTE 2.0 (Cmd+K / Ctrl+K)
        ============================================================ -->
-  <div class="cmd-palette-backdrop" id="command-palette" aria-label="Command palette" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="cmd-palette-backdrop" id="command-palette" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title" aria-hidden="true">
     <div class="cmd-palette-modal">
+      <div class="cmd-header">
+        <div class="cmd-header-brand">
+          <span class="cmd-header-dot" aria-hidden="true"></span>
+          <span class="cmd-header-title" id="cmd-palette-title">GOKUL LABS / COMMAND CENTER</span>
+        </div>
+        <div class="cmd-header-meta">
+          <span class="cmd-header-count" id="cmd-count" aria-live="polite"></span>
+          <button type="button" class="cmd-close-btn" id="cmd-close-btn" aria-label="Close command center">ESC</button>
+        </div>
+      </div>
       <div class="cmd-input-wrap">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="cmd-search-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" class="cmd-search-icon" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5"/>
           <path d="M13 13l4 4" stroke-linecap="round"/>
         </svg>
-        <input type="text" id="cmd-input" class="cmd-input" role="combobox" aria-label="Search commands and projects" aria-autocomplete="list" aria-controls="cmd-results" aria-expanded="true" placeholder="Type a command, project, or section (e.g. valtora, devyatra, read mode)..." autocomplete="off" spellcheck="false" />
-        <span class="cmd-esc-hint">ESC</span>
+        <input type="text" id="cmd-input" class="cmd-input" role="combobox" aria-label="Search projects, navigate, or run an action" aria-autocomplete="list" aria-controls="cmd-results" aria-expanded="true" placeholder="Search projects, navigate, or run an action..." autocomplete="off" spellcheck="false" />
+        <button type="button" class="cmd-clear-btn" id="cmd-clear-btn" aria-label="Clear search" hidden>Clear</button>
+        <span class="cmd-esc-hint" id="cmd-input-kbd" aria-hidden="true">Ctrl K</span>
+      </div>
+      <div class="cmd-curated-banner" id="cmd-curated-banner">
+        <span class="cmd-curated-lead">Curated index</span>
+        <span class="cmd-curated-sub">Jump to a case study, section, or tool</span>
       </div>
       <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Commands and projects">
         <!-- Injected and filtered via script.js -->
@@ -1289,10 +1304,10 @@
       <div class="cmd-footer">
         <div class="cmd-footer-hint">
           <kbd>↑</kbd><kbd>↓</kbd><span>Navigate</span>
-          <kbd>↵</kbd><span>Select</span>
+          <kbd>↵</kbd><span>Execute</span>
           <kbd>ESC</kbd><span>Close</span>
         </div>
-        <span class="cmd-footer-brand">GOKUL LABS</span>
+        <span class="cmd-footer-brand">BUILD → LEARN → REPEAT</span>
       </div>
     </div>
   </div>

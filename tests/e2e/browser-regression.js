@@ -632,6 +632,222 @@ server.listen(0, async () => {
     };
     if (!modalFocusOk) process.exitCode = 1;
 
+    // Dedicated Command Palette 2.0 regression suite
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const trigger = document.getElementById('tools-toggle-btn');
+        trigger.focus();
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 80));
+
+    const cmdCheck1 = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const p = document.getElementById('command-palette');
+        const modal = p?.querySelector('.cmd-palette-modal');
+        const input = document.getElementById('cmd-input');
+        const resultsEl = document.getElementById('cmd-results');
+        const main = document.getElementById('main-content');
+
+        const openedCtrlK = p.classList.contains('open') && p.getAttribute('aria-hidden') === 'false';
+        const inputFocusedOnOpen = document.activeElement === input;
+        const semanticsOk =
+          p.getAttribute('role') === 'dialog' &&
+          p.getAttribute('aria-modal') === 'true' &&
+          p.getAttribute('aria-labelledby') === 'cmd-palette-title' &&
+          input.getAttribute('role') === 'combobox' &&
+          input.getAttribute('aria-controls') === 'cmd-results' &&
+          resultsEl.getAttribute('role') === 'listbox';
+        const backgroundInert = Boolean(main?.inert);
+        const curatedCount = resultsEl.querySelectorAll('.cmd-item').length;
+
+        modal.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const stayedOpenOnModalClick = p.classList.contains('open');
+        p.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const closedBackdrop = !p.classList.contains('open') && !main?.inert;
+        const focusRestoredBackdrop = document.activeElement?.id === 'tools-toggle-btn';
+
+        return { openedCtrlK, inputFocusedOnOpen, semanticsOk, backgroundInert, curatedCount, stayedOpenOnModalClick, closedBackdrop, focusRestoredBackdrop };
+      })()`
+    });
+
+    // Open via Cmd+K (metaKey), test 8 search queries + case-insensitivity + empty + clear + ArrowDown/Up + Tab + Esc
+    await send('Runtime.evaluate', {
+      expression: `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));`
+    });
+    await new Promise((r) => setTimeout(r, 80));
+
+    const cmdCheck2 = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const p = document.getElementById('command-palette');
+        const input = document.getElementById('cmd-input');
+        const resultsEl = document.getElementById('cmd-results');
+        const openedCmdK = p.classList.contains('open');
+        const curatedCount = resultsEl.querySelectorAll('.cmd-item').length;
+
+        const queries = {
+          ahead: 'AheadGuard AI',
+          STARTUP: 'VALTORA',
+          telugu: 'Teluguva',
+          temple: 'DevYatra / Templeora',
+          resume: 'View Résumé',
+          terminal: 'Developer Terminal',
+          about: 'About',
+          email: 'Send Email'
+        };
+        const searchMatches = {};
+        for (const [q, expected] of Object.entries(queries)) {
+          input.value = q;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          const active = resultsEl.querySelector('.cmd-item.active');
+          searchMatches[q] =
+            (active?.querySelector('.cmd-item-title')?.textContent || '') === expected &&
+            active?.getAttribute('aria-selected') === 'true' &&
+            input.getAttribute('aria-activedescendant') === active?.id;
+        }
+
+        input.value = 'xyznonexistent';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const emptyStateOk = Boolean(resultsEl.querySelector('.cmd-empty')) && !input.hasAttribute('aria-activedescendant');
+        document.getElementById('cmd-clear-btn').click();
+        const clearedOk = input.value === '' && resultsEl.querySelectorAll('.cmd-item').length === curatedCount;
+
+        input.focus();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        const afterDown = resultsEl.querySelector('.cmd-item.active .cmd-item-title')?.textContent || '';
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+        const afterUp = resultsEl.querySelector('.cmd-item.active .cmd-item-title')?.textContent || '';
+
+        const closeBtn = document.getElementById('cmd-close-btn');
+        closeBtn.focus();
+        return { openedCmdK, searchMatches, emptyStateOk, clearedOk, afterDown, afterUp, closeBtnFocused: document.activeElement === closeBtn };
+      })()`
+    });
+
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+    const cmdTabContained = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `Boolean(document.getElementById('command-palette')?.contains(document.activeElement))`
+    });
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await new Promise((r) => setTimeout(r, 80));
+
+    const cmdAfterEsc = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        closedEsc: !document.getElementById('command-palette').classList.contains('open') && !document.getElementById('main-content').inert,
+        focusRestoredEsc: document.activeElement?.id === 'tools-toggle-btn'
+      })`
+    });
+
+    // Header trigger, Mobile trigger, and Real Command Actions
+    await send('Runtime.evaluate', {
+      expression: `document.getElementById('tools-toggle-btn').click(); document.getElementById('cmd-trigger-btn').click();`
+    });
+    await new Promise((r) => setTimeout(r, 60));
+    const openedHeader = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('command-palette').classList.contains('open')` })).result.value;
+    await send('Runtime.evaluate', { expression: `window.closeCommandPalette(false);` });
+
+    await send('Runtime.evaluate', {
+      expression: `document.getElementById('menu-btn').click(); document.getElementById('m-btn-cmd').click();`
+    });
+    await new Promise((r) => setTimeout(r, 60));
+    const openedMobile = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('command-palette').classList.contains('open')` })).result.value;
+    await send('Runtime.evaluate', { expression: `window.closeCommandPalette(false);` });
+
+    // Real Actions: Case Study, Terminal, Mode Toggle, Recruiter
+    await send('Runtime.evaluate', {
+      expression: `(() => { window.openCommandPalette(); const i = document.getElementById('cmd-input'); i.value = 'ahead'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`
+    });
+    await new Promise((r) => setTimeout(r, 60));
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await new Promise((r) => setTimeout(r, 60));
+    const actionCaseStudy = (await send('Runtime.evaluate', { returnByValue: true, expression: `Boolean(document.getElementById('case-study-modal')?.classList.contains('open'))` })).result.value;
+    await send('Runtime.evaluate', { expression: `if (window.closeCaseStudy) window.closeCaseStudy();` });
+    await new Promise((r) => setTimeout(r, 120));
+
+    await send('Runtime.evaluate', {
+      expression: `(() => { window.openCommandPalette(); const i = document.getElementById('cmd-input'); i.focus(); i.value = 'terminal'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`
+    });
+    await new Promise((r) => setTimeout(r, 80));
+    const actionTerminal = (await send('Runtime.evaluate', { returnByValue: true, expression: `Boolean(document.getElementById('terminal-overlay')?.classList.contains('is-open'))` })).result.value;
+    await send('Runtime.evaluate', { expression: `if (window.closeTerminal) window.closeTerminal();` });
+    await new Promise((r) => setTimeout(r, 80));
+
+    const modeBefore = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.documentElement.dataset.mode || 'experience'` })).result.value;
+    await send('Runtime.evaluate', {
+      expression: `(() => { window.openCommandPalette(); const i = document.getElementById('cmd-input'); i.focus(); i.value = 'read'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`
+    });
+    await new Promise((r) => setTimeout(r, 80));
+    const modeAfter = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.documentElement.dataset.mode || 'experience'` })).result.value;
+    const actionModeToggle = modeAfter !== modeBefore;
+    await send('Runtime.evaluate', { expression: `if (window.toggleExperienceMode) window.toggleExperienceMode();` });
+    await new Promise((r) => setTimeout(r, 80));
+
+    await send('Runtime.evaluate', {
+      expression: `(() => { window.openCommandPalette(); const i = document.getElementById('cmd-input'); i.focus(); i.value = 'recruiter'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`
+    });
+    await new Promise((r) => setTimeout(r, 80));
+    const actionRecruiter = (await send('Runtime.evaluate', { returnByValue: true, expression: `Boolean(document.getElementById('recruiter-modal')?.classList.contains('open'))` })).result.value;
+    await send('Runtime.evaluate', { expression: `document.getElementById('recruiter-close-btn')?.click();` });
+    await new Promise((r) => setTimeout(r, 60));
+
+    const scrollLockReleased = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.documentElement.style.overflow !== 'hidden' && document.body.style.overflow !== 'hidden'`
+    })).result.value;
+
+    const c1 = cmdCheck1.result.value;
+    const c2 = cmdCheck2.result.value;
+    const cEsc = cmdAfterEsc.result.value;
+    const allSearchesOk = Object.values(c2.searchMatches).every(Boolean);
+    const cmdPassed =
+      c1.openedCtrlK &&
+      c1.inputFocusedOnOpen &&
+      c1.semanticsOk &&
+      c1.backgroundInert &&
+      c1.stayedOpenOnModalClick &&
+      c1.closedBackdrop &&
+      c1.focusRestoredBackdrop &&
+      c2.openedCmdK &&
+      allSearchesOk &&
+      c2.emptyStateOk &&
+      c2.clearedOk &&
+      c2.afterDown === 'About' &&
+      c2.afterUp === 'Selected Work' &&
+      cmdTabContained.result.value &&
+      cEsc.closedEsc &&
+      cEsc.focusRestoredEsc &&
+      openedHeader &&
+      openedMobile &&
+      actionCaseStudy &&
+      actionTerminal &&
+      actionModeToggle &&
+      actionRecruiter &&
+      scrollLockReleased;
+
+    results.interactions.commandPalette = {
+      passed: cmdPassed,
+      ...c1,
+      ...c2,
+      tabContained: cmdTabContained.result.value,
+      ...cEsc,
+      openedHeader,
+      openedMobile,
+      actionCaseStudy,
+      actionTerminal,
+      actionModeToggle,
+      actionRecruiter,
+      scrollLockReleased
+    };
+    if (!cmdPassed) process.exitCode = 1;
+
     results.consoleErrors = consoleErrors;
     console.log(JSON.stringify(results, null, 2));
     ws.close();

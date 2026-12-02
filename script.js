@@ -755,8 +755,14 @@
      ============================================================ */
   function initCommandPalette() {
     const paletteBackdrop = $("#command-palette");
+    const cmdModal = paletteBackdrop ? $(".cmd-palette-modal", paletteBackdrop) : null;
     const cmdInput = $("#cmd-input");
     const cmdResults = $("#cmd-results");
+    const cmdClearBtn = $("#cmd-clear-btn");
+    const cmdCloseBtn = $("#cmd-close-btn");
+    const cmdCount = $("#cmd-count");
+    const cmdCuratedBanner = $("#cmd-curated-banner");
+    const cmdInputKbd = $("#cmd-input-kbd");
     const triggerBtn = $("#cmd-trigger-btn");
     const cmdKeyBadge = $("#cmd-kbd-badge");
 
@@ -769,6 +775,9 @@
     if (cmdKeyBadge) {
       cmdKeyBadge.innerHTML = isMac ? "<kbd>⌘</kbd><kbd>K</kbd>" : "<kbd>Ctrl</kbd><kbd>K</kbd>";
     }
+    if (cmdInputKbd) {
+      cmdInputKbd.textContent = isMac ? "⌘K" : "Ctrl K";
+    }
     if (triggerBtn) {
       triggerBtn.setAttribute("title", isMac ? "Command Palette (⌘K)" : "Command Palette (Ctrl+K)");
       triggerBtn.setAttribute("aria-label", isMac ? "Open Command Palette (⌘K)" : "Open Command Palette (Ctrl+K)");
@@ -776,51 +785,106 @@
 
     if (!paletteBackdrop || !cmdInput || !cmdResults) return;
 
+    function updateInputPlaceholder() {
+      cmdInput.setAttribute(
+        "placeholder",
+        window.innerWidth < 520
+          ? "Search projects or commands..."
+          : "Search projects, navigate, or run an action..."
+      );
+    }
+    updateInputPlaceholder();
+    window.addEventListener("resize", updateInputPlaceholder, { passive: true });
+
+    const ICONS = {
+      home: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.2 8 2.5l5.5 4.7V13.5a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V7.2Z"/></svg>`,
+      grid: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1"/><rect x="9" y="2.2" width="4.8" height="4.8" rx="1"/><rect x="2.2" y="9" width="4.8" height="4.8" rx="1"/><rect x="9" y="9" width="4.8" height="4.8" rx="1"/></svg>`,
+      user: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.2" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/></svg>`,
+      layers: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2.2 5.5 3.1L8 8.4 2.5 5.3 8 2.2Z"/><path d="m2.5 8 5.5 3.1L13.5 8"/><path d="m2.5 10.7 5.5 3.1 5.5-3.1"/></svg>`,
+      compass: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m10.4 5.6-1.4 3.4-3.4 1.4 1.4-3.4 3.4-1.4Z"/></svg>`,
+      mail: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.4"/><path d="m2.5 4.3 5.5 4 5.5-4"/></svg>`,
+      shield: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.1 13 4v3.8c0 3.1-2.1 5.3-5 6.1-2.9-.8-5-3-5-6.1V4l5-1.9Z"/><path d="m6 8.1 1.4 1.4 2.8-2.8"/></svg>`,
+      orbit: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><ellipse cx="8" cy="8" rx="6" ry="2.6" transform="rotate(-25 8 8)"/></svg>`,
+      check: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8"/></svg>`,
+      globe: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h6M6 2.8v1.7m-1.5 0c0 2.5 1.8 4.4 3.8 5.2m-.3-5.2c-.5 2-1.8 3.8-3.6 5"/><path d="M9.5 13.2 11.4 8l1.9 5.2m-3.2-1.6h2.6"/></svg>`,
+      map: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.6 6 2.3l4 1.4 3.5-1.4v10.1L10 13.7l-4-1.4-3.5 1.4V3.6Z"/><path d="M6 2.3v10M10 3.7v10"/></svg>`,
+      terminal: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="1.6"/><path d="m4.8 6.4 2.2 1.8-2.2 1.8M8.2 10h2.8"/></svg>`,
+      eye: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8s2.3-4.2 6.2-4.2S14.2 8 14.2 8s-2.3 4.2-6.2 4.2S1.8 8 1.8 8Z"/><circle cx="8" cy="8" r="1.8"/></svg>`,
+      volume: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 6.4h2.5l3.3-2.7v8.6L5.3 9.6H2.8V6.4Z"/><path d="M11 5.6a3.4 3.4 0 0 1 0 4.8"/></svg>`,
+      file: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.2h5.4L12.5 5.3v8.5a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8Z"/><path d="M9.2 2.2v3.3h3.3M5.5 8.4h5M5.5 10.8h3.5"/></svg>`,
+      zap: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 2 4 8.8h4L7.2 14 12 7.2H8L8.8 2Z"/></svg>`,
+      code: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 5 2.4 8l3.2 3M10.4 5l3.2 3-3.2 3M8.9 3.6 7.1 12.4"/></svg>`,
+      link: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`
+    };
+
     const commands = [
-      // --- NAVIGATION ---
-      { group: "Navigation", icon: "🏠", title: "Hero Introduction", desc: "Top of portfolio & identity statement", keywords: "hero home gokul karpurapu intro", action: () => scrollToSection("hero") },
-      { group: "Navigation", icon: "💼", title: "Selected Work (05 Builds)", desc: "Jump directly to AheadGuard AI, Valtora, LifeHub, Teluguva, DevYatra", keywords: "work projects apps builds products portfolio aheadguard", action: () => scrollToSection("work") },
-      { group: "Navigation", icon: "👤", title: "About the Builder", desc: "Background, mindset, education & philosophy", keywords: "about bio profile scaler bits pilani student", action: () => scrollToSection("about") },
-      { group: "Navigation", icon: "⚡", title: "Technical Stack", desc: "Modern frontend, backend, 3D, and AI models", keywords: "stack skills tech tools technologies languages frameworks", action: () => scrollToSection("stack") },
-      { group: "Navigation", icon: "🧭", title: "Journey & Milestones", desc: "Timeline, Scaler, BITS Pilani & now", keywords: "journey timeline experience milestones history education", action: () => scrollToSection("journey") },
-      { group: "Navigation", icon: "✉️", title: "Contact & Connect", desc: "Get in touch for internships & opportunities", keywords: "contact email hire connect message linkedin github", action: () => scrollToSection("contact") },
+      // 01 — NAVIGATION
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.home, curated: false, title: "Home / Hero", desc: "Top of portfolio & identity statement", keywords: "hero home gokul karpurapu intro top", action: () => scrollToSection("hero") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.grid, curated: true, title: "Selected Work", desc: "Explore all five independently engineered builds", keywords: "work projects builds products portfolio aheadguard", action: () => scrollToSection("work") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.user, curated: true, title: "About", desc: "Background, mindset, education & philosophy", keywords: "about bio profile scaler bits pilani student", action: () => scrollToSection("about") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.layers, curated: false, title: "Technical Stack", desc: "Frontend, backend systems, Canvas 2D, and AI models", keywords: "stack skills tech tools technologies languages frameworks", action: () => scrollToSection("stack") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.compass, curated: false, title: "Journey", desc: "Timeline, Scaler, BITS Pilani & current focus", keywords: "journey timeline experience milestones history education", action: () => scrollToSection("journey") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.mail, curated: true, title: "Contact", desc: "Email, GitHub, LinkedIn & internship inquiries", keywords: "contact email hire connect message linkedin github", action: () => scrollToSection("contact") },
 
-      // --- PROJECTS ---
-      { group: "Projects", icon: "🛡️", title: "AheadGuard AI", desc: "Evidence-first digital trust & recruitment safety platform", keywords: "aheadguard ai digital trust cybersecurity scam fraud tinyfish sse neon case study", action: () => { closePalette(); openCaseStudy("aheadguard"); } },
-      { group: "Projects", icon: "💡", title: "Valtora", desc: "AI analytical co-founder for startup validation & sizing", keywords: "valtora startup venture market sizing cofounder groq llm case study", action: () => { closePalette(); openCaseStudy("valtora"); } },
-      { group: "Projects", icon: "📋", title: "LifeHub", desc: "Personal daily operating system & dashboard", keywords: "lifehub dashboard habits productivity finance calendar offline localstorage case study", action: () => { closePalette(); openCaseStudy("lifehub"); } },
-      { group: "Projects", icon: "🗣️", title: "Teluguva", desc: "Bilingual English to conversational Telugu with OCR", keywords: "teluguva telugu ocr tesseract translation audio speech accessibility case study", action: () => { closePalette(); openCaseStudy("teluguva"); } },
-      { group: "Projects", icon: "🏛️", title: "DevYatra / Templeora", desc: "Sacred heritage geospatial atlas & pilgrimage route planner", keywords: "devyatra templeora temples sacred atlas maps gis route planner itinerary case study", action: () => { closePalette(); openCaseStudy("devyatra"); } },
+      // 02 — PROJECTS
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.shield, curated: true, title: "AheadGuard AI", desc: "Evidence-first digital trust & recruitment safety platform", keywords: "aheadguard ahead ai digital trust cybersecurity scam fraud tinyfish sse neon case study", action: () => { closePalette(); openCaseStudy("aheadguard"); } },
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.orbit, curated: true, title: "VALTORA", desc: "Analytical AI co-founder for 12-module venture blueprints", keywords: "valtora startup venture market sizing cofounder groq llm case study", action: () => { closePalette(); openCaseStudy("valtora"); } },
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.check, curated: true, title: "LifeHub", desc: "Personal productivity OS for habits, focus & daily planning", keywords: "lifehub dashboard habits productivity finance calendar appwrite case study", action: () => { closePalette(); openCaseStudy("lifehub"); } },
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.globe, curated: true, title: "Teluguva", desc: "Bilingual English-to-Telugu OCR & voice accessibility tool", keywords: "teluguva telugu ocr tesseract translation audio speech accessibility case study", action: () => { closePalette(); openCaseStudy("teluguva"); } },
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.map, curated: true, title: "DevYatra / Templeora", desc: "Geospatial Indian heritage atlas & pilgrimage route planner", keywords: "devyatra templeora temple temples sacred atlas maps gis route planner case study", action: () => { closePalette(); openCaseStudy("devyatra"); } },
 
-      // --- INTERACTIVE TOOLS ---
-      { group: "Interactive", icon: ">_", title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI assistant", keywords: "terminal cli shell console command grounded ai prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(); } },
-      { group: "Interactive", icon: "🔊", title: "Toggle Procedural Audio SFX", desc: "Toggle mathematical Web Audio haptics", keywords: "audio sound sfx mute volume music noise", action: () => { closePalette(); if (window.GokulAudio) window.GokulAudio.toggle(); } },
+      // 03 — INTERACTIVE TOOLS
+      { group: "03 — INTERACTIVE TOOLS", tag: "CLI + AI", icon: ICONS.terminal, curated: true, title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI portfolio assistant", keywords: "terminal cli shell console command grounded ai assistant prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(lastTriggerEl); } },
+      { group: "03 — INTERACTIVE TOOLS", tag: "Mode", icon: ICONS.eye, curated: false, title: "Toggle Experience Mode / Read Mode", desc: "Switch between full animated environment and calm Read Mode", keywords: "mode read experience toggle minimal motion theme switch", action: () => { closePalette(); if (window.toggleExperienceMode) window.toggleExperienceMode(); } },
+      { group: "03 — INTERACTIVE TOOLS", tag: "Audio", icon: ICONS.volume, curated: false, title: "Toggle Sound Effects", desc: "Enable or mute procedural Web Audio interface haptics", keywords: "audio sound sfx mute volume web audio haptics", action: () => { closePalette(); if (window.GokulAudio) window.GokulAudio.toggle(); } },
 
-      // --- ACTIONS ---
-      { group: "Actions", icon: "⏱️", title: "Recruiter 30s Quick Scan", desc: "Dense executive summary of candidate credentials", keywords: "recruiter scan 30s summary resume candidate hire overview", action: () => { closePalette(); if (window.openRecruiterModal) window.openRecruiterModal(); } },
-      { group: "Actions", icon: "✦", title: "Toggle Experience / Read Mode", desc: "Switch between 3D WebGL and minimal reader mode", keywords: "mode read experience 3d toggle dark light theme switch", action: () => { closePalette(); if (window.toggleExperienceMode) window.toggleExperienceMode(); } },
-      { group: "Actions", icon: "📑", title: "View Verified Resume", desc: "Open print & ATS-ready developer resume", keywords: "resume cv pdf print credentials profile", action: () => { closePalette(); window.open("assets/resume/resume.html", "_blank"); } },
-      { group: "Actions", icon: "🐙", title: "Open GitHub Profile", desc: "github.com/gokul1599", keywords: "github git code repository repo source open source", action: () => { closePalette(); window.open("https://github.com/gokul1599", "_blank"); } },
-      { group: "Actions", icon: "🐦", title: "Open X / Twitter", desc: "x.com/gokul_k_12", keywords: "x twitter social profile tweets", action: () => { closePalette(); window.open("https://x.com/gokul_k_12", "_blank"); } },
-      { group: "Actions", icon: "✉️", title: "Send Direct Email", desc: "gokulkarpurapu@gmail.com", keywords: "email mail send reach out contact get in touch", action: () => { closePalette(); window.location.href = "mailto:gokulkarpurapu@gmail.com"; } }
+      // 04 — QUICK ACTIONS
+      { group: "04 — QUICK ACTIONS", tag: "Document", icon: ICONS.file, curated: true, title: "View Résumé", desc: "Open print & ATS-ready developer résumé", keywords: "resume cv pdf print credentials profile", action: () => { closePalette(); window.open("assets/resume/resume.html", "_blank", "noopener,noreferrer"); } },
+      { group: "04 — QUICK ACTIONS", tag: "Overview", icon: ICONS.zap, curated: true, title: "Recruiter Quick Scan", desc: "30-second executive summary of credentials & builds", keywords: "recruiter scan 30s summary candidate hire overview", action: () => { closePalette(); if (window.openRecruiterModal) window.openRecruiterModal(); } },
+      { group: "04 — QUICK ACTIONS", tag: "External", icon: ICONS.code, curated: false, title: "Open GitHub", desc: "github.com/gokul1599", keywords: "github git code repository repo source open source", action: () => { closePalette(); window.open("https://github.com/gokul1599", "_blank", "noopener,noreferrer"); } },
+      { group: "04 — QUICK ACTIONS", tag: "External", icon: ICONS.link, curated: false, title: "Open LinkedIn", desc: "linkedin.com/in/gokul-karpurapu", keywords: "linkedin profile network career connect", action: () => { closePalette(); window.open("https://www.linkedin.com/in/gokul-karpurapu-8b234141b/", "_blank", "noopener,noreferrer"); } },
+      { group: "04 — QUICK ACTIONS", tag: "External", icon: ICONS.link, curated: false, title: "Open X", desc: "x.com/gokul_k_12", keywords: "x twitter social profile posts", action: () => { closePalette(); window.open("https://x.com/gokul_k_12", "_blank", "noopener,noreferrer"); } },
+      { group: "04 — QUICK ACTIONS", tag: "Email", icon: ICONS.mail, curated: false, title: "Send Email", desc: "gokulkarpurapu@gmail.com", keywords: "email mail send reach out contact get in touch", action: () => { closePalette(); window.location.href = "mailto:gokulkarpurapu@gmail.com"; } }
     ];
 
     let selectedIndex = 0;
-    let filteredCommands = [...commands];
+    let filteredCommands = commands.filter((c) => c.curated);
+    let lastTriggerEl = null;
 
-    function openPalette() {
-      paletteBackdrop.classList.add("open");
-      paletteBackdrop.setAttribute("aria-hidden", "false");
-      cmdInput.value = "";
-      filterCommands("");
-      ScrollLock.lock("command-palette");
-      setTimeout(() => cmdInput.focus(), 30);
+    const backgroundNodes = ["#main-content", ".site-header", ".site-footer"];
+    function setBackgroundInert(isInert) {
+      backgroundNodes.forEach((sel) => {
+        const el = $(sel);
+        if (!el) return;
+        if (isInert) el.setAttribute("inert", "");
+        else el.removeAttribute("inert");
+      });
     }
 
-    function closePalette() {
+    function openPalette(triggerOverride = null) {
+      lastTriggerEl = triggerOverride || document.activeElement || triggerBtn;
+      updateInputPlaceholder();
+      paletteBackdrop.classList.add("open");
+      paletteBackdrop.setAttribute("aria-hidden", "false");
+      setBackgroundInert(true);
+      cmdInput.value = "";
+      if (cmdClearBtn) cmdClearBtn.hidden = true;
+      filterCommands("");
+      ScrollLock.lock("command-palette");
+      cmdInput.focus();
+      window.requestAnimationFrame(() => cmdInput.focus());
+    }
+
+    function closePalette(restoreFocus = true) {
+      if (!paletteBackdrop.classList.contains("open")) return;
       paletteBackdrop.classList.remove("open");
       paletteBackdrop.setAttribute("aria-hidden", "true");
+      setBackgroundInert(false);
       ScrollLock.unlock("command-palette");
+      if (restoreFocus && lastTriggerEl && typeof lastTriggerEl.focus === "function" && document.contains(lastTriggerEl)) {
+        lastTriggerEl.focus();
+      }
+      lastTriggerEl = null;
     }
 
     window.openCommandPalette = openPalette;
@@ -828,20 +892,43 @@
 
     function scrollToSection(id) {
       const el = $(`#${id}`);
+      closePalette(false);
       if (el) {
-        closePalette();
         const headerOffset = 76;
         const pos = el.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top: pos - headerOffset, behavior: prefersReducedMotion ? "auto" : "smooth" });
       }
     }
 
+    function syncActiveOptionUI() {
+      const items = $$(".cmd-item", cmdResults);
+      items.forEach((item, idx) => {
+        const isActive = idx === selectedIndex;
+        item.classList.toggle("active", isActive);
+        item.setAttribute("aria-selected", String(isActive));
+      });
+      if (items[selectedIndex]) {
+        cmdInput.setAttribute("aria-activedescendant", `cmd-option-${selectedIndex}`);
+      } else {
+        cmdInput.removeAttribute("aria-activedescendant");
+      }
+    }
+
     function renderResults() {
+      const hasQuery = cmdInput.value.trim().length > 0;
+      if (cmdCuratedBanner) cmdCuratedBanner.hidden = hasQuery;
+      if (cmdCount) {
+        cmdCount.textContent = hasQuery
+          ? `${filteredCommands.length} ${filteredCommands.length === 1 ? "MATCH" : "MATCHES"}`
+          : `${filteredCommands.length} CURATED · ${commands.length} TOTAL`;
+      }
+
       if (filteredCommands.length === 0) {
         cmdInput.removeAttribute("aria-activedescendant");
         cmdResults.innerHTML = `
-          <div style="padding: 24px; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 12px;">
-            No commands or projects matching query.
+          <div class="cmd-empty">
+            <strong>No matching commands or projects</strong>
+            Try searching for AheadGuard, VALTORA, LifeHub, Teluguva, DevYatra, Résumé, or Terminal.
           </div>
         `;
         return;
@@ -854,8 +941,9 @@
           currentGroup = cmd.group;
           html += `<div class="cmd-group-label">${currentGroup}</div>`;
         }
+        const isActive = idx === selectedIndex;
         html += `
-          <div class="cmd-item ${idx === selectedIndex ? 'active' : ''}" id="cmd-option-${idx}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === selectedIndex}">
+          <div class="cmd-item ${isActive ? "active" : ""}" id="cmd-option-${idx}" data-cmd-idx="${idx}" role="option" aria-selected="${isActive}">
             <div class="cmd-item-left">
               <span class="cmd-item-icon">${cmd.icon}</span>
               <div class="cmd-item-info">
@@ -863,65 +951,49 @@
                 <span class="cmd-item-desc">${cmd.desc}</span>
               </div>
             </div>
-            <span class="cmd-item-tag">${cmd.group}</span>
+            <div class="cmd-item-right">
+              <span class="cmd-item-tag">${cmd.tag}</span>
+              <span class="cmd-item-arrow" aria-hidden="true">→</span>
+            </div>
           </div>
         `;
       });
       cmdResults.innerHTML = html;
       cmdInput.setAttribute("aria-activedescendant", `cmd-option-${selectedIndex}`);
-
-      $$(".cmd-item", cmdResults).forEach((item) => {
-        item.addEventListener("click", () => {
-          const idx = parseInt(item.getAttribute("data-cmd-idx") || "0", 10);
-          if (filteredCommands[idx]) filteredCommands[idx].action();
-        });
-      });
     }
 
     function filterCommands(query) {
       const q = query.trim().toLowerCase();
+      if (cmdClearBtn) cmdClearBtn.hidden = q.length === 0;
       if (!q) {
-        filteredCommands = [...commands];
+        filteredCommands = commands.filter((c) => c.curated);
       } else {
-        filteredCommands = commands.filter((c) =>
-          c.title.toLowerCase().includes(q) ||
-          c.desc.toLowerCase().includes(q) ||
-          c.group.toLowerCase().includes(q) ||
-          (c.keywords && c.keywords.toLowerCase().includes(q))
-        );
+        const score = (c) => {
+          const t = c.title.toLowerCase();
+          if (t === q) return 4;
+          if (t.startsWith(q)) return 3;
+          if (t.includes(q)) return 2;
+          return 1;
+        };
+        filteredCommands = commands
+          .filter((c) =>
+            c.title.toLowerCase().includes(q) ||
+            c.desc.toLowerCase().includes(q) ||
+            c.group.toLowerCase().includes(q) ||
+            c.tag.toLowerCase().includes(q) ||
+            (c.keywords && c.keywords.toLowerCase().includes(q))
+          )
+          .sort((a, b) => score(b) - score(a));
       }
       selectedIndex = 0;
       renderResults();
     }
 
-    cmdInput.addEventListener("input", (e) => {
-      filterCommands(e.target.value);
-    });
-
-    cmdInput.addEventListener("keydown", (e) => {
-      if (filteredCommands.length === 0) {
-        if (e.key === "Escape") closePalette();
-        return;
+    function executeSelected(idx = selectedIndex) {
+      if (idx >= 0 && idx < filteredCommands.length && filteredCommands[idx]) {
+        filteredCommands[idx].action();
       }
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        selectedIndex = (selectedIndex + 1) % filteredCommands.length;
-        renderResults();
-        ensureActiveItemVisible();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
-        renderResults();
-        ensureActiveItemVisible();
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (filteredCommands[selectedIndex]) {
-          filteredCommands[selectedIndex].action();
-        }
-      } else if (e.key === "Escape") {
-        closePalette();
-      }
-    });
+    }
 
     function ensureActiveItemVisible() {
       const activeEl = $(".cmd-item.active", cmdResults);
@@ -930,21 +1002,97 @@
       }
     }
 
+    // Event delegation on results list (zero per-item listeners)
+    cmdResults.addEventListener("mousemove", (e) => {
+      const item = e.target.closest(".cmd-item");
+      if (!item) return;
+      const idx = parseInt(item.getAttribute("data-cmd-idx") || "-1", 10);
+      if (idx >= 0 && idx < filteredCommands.length && idx !== selectedIndex) {
+        selectedIndex = idx;
+        syncActiveOptionUI();
+      }
+    });
+
+    cmdResults.addEventListener("click", (e) => {
+      const item = e.target.closest(".cmd-item");
+      if (!item) return;
+      const idx = parseInt(item.getAttribute("data-cmd-idx") || "-1", 10);
+      executeSelected(idx);
+    });
+
+    cmdInput.addEventListener("input", (e) => {
+      filterCommands(e.target.value);
+    });
+
+    if (cmdClearBtn) {
+      cmdClearBtn.addEventListener("click", () => {
+        cmdInput.value = "";
+        filterCommands("");
+        cmdInput.focus();
+      });
+    }
+
+    if (cmdCloseBtn) {
+      cmdCloseBtn.addEventListener("click", () => closePalette(true));
+    }
+
+    // Modal-wide keyboard navigation & focus containment
+    paletteBackdrop.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette(true);
+        return;
+      }
+
+      if (e.key === "Tab" && cmdModal) {
+        const focusables = $$("button:not([hidden]):not([disabled]), input:not([disabled])", cmdModal);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (document.activeElement !== cmdInput) return;
+      if (filteredCommands.length === 0) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        selectedIndex = (selectedIndex + 1) % filteredCommands.length;
+        syncActiveOptionUI();
+        ensureActiveItemVisible();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
+        syncActiveOptionUI();
+        ensureActiveItemVisible();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        executeSelected(selectedIndex);
+      }
+    });
+
     if (triggerBtn) {
-      triggerBtn.addEventListener("click", openPalette);
+      triggerBtn.addEventListener("click", () => openPalette(triggerBtn));
     }
 
     paletteBackdrop.addEventListener("click", (e) => {
-      if (e.target === paletteBackdrop) closePalette();
+      if (e.target === paletteBackdrop) closePalette(true);
     });
 
     window.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (paletteBackdrop.classList.contains("open")) {
-          closePalette();
+          closePalette(true);
         } else {
-          openPalette();
+          openPalette(document.activeElement);
         }
       }
     });

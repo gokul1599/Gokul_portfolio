@@ -225,6 +225,25 @@ server.listen(0, async () => {
     await new Promise((res) => setTimeout(res, 300));
     const termRes = await send('Runtime.evaluate', { returnByValue: true, expression: AUDIT_EXPRESSION });
     report.routes['terminal-open'] = termRes.result.value;
+    report.totalFailures += termRes.result.value.failedCount;
+    await send('Runtime.evaluate', { expression: 'if (window.closeTerminal) window.closeTerminal()' });
+    await new Promise((res) => setTimeout(res, 150));
+
+    // Audit Command Palette 2.0 in default open state & filtered/selected state
+    await send('Runtime.evaluate', { expression: 'window.openCommandPalette()' });
+    await new Promise((res) => setTimeout(res, 250));
+    const cmdDefaultRes = await send('Runtime.evaluate', { returnByValue: true, expression: AUDIT_EXPRESSION });
+    report.routes['command-palette-default'] = cmdDefaultRes.result.value;
+    report.totalFailures += cmdDefaultRes.result.value.failedCount;
+
+    await send('Runtime.evaluate', {
+      expression: `(() => { const i = document.getElementById('cmd-input'); i.value = 'ahead'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`
+    });
+    await new Promise((res) => setTimeout(res, 150));
+    const cmdFilteredRes = await send('Runtime.evaluate', { returnByValue: true, expression: AUDIT_EXPRESSION });
+    report.routes['command-palette-filtered'] = cmdFilteredRes.result.value;
+    report.totalFailures += cmdFilteredRes.result.value.failedCount;
+    await send('Runtime.evaluate', { expression: 'if (window.closeCommandPalette) window.closeCommandPalette(false)' });
 
     console.log(JSON.stringify(report, null, 2));
     ws.close();
