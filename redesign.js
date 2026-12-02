@@ -663,11 +663,204 @@
     }
   }
 
+  function initScrollProgress() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches || document.querySelector('.scroll-progress-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.prepend(bar);
+
+    let rafPending = false;
+    const update = () => {
+      rafPending = false;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (reduced.matches || rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  }
+
+  function initActiveNavTracking() {
+    const navLinks = Array.from(document.querySelectorAll('.nav-desktop .nav-link[href^="#"]'));
+    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+    const sections = navLinks
+      .map((link) => {
+        const id = link.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        return el ? { id, el, link } : null;
+      })
+      .filter(Boolean);
+    if (!sections.length) return;
+
+    const setActive = (activeId) => {
+      sections.forEach(({ id, link }) => {
+        const isActive = id === activeId;
+        link.classList.toggle('active', isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    sections.forEach(({ el }) => observer.observe(el));
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  }
+
+  function initAiDiscovery() {
+    const openBtn = document.getElementById('ai-discovery-open-btn');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        if (typeof window.openTerminal === 'function') window.openTerminal(openBtn);
+      });
+    }
+
+    document.querySelectorAll('[data-ai-prompt]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.getAttribute('data-ai-prompt');
+        if (typeof window.askTerminalPrompt === 'function') {
+          window.askTerminalPrompt(prompt, chip);
+        } else if (typeof window.openTerminal === 'function') {
+          window.openTerminal(chip);
+        }
+      });
+    });
+  }
+
+  function initCaseStudyTOC() {
+    const csHero = document.querySelector('.cs-hero');
+    const sections = Array.from(document.querySelectorAll('.cs-section'));
+    if (!csHero || sections.length < 2 || document.querySelector('.cs-toc')) return;
+
+    const items = [];
+    sections.forEach((sec, idx) => {
+      const h2 = sec.querySelector('h2');
+      if (!h2) return;
+      const rawText = h2.textContent.trim();
+      if (!sec.id) {
+        const slug = rawText
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 40);
+        sec.id = `sec-${idx + 1}-${slug || 'section'}`;
+      }
+      const shortLabel = rawText.replace(/\s*\(.*?\)\s*/g, '').split(':')[0].trim();
+      items.push({ id: sec.id, label: shortLabel, sec });
+    });
+
+    if (items.length < 2) return;
+
+    const nav = document.createElement('nav');
+    nav.className = 'cs-toc';
+    nav.setAttribute('aria-label', 'Case study sections');
+    const inner = document.createElement('div');
+    inner.className = 'cs-toc-inner';
+
+    const linkMap = new Map();
+    items.forEach(({ id, label }, i) => {
+      const a = document.createElement('a');
+      a.className = 'cs-toc-link' + (i === 0 ? ' is-active' : '');
+      a.href = `#${id}`;
+      a.textContent = label;
+      if (i === 0) a.setAttribute('aria-current', 'location');
+      inner.appendChild(a);
+      linkMap.set(id, a);
+    });
+
+    nav.appendChild(inner);
+    csHero.insertAdjacentElement('afterend', nav);
+
+    const setActiveToc = (activeId) => {
+      linkMap.forEach((link, id) => {
+        const active = id === activeId;
+        link.classList.toggle('is-active', active);
+        if (active) {
+          link.setAttribute('aria-current', 'location');
+          if (typeof link.scrollIntoView === 'function') {
+            link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) setActiveToc(visible[0].target.id);
+        },
+        { rootMargin: '-120px 0px -60% 0px', threshold: [0.05, 0.25] }
+      );
+      items.forEach(({ sec }) => observer.observe(sec));
+      window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+    }
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!reduced.matches && 'IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            revealObserver.unobserve(entry.target);
+            if (typeof entry.target.animate === 'function') {
+              entry.target.animate(
+                [{ opacity: 0.76, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+              );
+              const children = entry.target.querySelectorAll('.cs-screenshot-frame, .cs-arch-card, .cs-pipeline-node, .cs-decision-card');
+              children.forEach((child, idx) => {
+                child.animate(
+                  [{ opacity: 0.82, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                  { duration: 460, delay: Math.min(idx * 55, 220), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                );
+              });
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      sections.forEach((sec) => revealObserver.observe(sec));
+      window.addEventListener('pagehide', () => revealObserver.disconnect(), { once: true });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initHeroSkyCanvas();
     initHeroCarousel();
     initToolsPopover();
     initHeaderModeSwitch();
     initSecondaryTerminalTrigger();
+    initScrollProgress();
+    initActiveNavTracking();
+    initAiDiscovery();
+    initCaseStudyTOC();
   });
 })();

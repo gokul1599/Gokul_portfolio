@@ -32,8 +32,13 @@
   --shadow-soft: 0 14px 36px rgba(17, 17, 17, 0.06);
   --shadow-card: 0 22px 52px rgba(17, 17, 17, 0.10);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 0.2s;
   --duration-med: 0.36s;
+  --motion-fast: 150ms;
+  --motion-std: 240ms;
+  --motion-reveal: 560ms;
+  --motion-stagger: 65ms;
   --focus-ring: 2px solid var(--accent-sage);
 
   /* Compatibility mappings for legacy stylesheets */
@@ -1905,5 +1910,222 @@ button:focus-visible {
   .work-media-img,
   .orbital-card-bg {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   13. EXPERIENCE 2.0 — SCROLL PROGRESS, AI DISCOVERY & CASE-STUDY TOC
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+picture {
+  display: contents;
+}
+
+section[id],
+.cs-section[id] {
+  scroll-margin-top: 88px;
+}
+
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background: var(--accent-sage);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 1200;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.work-gallery-card {
+  transition: transform var(--motion-std) var(--ease-editorial),
+              border-color var(--motion-std) var(--ease-editorial),
+              box-shadow var(--motion-std) var(--ease-editorial);
+}
+
+.work-gallery-card:hover,
+.work-gallery-card:focus-within {
+  transform: translateY(-3px);
+}
+
+/* AI Portfolio Assistant Discovery */
+.ai-discovery-section {
+  padding: 24px 0 8px;
+}
+
+.ai-discovery-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-soft);
+}
+
+.ai-discovery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ai-discovery-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.ai-discovery-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-primary);
+  margin: 0;
+  max-width: 48ch;
+}
+
+.ai-open-btn {
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background var(--motion-fast) var(--ease-editorial),
+              border-color var(--motion-fast) var(--ease-editorial);
+}
+
+.ai-open-btn:hover {
+  background: var(--ink-primary);
+  color: #FFFFFF;
+  border-color: var(--ink-primary);
+}
+
+.ai-prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.ai-prompt-chip {
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-editorial),
+              border-color var(--motion-fast) var(--ease-editorial),
+              transform var(--motion-fast) var(--ease-editorial);
+}
+
+.ai-prompt-chip:hover {
+  background: var(--accent-sage-soft);
+  border-color: var(--accent-sage);
+  transform: translateY(-1px);
+}
+
+/* Sticky Case-Study Table of Contents */
+.cs-toc {
+  position: sticky;
+  top: 64px;
+  z-index: 40;
+  background: rgba(243, 243, 241, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 10px 28px;
+}
+
+.cs-toc-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cs-toc-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-toc-link {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  white-space: nowrap;
+  transition: background var(--motion-fast) var(--ease-editorial),
+              color var(--motion-fast) var(--ease-editorial),
+              border-color var(--motion-fast) var(--ease-editorial);
+}
+
+.cs-toc-link:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.cs-toc-link.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #FFFFFF;
+}
+
+@media (max-width: 767px) {
+  .ai-discovery-card {
+    padding: 20px 18px;
+  }
+  .cs-toc {
+    top: 56px;
+    padding: 8px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-progress-bar {
+    display: none;
+  }
+  .ai-prompt-chip,
+  .ai-open-btn,
+  .cs-toc-link {
+    transition: none;
+  }
+  .work-gallery-card:hover,
+  .work-gallery-card:focus-within,
+  .ai-prompt-chip:hover {
+    transform: none;
   }
 }

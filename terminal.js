@@ -254,20 +254,20 @@
     \\/_____/ \\/_____/ \\/_/\\/_/ \\/_____/ \\/_____/    \\/_____/ \\/_/\\/_/ \\/_____/ \\/_____/
           </div>
           <div class="term-welcome">
-            Welcome to the <strong>GOKUL LABS</strong> interactive shell.<br>
-            Type <span class="term-highlight">help</span> for available commands, or <span class="term-highlight">ask &lt;query&gt;</span> to query Gokul's verified portfolio knowledge engine.
+            Welcome to the <strong>GOKUL LABS</strong> interactive shell &amp; <strong>AI Portfolio Assistant</strong>.<br>
+            Automated knowledge engine grounded in Gokul's verified portfolio (not live human chat). Type <span class="term-highlight">help</span> or <span class="term-highlight">ask &lt;query&gt;</span>.
           </div>
         </div>
 
         <div class="terminal-quick-chips" aria-label="Quick Terminal Commands">
+          <button type="button" class="term-chip" data-cmd="ask What projects has Gokul built?">ask projects</button>
+          <button type="button" class="term-chip" data-cmd="ask Explain the architecture of AheadGuard AI.">ask AheadGuard</button>
+          <button type="button" class="term-chip" data-cmd="ask What technologies does Gokul work with?">ask stack</button>
+          <button type="button" class="term-chip" data-cmd="ask Which project demonstrates his AI engineering work?">ask AI work</button>
           <button type="button" class="term-chip" data-cmd="help">help</button>
           <button type="button" class="term-chip" data-cmd="projects">projects</button>
           <button type="button" class="term-chip" data-cmd="skills">skills</button>
-          <button type="button" class="term-chip" data-cmd="education">education</button>
           <button type="button" class="term-chip" data-cmd="resume">resume</button>
-          <button type="button" class="term-chip" data-cmd="mode neural">mode neural</button>
-          <button type="button" class="term-chip" data-cmd="ask What is AheadGuard AI?">ask AheadGuard</button>
-          <button type="button" class="term-chip" data-cmd="contact">contact</button>
           <button type="button" class="term-chip" data-cmd="clear">clear</button>
         </div>
 
@@ -993,4 +993,9 @@
   window.openTerminal = openTerminal;
   window.closeTerminal = closeTerminal;
   window.toggleTerminal = toggleTerminal;
+  window.askTerminalPrompt = function (question, triggerEl) {
+    if (!question || typeof question !== 'string') return;
+    openTerminal(triggerEl);
+    executeCommand(`ask ${question.trim()}`);
+  };
 })();

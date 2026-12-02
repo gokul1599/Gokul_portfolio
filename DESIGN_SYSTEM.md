@@ -23,7 +23,9 @@
 - Work gallery: 12-column asymmetric grid (`7 + 5` featured row, `4 + 4 + 4` secondary row, `28px` gap, `16px` card radius)
 - Responsive breakpoints tested: `1440×900`, `1366×768`, `1024×768`, `768×1024`, `390×844`, `360×800`, `320×700`
 
-## 4. Motion & Accessibility
-- Smooth concave 3D perspective carousel interpolation (`lerp 0.12`), pointer-responsive depth parallax, drag-to-orbit, keyboard `ArrowLeft` / `ArrowRight`, and mobile touch-scroll-snap deck.
-- Respects `prefers-reduced-motion: reduce` and `Read` mode (`data-mode="read"`) by pausing sky canvas animation, Three.js Crystal Core loop, and transitions.
-- Hand gesture camera remains strictly opt-in via Tools -> Gesture.
+## 4. Motion, Scroll & Accessibility
+- **Unified Motion Tokens (`redesign.css`, `cinematic-motion.js`):** `--motion-fast: 150ms`, `--motion-std: 240ms`, `--motion-reveal: 560ms`, `--motion-stagger: 65ms`, `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`.
+- **Hero & Scroll Reveals (`cinematic-motion.js`):** Brief coordinated hero entrance (`.avi-hero-stage`, `.hero-headline`, `.hero-kpi-strip`, `.hero-subtext`, `.hero-cta-group`) and `IntersectionObserver` section/staggered card reveals (`.selected-index`, `.work-header-row`, `.work-gallery-card`, `.about-editorial-grid`, `.now-col`, `.learn-header`, `.contact-editorial-top`, `.ai-discovery-card`, `.built-with-card`) using Web Animations API so content remains visible if JS fails.
+- **Scroll & Navigation (`redesign.js`):** Slim `2.5px` top `.scroll-progress-bar` (`transform: scaleX(...)` via `requestAnimationFrame`), `IntersectionObserver`-driven active top navigation (`aria-current="location"`), `scroll-margin-top: 88px`, and sticky `.cs-toc` table of contents + staggered `.cs-screenshot-frame` / `.cs-arch-card` / `.cs-pipeline-node` / `.cs-decision-card` reveals across all 5 case studies.
+- **Carousel & Reduced Motion:** Smooth concave 3D perspective carousel interpolation (`lerp 0.12`), automatic 5-project rotation with Pause/Play, hover/focus/drag/touch pause, and `prefers-reduced-motion: reduce` / `Read` mode (`data-mode="read"`) support disabling parallax, scroll progress, reveal animations, and autoplay.
+- **Media & Privacy:** `<picture>` WebP sources with PNG/JPG fallbacks (`11/11` homepage images active when scrolled, `-83.3%` asset footprint reduction) and explicit `width`/`height` dimensions; hand gesture camera remains strictly opt-in via Tools -> Gesture.
