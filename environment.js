@@ -1,17 +1,23 @@
 /**
- * GOKUL LABS — THE LIVING INTELLIGENCE ENVIRONMENT
- * Single coordinated requestAnimationFrame loop driving:
- *   #living-environment-canvas: Continuous scroll-driven terrain, connected intelligence & 5 project worlds
+ * GOKUL LABS — THREE.JS LIVING ENVIRONMENT & 3D PROJECT EXHIBITION
+ * Coordinates:
+ *   1. Persistent Three.js WebGL Environment (#living-environment-canvas):
+ *      - Custom GLSL atmospheric sky/horizon shader with continuous palette interpolation
+ *      - Dynamic 3D lighting (ambient, directional, project-tinted point light)
+ *      - Atmospheric 3D particle field with depth parallax
+ *      - 5 project-specific 3D architectural sculptures morphing smoothly with scroll & hover
+ *   2. GSAP + ScrollTrigger synchronization for camera depth & chapter/project transitions
+ *   3. Continuous 3D Rotating 5-Project Exhibition (#immersive-3d-gallery)
+ *      with pinned scroll orbit, drag, keyboard, hover 3D tilt, and opposite image parallax
  */
 (function () {
   'use strict';
 
   const envCanvas = document.getElementById('living-environment-canvas');
   if (!envCanvas) return;
-  const ctx = envCanvas.getContext('2d');
-  if (!ctx) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const chapterPill = document.getElementById('scroll-chapter-pill');
   const chapterText = document.getElementById('scroll-chapter-text');
   const scrollCue = document.getElementById('hero-scroll-cue');
@@ -25,11 +31,43 @@
     { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
   ];
 
-  let width = 0;
-  let height = 0;
-  let lastEnvDrawTs = -1;
+  // Continuous environment palettes synced with tokens.css custom properties
+  function readToken(name, fallback) {
+    try {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function buildEnvState(key, fbTop, fbMid, fbBot, fbGlow, fbAccent) {
+    return {
+      top: readToken(`--env-${key}-top`, fbTop),
+      mid: readToken(`--env-${key}-mid`, fbMid),
+      bot: readToken(`--env-${key}-bot`, fbBot),
+      glow: readToken(`--env-${key}-glow`, fbGlow),
+      accent: readToken(`--env-${key}-accent`, fbAccent)
+    };
+  }
+
+  const ENV_STATES = {
+    hero:       buildEnvState('hero', '#F3F3F1', '#EAECE7', '#EFE3D1', '#F7E7CE', '#4B604F'),
+    aheadguard: buildEnvState('aheadguard', '#EAF0EC', '#DAE6DF', '#CADAD1', '#DDF2E8', '#2D5A47'),
+    valtora:    buildEnvState('valtora', '#F2EDE5', '#E8DFD2', '#DFCBB2', '#F5E0C2', '#8C6B43'),
+    lifehub:    buildEnvState('lifehub', '#EEF3EE', '#E0EAE0', '#D5E3D6', '#E6F4E7', '#4B604F'),
+    teluguva:   buildEnvState('teluguva', '#F5EEE8', '#EDE1D5', '#E6CEBA', '#F7DEC9', '#9B5B3E'),
+    devyatra:   buildEnvState('devyatra', '#F3EDE3', '#EAE0CD', '#E0CBA7', '#F6E4BE', '#7D633A'),
+    about:      buildEnvState('about', '#F1F2EE', '#E7E9E2', '#E5DFD2', '#EFE8D8', '#4B604F'),
+    learn:      buildEnvState('learn', '#EDF1EC', '#E2E7DF', '#E3DCCE', '#ECE5D3', '#4B604F'),
+    contact:    buildEnvState('contact', '#E1E6DF', '#D5DDD3', '#CED6CC', '#E2E8DF', '#3D5241')
+  };
+
+  let width = Math.max(1, window.innerWidth);
+  let height = Math.max(1, window.innerHeight);
   let rafId = 0;
   let startTs = 0;
+  let lastFrameSec = 0;
 
   let targetScrollY = window.scrollY || 0;
   let smoothScrollY = targetScrollY;
@@ -58,245 +96,7 @@
     return a + (b - a) * t;
   }
 
-  function resize() {
-    const mobile = window.innerWidth < 768;
-    // Background atmospheric terrain is soft gradients/lines; DPR 1 avoids 56-75% excess pixel fill on tablet/HiDPI
-    const envDpr = 1;
-    width = Math.max(1, window.innerWidth);
-    height = Math.max(1, window.innerHeight);
-    envCanvas.width = Math.floor(width * envDpr);
-    envCanvas.height = Math.floor(height * envDpr);
-    ctx.setTransform(envDpr, 0, 0, envDpr, 0, 0);
-
-    lastEnvDrawTs = -1;
-    renderFrame(0);
-  }
-
-  function computeActiveChapter() {
-    const viewCenter = window.innerHeight * 0.45;
-    let best = chapters[0];
-    let bestDist = Infinity;
-
-    for (let i = 0; i < chapters.length; i++) {
-      const el = document.getElementById(chapters[i].id);
-      if (!el) continue;
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height * 0.5;
-      const dist = Math.abs(center - viewCenter);
-      if (rect.top < window.innerHeight * 0.78 && rect.bottom > window.innerHeight * 0.15 && dist < bestDist) {
-        bestDist = dist;
-        best = chapters[i];
-      }
-    }
-
-    if (chapterPill && chapterText) {
-      const showPill =
-        smoothScrollY > 240 &&
-        best.motif !== 'contact' &&
-        !reducedMotion.matches &&
-        document.documentElement.dataset.mode !== 'read';
-      chapterPill.classList.toggle('is-visible', showPill);
-      if (chapterText.textContent !== best.label) {
-        chapterText.textContent = best.label;
-      }
-    }
-
-    if (scrollCue) {
-      scrollCue.classList.toggle('is-hidden', smoothScrollY > 90);
-    }
-
-    return best.motif;
-  }
-
-  function drawTopographicTerrain(tSec, scrollRatio, px, py, mobile) {
-    const contourCount = mobile ? 4 : 7;
-    ctx.save();
-    for (let i = 0; i < contourCount; i++) {
-      const depth = (i + 1) / contourCount;
-      const yBase = height * (0.18 + i * 0.115) - ((scrollRatio * 140 * depth) % (height * 0.35));
-      const amp = (18 + i * 7) * (mobile ? 0.65 : 1);
-      const phase = tSec * (0.12 + depth * 0.06) + i * 0.9 + scrollRatio * 2.4;
-
-      ctx.beginPath();
-      const steps = mobile ? 14 : 24;
-      for (let s = 0; s <= steps; s++) {
-        const u = s / steps;
-        const x = u * width + px * (18 * depth);
-        const wave =
-          Math.sin(u * Math.PI * 2.2 + phase) * amp +
-          Math.cos(u * Math.PI * 4.1 - phase * 0.7) * (amp * 0.38);
-        const y = yBase + wave + py * (10 * depth);
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-
-      const alpha = 0.075 + depth * 0.055;
-      ctx.strokeStyle = `rgba(75, 96, 79, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = i % 2 === 0 ? 1.25 : 0.85;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawConnectedIntelligence(tSec, scrollRatio, px, py, mobile) {
-    const nodes = mobile
-      ? [
-          { x: 0.16, y: 0.26 },
-          { x: 0.82, y: 0.34 },
-          { x: 0.24, y: 0.68 },
-          { x: 0.78, y: 0.76 }
-        ]
-      : [
-          { x: 0.12, y: 0.22 },
-          { x: 0.42, y: 0.18 },
-          { x: 0.76, y: 0.25 },
-          { x: 0.88, y: 0.54 },
-          { x: 0.62, y: 0.72 },
-          { x: 0.24, y: 0.66 },
-          { x: 0.10, y: 0.84 }
-        ];
-
-    const pts = nodes.map((n, idx) => ({
-      x: (n.x + Math.sin(tSec * 0.25 + idx + scrollRatio * 2) * 0.015) * width + px * 22,
-      y: (n.y + Math.cos(tSec * 0.22 + idx * 1.4 - scrollRatio * 1.8) * 0.018) * height + py * 14
-    }));
-
-    ctx.save();
-    ctx.strokeStyle = 'rgba(75, 96, 79, 0.09)';
-    ctx.lineWidth = 0.9;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 24, b.x, b.y);
-      ctx.stroke();
-
-      if (!mobile || i % 2 === 0) {
-        const u = (tSec * 0.18 + i * 0.23) % 1;
-        const cx = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * ((a.x + b.x) * 0.5) + u * u * b.x;
-        const cy = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * ((a.y + b.y) * 0.5 - 24) + u * u * b.y;
-        ctx.fillStyle = 'rgba(75, 96, 79, 0.36)';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    for (let i = 0; i < pts.length; i++) {
-      ctx.fillStyle = 'rgba(75, 96, 79, 0.24)';
-      ctx.beginPath();
-      ctx.arc(pts[i].x, pts[i].y, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawProjectMotifs(tSec, px, py, mobile) {
-    const cx = width * 0.8 + px * 26;
-    const cy = height * 0.44 + py * 18;
-
-    if (motifWeights.aheadguard > 0.02) {
-      const w = motifWeights.aheadguard;
-      ctx.save();
-      ctx.globalAlpha = w * 0.3;
-      ctx.strokeStyle = '#4B604F';
-      ctx.lineWidth = 1.2;
-      for (let r = 1; r <= 3; r++) {
-        const rad = (mobile ? 50 : 80) * r;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const ang = (Math.PI / 3) * k + tSec * 0.08 * (r % 2 === 0 ? 1 : -1);
-          const hx = cx + Math.cos(ang) * rad;
-          const hy = cy + Math.sin(ang) * rad;
-          if (k === 0) ctx.moveTo(hx, hy);
-          else ctx.lineTo(hx, hy);
-        }
-        ctx.closePath();
-        ctx.stroke();
-      }
-      const scanY = cy - 120 + ((tSec * 46) % 240);
-      ctx.strokeStyle = 'rgba(75, 96, 79, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(cx - 130, scanY);
-      ctx.lineTo(cx + 130, scanY);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    if (motifWeights.valtora > 0.02) {
-      const w = motifWeights.valtora;
-      ctx.save();
-      ctx.globalAlpha = w * 0.3;
-      ctx.strokeStyle = '#6A5B43';
-      ctx.fillStyle = '#6A5B43';
-      const branches = mobile ? 5 : 8;
-      for (let i = 0; i < branches; i++) {
-        const ang = (Math.PI * 2 * i) / branches + tSec * 0.06;
-        const dist = (mobile ? 75 : 135) + Math.sin(tSec * 0.7 + i) * 16;
-        const bx = cx + Math.cos(ang) * dist;
-        const by = cy + Math.sin(ang) * dist;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(bx, by);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    if (motifWeights.lifehub > 0.02) {
-      const w = motifWeights.lifehub;
-      ctx.save();
-      ctx.globalAlpha = w * 0.28;
-      ctx.strokeStyle = '#4B604F';
-      for (let r = 0; r < 3; r++) {
-        const rad = (mobile ? 48 : 74) + r * 38;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, tSec * 0.18 + r, tSec * 0.18 + r + Math.PI * 1.45);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    if (motifWeights.teluguva > 0.02) {
-      const w = motifWeights.teluguva;
-      ctx.save();
-      ctx.globalAlpha = w * 0.24;
-      ctx.strokeStyle = '#5D6B5E';
-      const cardW = mobile ? 130 : 210;
-      const cardH = mobile ? 160 : 250;
-      ctx.strokeRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH);
-      ctx.strokeRect(cx - cardW / 2 + 12, cy - cardH / 2 + 12, cardW, cardH);
-      ctx.font = mobile ? '400 28px sans-serif' : '400 44px sans-serif';
-      ctx.fillStyle = 'rgba(75, 96, 79, 0.36)';
-      ctx.textAlign = 'center';
-      ctx.fillText('తెలుగు', cx, cy + 12);
-      ctx.restore();
-    }
-
-    if (motifWeights.devyatra > 0.02) {
-      const w = motifWeights.devyatra;
-      ctx.save();
-      ctx.globalAlpha = w * 0.28;
-      ctx.strokeStyle = '#5F5647';
-      for (let r = 1; r <= 4; r++) {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r * (mobile ? 30 : 46), r * (mobile ? 19 : 28), -0.18, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.setLineDash([4, 5]);
-      ctx.beginPath();
-      ctx.moveTo(cx - 120, cy + 52);
-      ctx.quadraticCurveTo(cx, cy - 75, cx + 120, cy + 38);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-  }
-
+  // --- Gallery Elements & State ---
   const galleryShell = document.getElementById('immersive-3d-gallery');
   const galleryViewport = document.getElementById('gallery-3d-viewport');
   const galleryTrack = document.getElementById('gallery-3d-track');
@@ -304,6 +104,8 @@
   const galleryDots = Array.from(document.querySelectorAll('.gallery-dot'));
   const galleryPrevBtn = document.getElementById('gallery-prev-btn');
   const galleryNextBtn = document.getElementById('gallery-next-btn');
+  const galleryRunway = document.getElementById('gallery-pin-runway');
+  const galleryCursor = document.getElementById('gallery-cursor');
 
   const GALLERY_PROJECTS = [
     {
@@ -363,10 +165,6 @@
     }
   ];
 
-  const galleryRunway = document.getElementById('gallery-pin-runway');
-  const galleryCursor = document.getElementById('gallery-cursor');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
   let galleryVisible = true;
   let galleryAutoAngle = 0;
   let scrollAngleTarget = 0;
@@ -375,7 +173,6 @@
   let galleryAngle = 0;
   let galleryVelocity = 0;
   let galleryManualDelta = 0;
-  let lastFrameSec = 0;
   let activeGalleryIdx = 0;
   let dragging = false;
   let dragStartX = 0;
@@ -383,6 +180,7 @@
   let dragDistance = 0;
 
   let hoveredPanelIdx = -1;
+  let hoverBoost = 0;
   let cursorTargetX = -120;
   let cursorTargetY = -120;
   let cursorX = -120;
@@ -394,6 +192,354 @@
     hz: 0, hs: 1, is: 1.02
   }));
 
+  // --- Three.js Persistent WebGL World ---
+  let threeWorld = null;
+  const scrollCamState = { z: 9.2, y: 0.15, rotY: 0 };
+  const scrollTriggers = [];
+
+  function initThreeWorld() {
+    if (typeof window.THREE === 'undefined') return null;
+    const THREE = window.THREE;
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: envCanvas,
+        alpha: false,
+        antialias: width >= 768,
+        powerPreference: 'high-performance'
+      });
+    } catch (e) {
+      return null;
+    }
+
+    const mobile = width < 768;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 80);
+    camera.position.set(0, scrollCamState.y, scrollCamState.z);
+
+    const disposables = [];
+
+    // 1. Custom GLSL Continuous Atmospheric Backdrop Shader
+    const bgUniforms = {
+      uTime: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0, 0) },
+      uColorTop: { value: new THREE.Color(ENV_STATES.hero.top) },
+      uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
+      uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
+      uGlowColor: { value: new THREE.Color(ENV_STATES.hero.glow) },
+      uGlowIntensity: { value: 0.48 }
+    };
+
+    const bgGeo = new THREE.PlaneGeometry(2, 2);
+    const bgMat = new THREE.ShaderMaterial({
+      depthWrite: false,
+      depthTest: false,
+      uniforms: bgUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.9999, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec2 uPointer;
+        uniform vec3 uColorTop;
+        uniform vec3 uColorMid;
+        uniform vec3 uColorBot;
+        uniform vec3 uGlowColor;
+        uniform float uGlowIntensity;
+        varying vec2 vUv;
+
+        void main() {
+          float y = vUv.y;
+          vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, y));
+          col = mix(col, uColorTop, smoothstep(0.48, 1.0, y));
+
+          vec2 glowCenter = vec2(0.74 + uPointer.x * 0.08, 0.72 - uPointer.y * 0.06);
+          float wave = sin(vUv.x * 3.1 + uTime * 0.18) * 0.02 + cos(vUv.y * 2.4 - uTime * 0.14) * 0.02;
+          float dist = distance(vUv + vec2(wave), glowCenter);
+          float glow = smoothstep(0.75, 0.0, dist) * uGlowIntensity;
+          col = mix(col, uGlowColor, glow);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const bgQuad = new THREE.Mesh(bgGeo, bgMat);
+    bgQuad.frustumCulled = false;
+    bgQuad.renderOrder = -10;
+    scene.add(bgQuad);
+    disposables.push(bgGeo, bgMat);
+
+    // 2. Dynamic 3D Lighting
+    const ambientLight = new THREE.AmbientLight(0xf6f3ec, 0.78);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.95);
+    dirLight.position.set(5, 6, 7);
+    scene.add(dirLight);
+
+    const accentLight = new THREE.PointLight(0x4b604f, 0.85, 28);
+    accentLight.position.set(3.2, 0.8, 3.6);
+    scene.add(accentLight);
+
+    // 3. Atmospheric 3D Particles
+    const pCount = mobile ? 70 : 180;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 18;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 11;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2.5;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({
+      color: 0x4b604f,
+      size: mobile ? 0.055 : 0.045,
+      transparent: true,
+      opacity: 0.32
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+    disposables.push(pGeo, pMat);
+
+    // 4. Shared 3D World Group with Project-Specific Architectural Sculptures
+    const worldGroup = new THREE.Group();
+    worldGroup.position.set(mobile ? 0 : 2.6, mobile ? 0.35 : -0.1, -1.8);
+    scene.add(worldGroup);
+
+    const motifs = {};
+
+    // 01: AheadGuard AI — Geodesic Defense Shield + Hexagonal Rings
+    const agGroup = new THREE.Group();
+    const agIco = new THREE.IcosahedronGeometry(1.55, 1);
+    const agWire = new THREE.WireframeGeometry(agIco);
+    const agWireMat = new THREE.LineBasicMaterial({ color: 0x2d5a47, transparent: true, opacity: 0 });
+    agGroup.add(new THREE.LineSegments(agWire, agWireMat));
+    const agRingGeo = new THREE.TorusGeometry(2.1, 0.022, 8, 6);
+    const agRingMat = new THREE.MeshStandardMaterial({ color: 0x2d5a47, roughness: 0.35, metalness: 0.4, transparent: true, opacity: 0 });
+    const agRing = new THREE.Mesh(agRingGeo, agRingMat);
+    agRing.rotation.x = Math.PI * 0.34;
+    agGroup.add(agRing);
+    worldGroup.add(agGroup);
+    motifs.aheadguard = { group: agGroup, mats: [agWireMat, agRingMat], baseOp: [0.34, 0.48] };
+    disposables.push(agIco, agWire, agWireMat, agRingGeo, agRingMat);
+
+    // 02: VALTORA — Venture Strategy Polyhedron + Bronze Orbital Ring
+    const valGroup = new THREE.Group();
+    const valOct = new THREE.OctahedronGeometry(1.45, 0);
+    const valWire = new THREE.WireframeGeometry(valOct);
+    const valWireMat = new THREE.LineBasicMaterial({ color: 0x8c6b43, transparent: true, opacity: 0 });
+    valGroup.add(new THREE.LineSegments(valWire, valWireMat));
+    const valRingGeo = new THREE.TorusGeometry(2.15, 0.025, 12, mobile ? 48 : 84);
+    const valRingMat = new THREE.MeshStandardMaterial({ color: 0x8c6b43, roughness: 0.3, metalness: 0.55, transparent: true, opacity: 0 });
+    const valRing = new THREE.Mesh(valRingGeo, valRingMat);
+    valRing.rotation.y = Math.PI * 0.25;
+    valGroup.add(valRing);
+    worldGroup.add(valGroup);
+    motifs.valtora = { group: valGroup, mats: [valWireMat, valRingMat], baseOp: [0.38, 0.5] };
+    disposables.push(valOct, valWire, valWireMat, valRingGeo, valRingMat);
+
+    // 03: LifeHub — Harmonic Concentric Orbital Rings + Calm Core
+    const lhGroup = new THREE.Group();
+    const lhMats = [];
+    const lhRadii = [1.15, 1.65, 2.15];
+    for (let i = 0; i < lhRadii.length; i++) {
+      const rGeo = new THREE.TorusGeometry(lhRadii[i], 0.02, 12, mobile ? 48 : 80);
+      const rMat = new THREE.MeshStandardMaterial({ color: 0x4b604f, roughness: 0.4, metalness: 0.3, transparent: true, opacity: 0 });
+      const mesh = new THREE.Mesh(rGeo, rMat);
+      mesh.rotation.x = 0.45 + i * 0.35;
+      mesh.rotation.y = i * 0.5;
+      lhGroup.add(mesh);
+      lhMats.push(rMat);
+      disposables.push(rGeo, rMat);
+    }
+    worldGroup.add(lhGroup);
+    motifs.lifehub = { group: lhGroup, mats: lhMats, baseOp: [0.46, 0.38, 0.3] };
+
+    // 04: Teluguva — Dual Bilingual Acoustic Mesh Planes
+    const tvGroup = new THREE.Group();
+    const tvGeo = new THREE.PlaneGeometry(3.2, 2.2, 16, 12);
+    const tvMat1 = new THREE.MeshBasicMaterial({ color: 0x9b5b3e, wireframe: true, transparent: true, opacity: 0 });
+    const tvMat2 = new THREE.MeshBasicMaterial({ color: 0x4b604f, wireframe: true, transparent: true, opacity: 0 });
+    const tvPlane1 = new THREE.Mesh(tvGeo, tvMat1);
+    const tvPlane2 = new THREE.Mesh(tvGeo, tvMat2);
+    tvPlane2.position.set(0.35, -0.25, -0.45);
+    tvGroup.add(tvPlane1, tvPlane2);
+    worldGroup.add(tvGroup);
+    motifs.teluguva = { group: tvGroup, mats: [tvMat1, tvMat2], baseOp: [0.28, 0.24] };
+    disposables.push(tvGeo, tvMat1, tvMat2);
+
+    // 05: DevYatra / Templeora — Stepped Sacred Mandala Rings + Prism
+    const dyGroup = new THREE.Group();
+    const dyMats = [];
+    for (let i = 0; i < 3; i++) {
+      const tGeo = new THREE.TorusGeometry(0.95 + i * 0.55, 0.018, 10, mobile ? 40 : 72);
+      const tMat = new THREE.MeshStandardMaterial({ color: 0x7d633a, roughness: 0.45, metalness: 0.35, transparent: true, opacity: 0 });
+      const tMesh = new THREE.Mesh(tGeo, tMat);
+      tMesh.rotation.x = Math.PI * 0.42;
+      tMesh.position.y = -0.35 + i * 0.25;
+      dyGroup.add(tMesh);
+      dyMats.push(tMat);
+      disposables.push(tGeo, tMat);
+    }
+    const dyPrismGeo = new THREE.ConeGeometry(0.65, 1.4, 4);
+    const dyPrismWire = new THREE.WireframeGeometry(dyPrismGeo);
+    const dyPrismMat = new THREE.LineBasicMaterial({ color: 0x7d633a, transparent: true, opacity: 0 });
+    const dyPrism = new THREE.LineSegments(dyPrismWire, dyPrismMat);
+    dyPrism.position.y = 0.45;
+    dyGroup.add(dyPrism);
+    dyMats.push(dyPrismMat);
+    worldGroup.add(dyGroup);
+    motifs.devyatra = { group: dyGroup, mats: dyMats, baseOp: [0.42, 0.34, 0.26, 0.44] };
+    disposables.push(dyPrismGeo, dyPrismWire, dyPrismMat);
+
+    const targetTop = new THREE.Color();
+    const targetMid = new THREE.Color();
+    const targetBot = new THREE.Color();
+    const targetGlow = new THREE.Color();
+    const targetAccent = new THREE.Color();
+
+    return {
+      resize(w, h) {
+        const isMob = w < 768;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.25 : 1.75));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        worldGroup.position.x = isMob ? 0 : 2.6;
+        worldGroup.position.y = isMob ? 0.35 : -0.1;
+      },
+      render(tSec, activeStateKey, px, py, hoverAmt) {
+        const st = ENV_STATES[activeStateKey] || ENV_STATES.hero;
+        targetTop.set(st.top);
+        targetMid.set(st.mid);
+        targetBot.set(st.bot);
+        targetGlow.set(st.glow);
+        targetAccent.set(st.accent);
+
+        const blend = 0.055;
+        bgUniforms.uTime.value = tSec;
+        bgUniforms.uPointer.value.set(px, py);
+        bgUniforms.uColorTop.value.lerp(targetTop, blend);
+        bgUniforms.uColorMid.value.lerp(targetMid, blend);
+        bgUniforms.uColorBot.value.lerp(targetBot, blend);
+        bgUniforms.uGlowColor.value.lerp(targetGlow, blend);
+        bgUniforms.uGlowIntensity.value = lerp(bgUniforms.uGlowIntensity.value, 0.48 + hoverAmt * 0.2, 0.08);
+
+        accentLight.color.lerp(targetAccent, blend);
+        accentLight.intensity = lerp(accentLight.intensity, 0.85 + hoverAmt * 0.7, 0.08);
+        pMat.color.lerp(targetAccent, blend);
+
+        // Smooth camera depth + pointer parallax
+        camera.position.z = scrollCamState.z - hoverAmt * 0.45;
+        camera.position.y = scrollCamState.y - py * 0.45;
+        camera.position.x = px * 0.65;
+        camera.lookAt(0, 0, -1.2);
+
+        particles.rotation.y = tSec * 0.025 + scrollCamState.rotY * 0.25;
+        particles.rotation.x = py * 0.08;
+
+        const speedMult = 1 + hoverAmt * 0.65;
+        Object.keys(motifs).forEach((key) => {
+          const m = motifs[key];
+          const w = motifWeights[key] || 0;
+          const visible = w > 0.015;
+          m.group.visible = visible;
+          if (!visible) return;
+          const s = 0.72 + w * 0.28 + hoverAmt * 0.06;
+          m.group.scale.setScalar(s);
+          m.group.rotation.y = tSec * 0.18 * speedMult + px * 0.35 + scrollCamState.rotY * 0.4;
+          m.group.rotation.x = Math.sin(tSec * 0.28) * 0.14 - py * 0.25;
+          for (let i = 0; i < m.mats.length; i++) {
+            m.mats[i].opacity = m.baseOp[i] * w * (1 + hoverAmt * 0.32);
+          }
+        });
+
+        renderer.render(scene, camera);
+      },
+      dispose() {
+        for (let i = 0; i < disposables.length; i++) {
+          if (disposables[i] && typeof disposables[i].dispose === 'function') {
+            disposables[i].dispose();
+          }
+        }
+        renderer.dispose();
+      }
+    };
+  }
+
+  threeWorld = initThreeWorld();
+
+  // --- GSAP ScrollTrigger Synchronization ---
+  function initScrollTriggers() {
+    if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.6
+      }
+    });
+    tl.to(scrollCamState, { z: 7.4, y: -0.25, rotY: Math.PI * 1.4, ease: 'none' });
+    scrollTriggers.push(tl.scrollTrigger);
+  }
+  initScrollTriggers();
+
+  function resize() {
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    if (threeWorld) threeWorld.resize(width, height);
+    renderFrame(0);
+  }
+
+  function computeActiveChapter() {
+    const viewCenter = window.innerHeight * 0.45;
+    let best = chapters[0];
+    let bestDist = Infinity;
+
+    for (let i = 0; i < chapters.length; i++) {
+      const el = document.getElementById(chapters[i].id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const center = rect.top + rect.height * 0.5;
+      const dist = Math.abs(center - viewCenter);
+      if (rect.top < window.innerHeight * 0.78 && rect.bottom > window.innerHeight * 0.15 && dist < bestDist) {
+        bestDist = dist;
+        best = chapters[i];
+      }
+    }
+
+    if (chapterPill && chapterText) {
+      const showPill =
+        smoothScrollY > 240 &&
+        best.motif !== 'contact' &&
+        !reducedMotion.matches &&
+        document.documentElement.dataset.mode !== 'read';
+      chapterPill.classList.toggle('is-visible', showPill);
+      if (chapterText.textContent !== best.label) {
+        chapterText.textContent = best.label;
+      }
+    }
+
+    if (scrollCue) {
+      scrollCue.classList.toggle('is-hidden', smoothScrollY > 90);
+    }
+
+    if (best.id === 'work') {
+      const activeProj = GALLERY_PROJECTS[activeGalleryIdx];
+      return activeProj ? activeProj.motif : 'aheadguard';
+    }
+    return best.motif;
+  }
+
   function setGalleryActiveUI(idx) {
     if (idx === activeGalleryIdx && galleryTrack?.dataset.activeInit === '1') return;
     activeGalleryIdx = idx;
@@ -401,6 +547,7 @@
 
     const item = GALLERY_PROJECTS[idx];
     if (!item) return;
+    if (galleryShell) galleryShell.dataset.activeProject = item.motif;
 
     const numEl = document.getElementById('gallery-active-num');
     const catEl = document.getElementById('gallery-active-cat');
@@ -474,7 +621,6 @@
     const staticMode = forceStatic || reducedMotion.matches || document.documentElement.dataset.mode === 'read';
     const mobile = width < 768;
 
-    // 1. Read pinned scroll runway progress (only when not in static mode)
     let scrollProg = 0;
     if (!staticMode && galleryRunway) {
       const r = galleryRunway.getBoundingClientRect();
@@ -487,7 +633,6 @@
       clearHoverStates();
     }
 
-    // 2. Coherent continuous autoplay (~40s per 360deg revolution) + manual delta + inertia
     if (!staticMode && galleryVisible && !dragging) {
       galleryAutoAngle -= dtSec * 9;
     }
@@ -527,7 +672,6 @@
         closestAbs = absDiff;
         closestIdx = i;
       }
-      // Keep all 5 panels visible around the circular ring; front panel = 1.0, rear panels recede to 0.36
       const op = absDiff <= 78 ? 1 : clamp(1 - (absDiff - 78) / 92, 0.36, 1);
       const focusZ = staticMode ? 0 : clamp(1 - absDiff / 60, 0, 1) * (mobile ? 18 : 34);
       const panel = galleryPanels[i];
@@ -535,7 +679,6 @@
       panel.style.setProperty('--panel-pe', absDiff > 105 ? 'none' : 'auto');
       panel.style.setProperty('--panel-focus-z', `${focusZ.toFixed(1)}px`);
 
-      // 3. Smooth spring-like interpolation for per-panel hover tilt & opposite image parallax
       const st = hoverStates[i];
       const isHov = !staticMode && finePointer.matches && hoveredPanelIdx === i;
       st.cx = lerp(st.cx, isHov ? st.tx : 0, 0.16);
@@ -566,45 +709,17 @@
 
   function renderFrame(tSec) {
     const mobile = width < 768;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-    const scrollRatio = clamp(smoothScrollY / maxScroll, 0, 1);
-
     const activeMotif = computeActiveChapter();
+
     Object.keys(motifWeights).forEach((key) => {
       const target = key === activeMotif ? 1 : 0;
       motifWeights[key] = lerp(motifWeights[key], target, 0.08);
     });
 
-    // Throttle full-viewport background canvas to ~30fps when idle to avoid main-thread saturation on tablet/HiDPI
-    const scrolling = Math.abs(targetScrollY - smoothScrollY) > 0.5;
-    if (lastEnvDrawTs < 0 || scrolling || (tSec - lastEnvDrawTs) >= 0.032) {
-      lastEnvDrawTs = tSec;
-      const closingBlend = clamp((scrollRatio - 0.78) / 0.22, 0, 1);
-      const topR = Math.round(lerp(243, 224, closingBlend));
-      const topG = Math.round(lerp(243, 227, closingBlend));
-      const topB = Math.round(lerp(241, 221, closingBlend));
-      const botR = Math.round(lerp(238, 210, closingBlend));
-      const botG = Math.round(lerp(232, 216, closingBlend));
-      const botB = Math.round(lerp(220, 208, closingBlend));
+    hoverBoost = lerp(hoverBoost, hoveredPanelIdx >= 0 ? 1 : 0, 0.1);
 
-      const bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, `rgb(${topR}, ${topG}, ${topB})`);
-      bg.addColorStop(1, `rgb(${botR}, ${botG}, ${botB})`);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, width, height);
-
-      const sunX = width * (0.76 - scrollRatio * 0.28) + smoothPointerX * 28;
-      const sunY = height * (0.22 + scrollRatio * 0.22) + smoothPointerY * 18;
-      const glow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, width * 0.56);
-      glow.addColorStop(0, 'rgba(238, 217, 191, 0.42)');
-      glow.addColorStop(0.55, 'rgba(214, 222, 211, 0.20)');
-      glow.addColorStop(1, 'rgba(214, 222, 211, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
-
-      drawTopographicTerrain(tSec, scrollRatio, smoothPointerX, smoothPointerY, mobile);
-      drawConnectedIntelligence(tSec, scrollRatio, smoothPointerX, smoothPointerY, mobile);
-      drawProjectMotifs(tSec, smoothPointerX, smoothPointerY, mobile);
+    if (threeWorld) {
+      threeWorld.render(tSec, activeMotif, smoothPointerX, smoothPointerY, hoverBoost);
     }
 
     if (heroStage && !mobile && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
@@ -613,6 +728,7 @@
     } else if (heroStage) {
       heroStage.style.transform = '';
     }
+
     const dtSec = lastFrameSec > 0 ? clamp(tSec - lastFrameSec, 0, 0.06) : 0.016;
     lastFrameSec = tSec;
     applyGalleryFrame(dtSec, false);
@@ -694,7 +810,6 @@
       dragDistance = 0;
     }, true);
 
-    // Per-panel pointer hover 3D tilt, opposite image parallax, and contextual cursor
     for (let i = 0; i < galleryPanels.length; i++) {
       const panel = galleryPanels[i];
       panel.addEventListener('pointerenter', (e) => {
@@ -728,8 +843,11 @@
   }
 
   document.querySelectorAll('.selected-index a[href^="#project-"]').forEach((link, idx) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
       stepGalleryToIndex(idx);
+      const workSec = document.getElementById('work');
+      if (workSec) workSec.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     });
   });
 
@@ -750,6 +868,11 @@
   }, { passive: true });
 
   window.addEventListener('resize', resize, { passive: true });
+  envCanvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+  });
+  envCanvas.addEventListener('webglcontextrestored', () => kick());
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) kick();
   });
@@ -768,6 +891,8 @@
     if (rafId) window.cancelAnimationFrame(rafId);
     modeObserver.disconnect();
     if (galleryObs) galleryObs.disconnect();
+    scrollTriggers.forEach((st) => st && st.kill && st.kill());
+    if (threeWorld) threeWorld.dispose();
   }, { once: true });
 
   resize();

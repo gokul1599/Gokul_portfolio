@@ -142,20 +142,7 @@ server.listen(0, async () => {
 
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `${baseUrl}/` });
-    await waitForEval(`Boolean(document.getElementById('boy-root'))`);
-    const initialRigSnap = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `({
-        hasBoy: Boolean(document.getElementById('boy-root')),
-        hasRope: Boolean(document.getElementById('intro-rope-path')),
-        curtainsInitiallyClosed: !document.getElementById('cinematic-intro')?.classList.contains('curtains-open')
-      })`
-    });
-    await waitForEval(`document.getElementById('cinematic-intro')?.classList.contains('curtains-open')`);
-    const curtainsOpenedAfterPull = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `Boolean(document.getElementById('cinematic-intro')?.classList.contains('curtains-open'))`
-    });
+    await waitForEval(`Boolean(document.getElementById('cinematic-intro')) && document.documentElement.classList.contains('intro-active')`);
     await waitForEval(`document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active')`);
     const s1Snap = await send('Runtime.evaluate', {
       returnByValue: true,
@@ -180,13 +167,24 @@ server.listen(0, async () => {
       })`
     });
     await waitForEval(`document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')`);
+    await new Promise((r) => setTimeout(r, 750));
     const s3Snap = await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `({
-        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
-        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
-        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')
-      })`
+      expression: `(() => {
+        const w1 = document.querySelector('.intro-phil-word[data-step="1"]')?.getBoundingClientRect();
+        const a1 = document.querySelector('.intro-phil-arrow[data-step="2"]')?.getBoundingClientRect();
+        const w2 = document.querySelector('.intro-phil-word[data-step="3"]')?.getBoundingClientRect();
+        const a2 = document.querySelector('.intro-phil-arrow[data-step="4"]')?.getBoundingClientRect();
+        const w3 = document.querySelector('.intro-phil-word[data-step="5"]')?.getBoundingClientRect();
+        const noArrowOverlap = Boolean(w1 && a1 && w2 && a2 && w3 && w1.right <= a1.left + 1 && a1.right <= w2.left + 1 && w2.right <= a2.left + 1 && a2.right <= w3.left + 1);
+        return {
+          s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
+          s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
+          s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
+          noArrowOverlap,
+          gapBeforeRepeat: a2 && w3 ? Number((w3.left - a2.right).toFixed(2)) : -1
+        };
+      })()`
     });
     await waitForEval(`!document.documentElement.classList.contains('intro-active')`);
     const postIntroSnap = await send('Runtime.evaluate', {
@@ -233,16 +231,13 @@ server.listen(0, async () => {
     await send('Runtime.evaluate', { expression: `sessionStorage.setItem('gokul_intro_seen', '1')` });
 
     const introOk =
-      initialRigSnap.result.value.hasBoy === true &&
-      initialRigSnap.result.value.hasRope === true &&
-      initialRigSnap.result.value.curtainsInitiallyClosed === true &&
-      curtainsOpenedAfterPull.result.value === true &&
       s1Snap.result.value.introActive === true &&
       s1Snap.result.value.s1 === true && s1Snap.result.value.s2 === false && s1Snap.result.value.s3 === false &&
       s1Snap.result.value.sceneCount === 3 && s1Snap.result.value.hasGokulBrandScene === false &&
       s2Snap.result.value.s1 === false && s2Snap.result.value.s2 === true && s2Snap.result.value.s3 === false &&
       s2Snap.result.value.hasGokulPortfolio === true && s2Snap.result.value.has3dCanvas === true &&
       s3Snap.result.value.s1 === false && s3Snap.result.value.s2 === false && s3Snap.result.value.s3 === true &&
+      s3Snap.result.value.noArrowOverlap === true &&
       postIntroSnap.result.value.introActive === false && postIntroSnap.result.value.seenFlag === '1' &&
       revisitSnap.result.value.introActive === false &&
       skipSnap.result.value.introActive === false && skipSnap.result.value.seenFlag === '1' && skipSnap.result.value.overflowY !== 'hidden' &&
@@ -306,8 +301,7 @@ server.listen(0, async () => {
           && !document.getElementById('hero-artifact-hud')
           && !document.querySelector('.artifact-mode-selector')
           && !document.querySelector('.mode-chip')
-          && !window.gokulArtifactInstallation
-          && !window.THREE;
+          && !window.gokulArtifactInstallation;
         const captionRemoved = !document.querySelector('.artifact-caption') && !document.body.innerText.includes('FIG. 01 / INTELLIGENCE, IN FORM');
         const previewsOk = ['aheadguard-preview-frame', 'valtora-preview-frame', 'lifehub-preview-frame', 'teluguva-preview-frame', 'devyatra-preview-frame']
           .every(c => Boolean(document.querySelector('.' + c)));
@@ -886,6 +880,79 @@ server.listen(0, async () => {
       scrollLockReleased
     };
     if (!cmdPassed) process.exitCode = 1;
+
+    // Phase 02 Verification: Technical Index + Case Study Side Nav & Search + Resume
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: `${baseUrl}/` });
+    await new Promise((r) => setTimeout(r, 800));
+    const techIndexSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const rows = Array.from(document.querySelectorAll('.stack-index-row'));
+        const langSpans = Array.from(document.querySelectorAll('.stack-index-row[data-layer-target="languages"] .stack-idx-items span'));
+        const langsPlainText = langSpans.length >= 4 && langSpans.every((el) => el.tagName === 'SPAN' && !el.closest('button, a'));
+        return { categoryCount: rows.length, langsPlainText };
+      })()`
+    });
+
+    await send('Page.navigate', { url: `${baseUrl}/work/lifehub/index.html` });
+    await new Promise((r) => setTimeout(r, 700));
+    await send('Runtime.evaluate', { expression: `document.querySelector('.cs-side-search-btn')?.click()` });
+    await new Promise((r) => setTimeout(r, 150));
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const inp = document.querySelector('.cs-search-input');
+        if (inp) { inp.value = 'System Architecture'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 150));
+    const csSearchSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const hasSideNav = Boolean(document.querySelector('.cs-side-nav'));
+        const hasProgress = Boolean(document.querySelector('.cs-reading-progress'));
+        const firstResult = document.querySelector('.cs-search-item')?.textContent || '';
+        document.querySelector('.cs-search-item')?.click();
+        return {
+          hasSideNav,
+          hasProgress,
+          foundSystemArch: /system architecture/i.test(firstResult),
+          searchClosedAfterClick: !document.querySelector('.cs-search-backdrop')?.classList.contains('is-open')
+        };
+      })()`
+    });
+
+    await send('Page.navigate', { url: `${baseUrl}/assets/resume/resume.html` });
+    await new Promise((r) => setTimeout(r, 700));
+    const resumeSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const text = document.getElementById('resume-container')?.innerText || '';
+        const hasAllFive = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra'].every((p) => text.includes(p));
+        const atsBtn = document.querySelectorAll('.theme-btn')[1];
+        if (atsBtn) atsBtn.click();
+        const atsToggled = document.body.classList.contains('theme-ats');
+        return { hasAllFive, atsToggled };
+      })()`
+    });
+
+    const phase02Passed =
+      techIndexSnap.result.value.categoryCount === 6 &&
+      techIndexSnap.result.value.langsPlainText === true &&
+      csSearchSnap.result.value.hasSideNav === true &&
+      csSearchSnap.result.value.hasProgress === true &&
+      csSearchSnap.result.value.foundSystemArch === true &&
+      csSearchSnap.result.value.searchClosedAfterClick === true &&
+      resumeSnap.result.value.hasAllFive === true &&
+      resumeSnap.result.value.atsToggled === true;
+
+    results.interactions.phase02 = {
+      passed: phase02Passed,
+      techIndex: techIndexSnap.result.value,
+      caseStudyNavSearch: csSearchSnap.result.value,
+      resume: resumeSnap.result.value
+    };
+    if (!phase02Passed) process.exitCode = 1;
 
     results.consoleErrors = consoleErrors;
     console.log(JSON.stringify(results, null, 2));

@@ -1,0 +1,113 @@
+/* ==========================================================================
+   GOKUL LABS — CENTRALIZED DESIGN & COLOR TOKEN SYSTEM
+   Single source of truth shared across CSS components and Three.js WebGL.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Core Warm Stone, Limestone & Paper Surfaces */
+  --bg-paper: #F3F3F1;
+  --bg-limestone: #EAEAE4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #E8E7E1;
+  --bg-sage-mist: #E5ECE2;
+  --bg-sandstone: #EFE6D7;
+
+  /* Ink & Typography Contrast Hierarchy (WCAG AA/AAA on light surfaces) */
+  --ink-primary: #111111;
+  --ink-secondary: #383A37;
+  --ink-muted: #565954;
+  --ink-subtle: #666964;
+
+  /* Hairlines & Structural Borders */
+  --border-hairline: rgba(17, 17, 17, 0.11);
+  --border-strong: rgba(17, 17, 17, 0.24);
+  --border-focus: rgba(75, 96, 79, 0.55);
+
+  /* Complementary Editorial Studio Accents */
+  --accent-sage: #4B604F;
+  --accent-sage-deep: #2D5A47;
+  --accent-sage-soft: #E5ECE2;
+  --accent-bronze: #8C6B43;
+  --accent-earth: #7D6142;
+  --accent-terracotta: #9B5B3E;
+  --accent-mineral: #3B5B6D;
+  --accent-gold: #7D633A;
+
+  /* Editorial Underline Accents */
+  --underline-blue: #2563EB;
+  --underline-red: #DC2626;
+  --underline-amber: #D97706;
+  --underline-ink: #111111;
+
+  /* Three.js & Case Study Project-Specific Color States */
+  --env-hero-top: #F3F3F1;
+  --env-hero-mid: #EAECE7;
+  --env-hero-bot: #EFE3D1;
+  --env-hero-glow: #F7E7CE;
+  --env-hero-accent: #4B604F;
+
+  --env-aheadguard-top: #EAF0EC;
+  --env-aheadguard-mid: #DAE6DF;
+  --env-aheadguard-bot: #CADAD1;
+  --env-aheadguard-glow: #DDF2E8;
+  --env-aheadguard-accent: #2D5A47;
+
+  --env-valtora-top: #F2EDE5;
+  --env-valtora-mid: #E8DFD2;
+  --env-valtora-bot: #DFCBB2;
+  --env-valtora-glow: #F5E0C2;
+  --env-valtora-accent: #6F5331;
+
+  --env-lifehub-top: #EEF3EE;
+  --env-lifehub-mid: #E0EAE0;
+  --env-lifehub-bot: #D5E3D6;
+  --env-lifehub-glow: #E6F4E7;
+  --env-lifehub-accent: #4B604F;
+
+  --env-teluguva-top: #F5EEE8;
+  --env-teluguva-mid: #EDE1D5;
+  --env-teluguva-bot: #E6CEBA;
+  --env-teluguva-glow: #F7DEC9;
+  --env-teluguva-accent: #7E472E;
+
+  --env-devyatra-top: #F3EDE3;
+  --env-devyatra-mid: #EAE0CD;
+  --env-devyatra-bot: #E0CBA7;
+  --env-devyatra-glow: #F6E4BE;
+  --env-devyatra-accent: #7D633A;
+
+  --env-about-top: #F1F2EE;
+  --env-about-mid: #E7E9E2;
+  --env-about-bot: #E5DFD2;
+  --env-about-glow: #EFE8D8;
+  --env-about-accent: #4B604F;
+
+  --env-learn-top: #EDF1EC;
+  --env-learn-mid: #E2E7DF;
+  --env-learn-bot: #E3DCCE;
+  --env-learn-glow: #ECE5D3;
+  --env-learn-accent: #4B604F;
+
+  --env-contact-top: #E1E6DF;
+  --env-contact-mid: #D5DDD3;
+  --env-contact-bot: #CED6CC;
+  --env-contact-glow: #E2E8DF;
+  --env-contact-accent: #3D5241;
+
+  /* Geometry, Elevation & Unified Motion */
+  --radius-stage: 20px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+  --shadow-soft: 0 14px 36px rgba(17, 17, 17, 0.06);
+  --shadow-card: 0 22px 52px rgba(17, 17, 17, 0.10);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 160ms;
+  --motion-std: 260ms;
+  --motion-reveal: 560ms;
+  --focus-ring: 2px solid var(--accent-sage);
+}

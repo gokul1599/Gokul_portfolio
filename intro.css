@@ -128,16 +128,12 @@ html.intro-active .cinematic-intro {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 1;
   pointer-events: none;
   display: block;
 }
 
-.cinematic-intro.has-3d-intro .intro-scene {
-  opacity: 0 !important;
-}
-
-.cinematic-intro.curtains-open .intro-stage-glow {
+.cinematic-intro.is-stage-ready .intro-stage-glow {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
@@ -301,16 +297,17 @@ html.intro-active .cinematic-intro {
 .intro-scene-3 .intro-philosophy {
   font-family: var(--font-sans, "DM Sans", sans-serif);
   font-weight: 600;
-  font-size: clamp(1.65rem, 4.1vw, 3.35rem);
-  letter-spacing: 0.1em;
-  line-height: 1.15;
+  font-size: clamp(1.45rem, 3.8vw, 3.2rem);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
   color: var(--ink-primary, #111111);
   margin: 0;
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.28em 0.38em;
+  gap: 0.36em 0.52em;
+  max-width: min(980px, 94vw);
 }
 
 .intro-phil-word {
@@ -319,26 +316,31 @@ html.intro-active .cinematic-intro {
   transform: translateY(112%);
   filter: blur(3px);
   will-change: transform, opacity, filter;
+  white-space: nowrap;
 }
 
 .intro-phil-sage-wrap {
   position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding-inline: 0.06em;
 }
 
 .intro-word-sage {
   font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
   font-weight: 400;
   font-style: italic;
-  font-size: 1.24em;
-  letter-spacing: 0.03em;
+  font-size: 1.2em;
+  letter-spacing: 0.04em;
   color: var(--accent-sage, #4B604F);
+  padding-right: 0.06em;
 }
 
 .intro-phil-underline {
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: 0.06em;
+  bottom: 0.04em;
   height: 1.5px;
   background: var(--accent-sage, #4B604F);
   transform: scaleX(0);
@@ -350,8 +352,10 @@ html.intro-active .cinematic-intro {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 0.78em;
+  flex: 0 0 auto;
+  width: 0.92em;
   height: 0.55em;
+  margin-inline: 0.06em;
   color: var(--ink-muted, #595959);
   opacity: 0;
   transform: translateX(-8px);

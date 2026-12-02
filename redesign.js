@@ -608,6 +608,7 @@
   }
 
   function initCaseStudyTOC() {
+    if (window.GokulCaseStudyNav) return;
     const csHero = document.querySelector('.cs-hero');
     const sections = Array.from(document.querySelectorAll('.cs-section'));
     if (!csHero || sections.length < 2 || document.querySelector('.cs-toc')) return;
