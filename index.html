@@ -147,40 +147,170 @@
   </script>
 </head>
 <body class="theme-editorial">
-  <!-- Cinematic 3-Scene Typographic Portfolio Introduction -->
+  <!-- Cinematic Rope-Pulled Theatre & 3-Scene Typographic Portfolio Introduction -->
   <div id="cinematic-intro" class="cinematic-intro" role="region" aria-label="Portfolio Introduction" aria-hidden="true">
     <div class="intro-ambient" aria-hidden="true"></div>
+
+    <!-- Theatre Curtains, Pulley, Rope & Articulated Character Stage -->
+    <svg id="intro-theatre-svg" class="intro-theatre-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="curtainGradL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#19201B"/>
+          <stop offset="55%" stop-color="#242E27"/>
+          <stop offset="100%" stop-color="#1D2520"/>
+        </linearGradient>
+        <linearGradient id="curtainGradR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1D2520"/>
+          <stop offset="45%" stop-color="#242E27"/>
+          <stop offset="100%" stop-color="#19201B"/>
+        </linearGradient>
+        <linearGradient id="stageBeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#151A17"/>
+          <stop offset="100%" stop-color="#222B25"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Left & Right Charcoal-Sage Theatre Curtains -->
+      <g id="intro-curtain-left" class="intro-curtain intro-curtain-left">
+        <rect x="0" y="0" width="606" height="720" fill="url(#curtainGradL)"/>
+        <rect x="65" y="0" width="38" height="720" fill="#161C18" opacity="0.55"/>
+        <rect x="175" y="0" width="44" height="720" fill="#2E3A32" opacity="0.45"/>
+        <rect x="305" y="0" width="36" height="720" fill="#161C18" opacity="0.5"/>
+        <rect x="430" y="0" width="42" height="720" fill="#2E3A32" opacity="0.4"/>
+        <rect x="545" y="0" width="28" height="720" fill="#161C18" opacity="0.45"/>
+        <line x1="603" y1="0" x2="603" y2="720" stroke="#8DA38F" stroke-width="2.5" opacity="0.65"/>
+      </g>
+
+      <g id="intro-curtain-right" class="intro-curtain intro-curtain-right">
+        <rect x="594" y="0" width="606" height="720" fill="url(#curtainGradR)"/>
+        <rect x="630" y="0" width="28" height="720" fill="#161C18" opacity="0.45"/>
+        <rect x="730" y="0" width="42" height="720" fill="#2E3A32" opacity="0.4"/>
+        <rect x="860" y="0" width="36" height="720" fill="#161C18" opacity="0.5"/>
+        <rect x="980" y="0" width="44" height="720" fill="#2E3A32" opacity="0.45"/>
+        <rect x="1095" y="0" width="38" height="720" fill="#161C18" opacity="0.55"/>
+        <line x1="597" y1="0" x2="597" y2="720" stroke="#8DA38F" stroke-width="2.5" opacity="0.65"/>
+      </g>
+
+      <!-- Top Architectural Header Beam -->
+      <rect x="0" y="0" width="1200" height="22" fill="url(#stageBeam)"/>
+      <line x1="0" y1="22" x2="1200" y2="22" stroke="#8DA38F" stroke-width="1" opacity="0.45"/>
+    </svg>
+
+    <!-- Dedicated Meet-Scaled Foreground Rig: Pulley, Rope & Articulated Boy -->
+    <svg id="intro-rig-svg" class="intro-rig-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g id="intro-theatre-rig">
+        <!-- Floor Shadow Track -->
+        <line x1="80" y1="608" x2="1120" y2="608" stroke="rgba(17, 17, 17, 0.08)" stroke-width="1"/>
+
+        <!-- Hanging Pulley & Braided Rope on Right Side (x = 955) -->
+        <g id="intro-pulley-group">
+          <rect x="945" y="18" width="20" height="16" rx="2" fill="#4B604F"/>
+          <g id="intro-pulley-wheel" style="transform-origin: 955px 40px;">
+            <circle cx="955" cy="40" r="14" fill="#1D211F" stroke="#8DA38F" stroke-width="2.5"/>
+            <line x1="943" y1="40" x2="967" y2="40" stroke="#8DA38F" stroke-width="1.5"/>
+            <line x1="955" y1="28" x2="955" y2="52" stroke="#8DA38F" stroke-width="1.5"/>
+            <circle cx="955" cy="40" r="3.5" fill="#EAE6DC"/>
+          </g>
+          <path id="intro-rope-path" d="M 955 54 Q 964 242 955 426" fill="none" stroke="#C8B89E" stroke-width="4" stroke-linecap="round"/>
+          <path id="intro-rope-highlight" d="M 954 54 Q 963 242 954 426" fill="none" stroke="#EAE2D3" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>
+          <g id="intro-rope-knot">
+            <rect x="950" y="422" width="10" height="14" rx="4" fill="#8DA38F" stroke="#1D211F" stroke-width="1.2"/>
+            <path d="M 952 436 L 950 452 M 955 436 L 955 454 M 958 436 L 960 452" stroke="#C8B89E" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Articulated 2D Editorial Boy Character -->
+        <g id="boy-root" transform="translate(-90, 0)">
+          <ellipse id="boy-shadow" cx="0" cy="607" rx="28" ry="5" fill="rgba(17, 17, 17, 0.16)"/>
+          <g id="boy-body-group">
+            <!-- Back Arm -->
+            <g id="boy-arm-l" style="transform-origin: -2px 462px;">
+              <path d="M -2 462 L -6 494" stroke="#2D3630" stroke-width="10" stroke-linecap="round"/>
+              <g id="boy-forearm-l" style="transform-origin: -6px 494px;">
+                <path d="M -6 494 L -2 522" stroke="#2D3630" stroke-width="8.5" stroke-linecap="round"/>
+                <circle cx="-2" cy="524" r="4.5" fill="#E4C8B0"/>
+              </g>
+            </g>
+
+            <!-- Back Leg -->
+            <g id="boy-leg-l" style="transform-origin: -4px 524px;">
+              <path d="M -4 524 L -6 566" stroke="#B7AEA0" stroke-width="12" stroke-linecap="round"/>
+              <g id="boy-shin-l" style="transform-origin: -6px 566px;">
+                <path d="M -6 566 L -8 601" stroke="#B7AEA0" stroke-width="10.5" stroke-linecap="round"/>
+                <path d="M -11 601 L 5 601 Q 8 606 3 606 L -12 606 Z" fill="#1D211F"/>
+              </g>
+            </g>
+
+            <!-- Front Leg -->
+            <g id="boy-leg-r" style="transform-origin: 4px 524px;">
+              <path d="M 4 524 L 6 566" stroke="#D2C9BA" stroke-width="12" stroke-linecap="round"/>
+              <g id="boy-shin-r" style="transform-origin: 6px 566px;">
+                <path d="M 6 566 L 6 601" stroke="#D2C9BA" stroke-width="10.5" stroke-linecap="round"/>
+                <path d="M 2 601 L 19 601 Q 22 606 17 606 L 1 606 Z" fill="#1D211F"/>
+              </g>
+            </g>
+
+            <!-- Torso, Sage Collar & Head -->
+            <g id="boy-torso" style="transform-origin: 0px 522px;">
+              <path d="M -13 458 Q 0 452 14 458 L 12 524 L -12 524 Z" fill="#1D211F"/>
+              <!-- Sage editorial collar accent -->
+              <path d="M -8 456 Q 2 465 11 457 L 8 467 Q 1 471 -7 466 Z" fill="#4B604F"/>
+              <!-- Neck & Head -->
+              <g id="boy-head" style="transform-origin: 2px 452px;">
+                <rect x="-3" y="444" width="10" height="12" rx="4" fill="#E4C8B0"/>
+                <circle cx="3" cy="428" r="16" fill="#E4C8B0"/>
+                <!-- Editorial hair silhouette -->
+                <path d="M -13 426 Q -14 409 4 409 Q 19 410 18 424 Q 10 417 -4 420 Q -10 422 -13 426 Z" fill="#1D211F"/>
+                <circle cx="10" cy="427" r="1.4" fill="#1D211F"/>
+              </g>
+
+              <!-- Front Arm (reaches & grips rope at x=955, y=418) -->
+              <g id="boy-arm-r" style="transform-origin: 6px 462px;">
+                <path d="M 6 462 L 8 494" stroke="#252D28" stroke-width="10.5" stroke-linecap="round"/>
+                <g id="boy-forearm-r" style="transform-origin: 8px 494px;">
+                  <path d="M 8 494 L 10 524" stroke="#252D28" stroke-width="9" stroke-linecap="round"/>
+                  <circle id="boy-hand-r" cx="10" cy="527" r="5" fill="#E4C8B0"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Central Typography Stage (Revealed after curtains open) -->
     <div class="intro-stage">
       <div class="intro-scene intro-scene-1" data-intro-scene="1">
-        <p class="intro-heading-1">
-          <span class="intro-line-mask"><span class="intro-word">WELCOME</span></span>
-          <span class="intro-line-mask"><span class="intro-word">TO</span></span>
-        </p>
+        <h2 class="intro-heading-1">
+          <span class="intro-line-mask"><span class="intro-word intro-word-welcome">WELCOME</span></span>
+          <span class="intro-line-mask"><span class="intro-word intro-word-to">TO</span></span>
+        </h2>
         <span class="intro-rule" aria-hidden="true"></span>
       </div>
 
       <div class="intro-scene intro-scene-2" data-intro-scene="2">
-        <p class="intro-heading-2">
-          <span class="intro-line-mask"><span class="intro-word">MY</span></span>
-          <span class="intro-line-mask"><span class="intro-word intro-word-italic">PORTFOLIO</span></span>
-        </p>
+        <h2 class="intro-heading-2">
+          <span class="intro-line-mask"><span class="intro-word intro-word-my">MY</span></span>
+          <span class="intro-line-mask"><span class="intro-word intro-word-portfolio">PORTFOLIO</span></span>
+        </h2>
+        <span class="intro-rule intro-rule-2" aria-hidden="true"></span>
       </div>
 
       <div class="intro-scene intro-scene-3" data-intro-scene="3">
         <p class="intro-philosophy">
-          <span class="intro-phil-word" data-step="1">BUILD</span>
+          <span class="intro-line-mask"><span class="intro-phil-word" data-step="1">BUILD</span></span>
           <span class="intro-phil-arrow" data-step="2" aria-hidden="true">
             <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 8h30M25 2l7 6-7 6"/>
             </svg>
           </span>
-          <span class="intro-phil-word" data-step="3">LEARN</span>
+          <span class="intro-line-mask"><span class="intro-phil-word" data-step="3">LEARN</span></span>
           <span class="intro-phil-arrow" data-step="4" aria-hidden="true">
             <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 8h30M25 2l7 6-7 6"/>
             </svg>
           </span>
-          <span class="intro-phil-word intro-word-sage" data-step="5">REPEAT</span>
+          <span class="intro-line-mask"><span class="intro-phil-word intro-word-sage" data-step="5">REPEAT</span></span>
         </p>
       </div>
     </div>

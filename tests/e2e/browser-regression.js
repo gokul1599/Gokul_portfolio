@@ -140,6 +140,20 @@ server.listen(0, async () => {
 
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `${baseUrl}/` });
+    await waitForEval(`Boolean(document.getElementById('boy-root'))`);
+    const initialRigSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        hasBoy: Boolean(document.getElementById('boy-root')),
+        hasRope: Boolean(document.getElementById('intro-rope-path')),
+        curtainsInitiallyClosed: !document.getElementById('cinematic-intro')?.classList.contains('curtains-open')
+      })`
+    });
+    await waitForEval(`document.getElementById('cinematic-intro')?.classList.contains('curtains-open')`);
+    const curtainsOpenedAfterPull = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `Boolean(document.getElementById('cinematic-intro')?.classList.contains('curtains-open'))`
+    });
     await waitForEval(`document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active')`);
     const s1Snap = await send('Runtime.evaluate', {
       returnByValue: true,
@@ -215,6 +229,10 @@ server.listen(0, async () => {
     await send('Runtime.evaluate', { expression: `sessionStorage.setItem('gokul_intro_seen', '1')` });
 
     const introOk =
+      initialRigSnap.result.value.hasBoy === true &&
+      initialRigSnap.result.value.hasRope === true &&
+      initialRigSnap.result.value.curtainsInitiallyClosed === true &&
+      curtainsOpenedAfterPull.result.value === true &&
       s1Snap.result.value.introActive === true &&
       s1Snap.result.value.s1 === true && s1Snap.result.value.s2 === false && s1Snap.result.value.s3 === false &&
       s1Snap.result.value.sceneCount === 3 && s1Snap.result.value.hasGokulBrandScene === false &&

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   GOKUL LABS — CINEMATIC PORTFOLIO INTRODUCTION
-   Warm Editorial × Quiet Luxury Sequential Typographic Opening
+   GOKUL LABS — THE SIGNATURE CINEMATIC INTRO
+   Rope-Pulled Theatre Reveal × Luxury Kinetic Typography
    ========================================================================== */
 
 html.intro-active,
@@ -16,7 +16,7 @@ html.intro-active body {
   align-items: center;
   justify-content: center;
   padding: 28px;
-  background: linear-gradient(165deg, #E8ECE4 0%, #F3F3F1 48%, #EEE4D4 100%);
+  background: linear-gradient(170deg, #ECEFE8 0%, #F3F3F1 48%, #EFE6D7 100%);
   color: var(--ink-primary, #111111);
   opacity: 0;
   visibility: hidden;
@@ -33,7 +33,7 @@ html.intro-active .cinematic-intro {
 
 .cinematic-intro.is-leaving {
   opacity: 0;
-  transform: scale(1.015);
+  transform: scale(1.014);
   transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
               transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -41,25 +41,67 @@ html.intro-active .cinematic-intro {
 
 .intro-ambient {
   position: absolute;
-  inset: -12%;
+  inset: -10%;
   background:
-    radial-gradient(circle at 28% 32%, rgba(75, 96, 79, 0.10), transparent 52%),
-    radial-gradient(circle at 74% 68%, rgba(217, 179, 130, 0.14), transparent 54%);
-  animation: introAmbientShift 6s ease-in-out infinite alternate;
+    radial-gradient(circle at 50% 48%, rgba(238, 217, 191, 0.42), transparent 58%),
+    radial-gradient(circle at 26% 30%, rgba(75, 96, 79, 0.08), transparent 50%);
   pointer-events: none;
+}
+
+/* Theatre Curtains & Foreground Rig */
+.intro-theatre-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.intro-curtain {
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-@keyframes introAmbientShift {
-  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
-  100% { transform: translate3d(1.5%, 1.2%, 0) scale(1.03); }
+.intro-curtain-left {
+  transform-origin: left center;
 }
 
+.intro-curtain-right {
+  transform-origin: right center;
+}
+
+.cinematic-intro.curtains-open .intro-curtain-left {
+  transform: translateX(-102%) scaleX(0.92);
+}
+
+.cinematic-intro.curtains-open .intro-curtain-right {
+  transform: translateX(102%) scaleX(0.92);
+}
+
+.intro-rig-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#intro-theatre-rig {
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinematic-intro.rig-hidden #intro-theatre-rig {
+  opacity: 0;
+}
+
+/* Central Typography Stage */
 .intro-stage {
   position: relative;
-  z-index: 2;
-  width: min(1040px, 100%);
-  min-height: 180px;
+  z-index: 3;
+  width: min(1100px, 100%);
+  min-height: 220px;
   display: grid;
   place-items: center;
   text-align: center;
@@ -74,7 +116,7 @@ html.intro-active .cinematic-intro {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
 }
 
 .intro-scene.is-active {
@@ -82,49 +124,56 @@ html.intro-active .cinematic-intro {
   visibility: visible;
 }
 
-/* Scene 01 — WELCOME TO */
-.intro-scene-1 .intro-heading-1 {
-  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
-  font-weight: 400;
-  font-size: clamp(2.1rem, 4.8vw, 4.1rem);
-  letter-spacing: 0.18em;
-  line-height: 1.12;
-  color: var(--ink-primary, #111111);
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.38em;
-}
-
 .intro-line-mask {
   display: inline-block;
   overflow: hidden;
-  vertical-align: bottom;
-  padding: 0.04em 0.04em 0.14em;
+  vertical-align: baseline;
+  padding: 0.06em 0.05em 0.14em;
   margin-bottom: -0.14em;
 }
 
 .intro-word {
   display: inline-block;
-  transform: translateY(110%);
+  transform: translateY(112%);
   opacity: 0;
   will-change: transform, opacity, filter;
 }
 
-.intro-scene-1.is-active .intro-word {
-  animation: introMaskUp 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Scene 01 — WELCOME TO */
+.intro-scene-1 .intro-heading-1 {
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5.4vw, 4.6rem);
+  letter-spacing: 0.14em;
+  line-height: 1.08;
+  color: var(--ink-primary, #111111);
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.36em;
 }
 
-.intro-scene-1.is-active .intro-line-mask:nth-child(2) .intro-word {
-  animation-delay: 110ms;
+.intro-word-to {
+  font-size: 0.58em;
+  letter-spacing: 0.22em;
+  color: var(--ink-secondary, #3D3D3D);
+}
+
+.intro-scene-1.is-active .intro-word-welcome {
+  animation: introMaskUp 660ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+}
+
+.intro-scene-1.is-active .intro-word-to {
+  animation: introMaskUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 95ms forwards;
 }
 
 .intro-rule {
   display: block;
-  width: clamp(110px, 18vw, 190px);
+  width: clamp(110px, 16vw, 190px);
   height: 1.5px;
-  margin-top: 20px;
+  margin-top: 22px;
   background: var(--accent-sage, #4B604F);
   transform: scaleX(0);
   transform-origin: center;
@@ -132,51 +181,69 @@ html.intro-active .cinematic-intro {
 }
 
 .intro-scene-1.is-active .intro-rule {
-  animation: introRuleExpand 480ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+  animation: introRuleExpand 520ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
 }
 
 .intro-scene-1.is-exiting {
-  animation: introSceneExit 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introSceneExit 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Scene 02 — MY PORTFOLIO */
 .intro-scene-2 .intro-heading-2 {
   font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
   font-weight: 400;
-  font-size: clamp(2.85rem, 7.6vw, 6.4rem);
+  font-size: clamp(3rem, 8.2vw, 6.9rem);
   letter-spacing: -0.025em;
-  line-height: 1.04;
+  line-height: 1.02;
   color: var(--ink-primary, #111111);
   margin: 0;
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
-  gap: 0.26em;
+  gap: 0.24em;
 }
 
-.intro-word-italic {
+.intro-word-my {
+  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-weight: 500;
+  font-size: 0.34em;
+  letter-spacing: 0.24em;
+  color: var(--ink-secondary, #3D3D3D);
+}
+
+.intro-word-portfolio {
   font-style: italic;
 }
 
-.intro-scene-2.is-active .intro-word {
-  filter: blur(6px);
-  animation: introTitleReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.intro-scene-2.is-active .intro-word-my {
+  animation: introMaskUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
 }
 
-.intro-scene-2.is-active .intro-line-mask:nth-child(2) .intro-word {
-  animation-delay: 120ms;
+.intro-scene-2.is-active .intro-word-portfolio {
+  filter: blur(5px);
+  animation: introTitleReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.intro-rule-2 {
+  width: clamp(140px, 22vw, 240px);
+  margin-top: 24px;
+}
+
+.intro-scene-2.is-active .intro-rule-2 {
+  animation: introRuleExpand 560ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
 }
 
 .intro-scene-2.is-exiting {
-  animation: introSceneExit 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introSceneExit 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Scene 03 — BUILD -> LEARN -> REPEAT */
 .intro-scene-3 .intro-philosophy {
-  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
-  font-weight: 400;
-  font-size: clamp(2.05rem, 5.2vw, 4.4rem);
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-weight: 600;
+  font-size: clamp(1.65rem, 4.1vw, 3.35rem);
+  letter-spacing: 0.1em;
   line-height: 1.15;
   color: var(--ink-primary, #111111);
   margin: 0;
@@ -190,20 +257,24 @@ html.intro-active .cinematic-intro {
 .intro-phil-word {
   display: inline-block;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(108%);
   will-change: transform, opacity;
 }
 
 .intro-word-sage {
-  color: var(--accent-sage, #4B604F);
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-weight: 400;
   font-style: italic;
+  font-size: 1.24em;
+  letter-spacing: 0.03em;
+  color: var(--accent-sage, #4B604F);
 }
 
 .intro-phil-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 0.72em;
+  width: 0.78em;
   height: 0.55em;
   color: var(--ink-muted, #595959);
   opacity: 0;
@@ -223,29 +294,29 @@ html.intro-active .cinematic-intro {
 }
 
 .intro-scene-3.is-active .intro-phil-word[data-step="1"] {
-  animation: introStepUp 400ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+  animation: introMaskUp 440ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="2"] {
-  animation: introArrowIn 300ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+  animation: introArrowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="2"] path {
-  animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+  animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-word[data-step="3"] {
-  animation: introStepUp 400ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
+  animation: introMaskUp 440ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="4"] {
-  animation: introArrowIn 300ms cubic-bezier(0.22, 1, 0.36, 1) 380ms forwards;
+  animation: introArrowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 410ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="4"] path {
-  animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 380ms forwards;
+  animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 410ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-word[data-step="5"] {
-  animation: introStepUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 480ms forwards;
+  animation: introMaskUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
 }
 
 .intro-scene-3.is-exiting {
-  animation: introSceneExit 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introSceneExit 380ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Skip Intro Control */
@@ -253,15 +324,15 @@ html.intro-active .cinematic-intro {
   position: absolute;
   right: 28px;
   bottom: 28px;
-  z-index: 5;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink-primary, #111111);
-  border: 1px solid rgba(17, 17, 17, 0.22);
+  border: 1px solid rgba(17, 17, 17, 0.24);
   font-family: var(--font-mono, "DM Mono", monospace);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
@@ -283,23 +354,18 @@ html.intro-active .cinematic-intro {
 
 /* Keyframes */
 @keyframes introMaskUp {
-  0% { transform: translateY(110%); opacity: 0; }
+  0% { transform: translateY(112%); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes introTitleReveal {
-  0% { transform: translateY(105%); opacity: 0; filter: blur(6px); }
+  0% { transform: translateY(108%); opacity: 0; filter: blur(5px); }
   100% { transform: translateY(0); opacity: 1; filter: blur(0); }
 }
 
 @keyframes introRuleExpand {
   0% { transform: scaleX(0); opacity: 0; }
   100% { transform: scaleX(1); opacity: 1; }
-}
-
-@keyframes introStepUp {
-  0% { opacity: 0; transform: translateY(14px); }
-  100% { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes introArrowIn {
@@ -313,25 +379,28 @@ html.intro-active .cinematic-intro {
 }
 
 @keyframes introSceneExit {
-  0% { opacity: 1; transform: translateY(0); filter: blur(0); }
-  100% { opacity: 0; transform: translateY(-14px); filter: blur(3px); }
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-14px); }
 }
 
-/* Mobile refinements */
+/* Mobile Composition */
 @media (max-width: 767px) {
   .cinematic-intro {
     padding: 20px 18px 84px;
   }
   .intro-scene-1 .intro-heading-1 {
-    font-size: clamp(1.75rem, 7.5vw, 2.5rem);
-    letter-spacing: 0.14em;
+    font-size: clamp(1.85rem, 8vw, 2.6rem);
+    letter-spacing: 0.12em;
   }
   .intro-scene-2 .intro-heading-2 {
-    font-size: clamp(2.35rem, 11vw, 3.4rem);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.16em;
+    font-size: clamp(2.45rem, 11.5vw, 3.6rem);
   }
   .intro-scene-3 .intro-philosophy {
-    font-size: clamp(1.55rem, 6.8vw, 2.3rem);
-    gap: 0.22em 0.28em;
+    font-size: clamp(1.32rem, 5.8vw, 2rem);
+    gap: 0.24em 0.28em;
   }
   .intro-skip-btn {
     right: 18px;
@@ -345,8 +414,5 @@ html.intro-active .cinematic-intro {
   html.intro-active .cinematic-intro {
     display: none !important;
     visibility: hidden !important;
-  }
-  .intro-ambient {
-    animation: none !important;
   }
 }
