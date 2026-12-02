@@ -123,6 +123,20 @@ html.intro-active .cinematic-intro {
   z-index: 0;
 }
 
+.intro-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  display: block;
+}
+
+.cinematic-intro.has-3d-intro .intro-scene {
+  opacity: 0 !important;
+}
+
 .cinematic-intro.curtains-open .intro-stage-glow {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);

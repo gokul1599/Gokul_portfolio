@@ -22,14 +22,10 @@
 
   const chapters = [
     { id: 'hero', label: '00 · LIVING ENVIRONMENT', motif: 'hero' },
-    { id: 'project-aheadguard', label: '01 · AHEADGUARD AI — DIGITAL TRUST', motif: 'aheadguard' },
-    { id: 'project-valtora', label: '02 · VALTORA — VENTURE INTELLIGENCE', motif: 'valtora' },
-    { id: 'project-lifehub', label: '03 · LIFEHUB — PERSONAL SYSTEMS', motif: 'lifehub' },
-    { id: 'project-teluguva', label: '04 · TELUGUVA — LANGUAGE AI', motif: 'teluguva' },
-    { id: 'project-devyatra', label: '05 · DEVYATRA — GEOSPATIAL ATLAS', motif: 'devyatra' },
-    { id: 'about', label: '06 · ABOUT THE BUILDER', motif: 'about' },
-    { id: 'learn', label: '07 · BUILD → LEARN → REPEAT', motif: 'learn' },
-    { id: 'contact', label: '08 · CONNECT', motif: 'contact' }
+    { id: 'work', label: '01 · 3D PROJECT GALLERY', motif: 'aheadguard' },
+    { id: 'about', label: '02 · ABOUT THE BUILDER', motif: 'about' },
+    { id: 'learn', label: '03 · BUILD → LEARN → REPEAT', motif: 'learn' },
+    { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
   ];
 
   // Sculptural 3D icosahedron vertices & edges for hero centerpiece
@@ -536,53 +532,271 @@
     }
   }
 
-  const workChapters = Array.from(document.querySelectorAll('.work-chapter'));
-  const visibleChapters = new Set();
+  const galleryShell = document.getElementById('immersive-3d-gallery');
+  const galleryViewport = document.getElementById('gallery-3d-viewport');
+  const galleryTrack = document.getElementById('gallery-3d-track');
+  const galleryPanels = Array.from(document.querySelectorAll('.gallery-3d-panel'));
+  const galleryDots = Array.from(document.querySelectorAll('.gallery-dot'));
+  const galleryPrevBtn = document.getElementById('gallery-prev-btn');
+  const galleryNextBtn = document.getElementById('gallery-next-btn');
 
-  function updateChapterParallax(tSec, mobile) {
-    if (!workChapters.length) return;
+  const GALLERY_PROJECTS = [
+    {
+      num: '01 / 05',
+      motif: 'aheadguard',
+      cat: 'AI · DIGITAL TRUST · CYBERSECURITY',
+      title: 'AheadGuard AI',
+      desc: 'Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests before users commit.',
+      pills: ['Next.js 15', 'React 19', 'TypeScript', 'Neon PostgreSQL', 'TinyFish'],
+      study: 'work/aheadguard/index.html',
+      live: 'https://aheadguard-ai.vercel.app/',
+      github: 'https://github.com/gokul1599/AheadGuard-Ai'
+    },
+    {
+      num: '02 / 05',
+      motif: 'valtora',
+      cat: 'AI CO-FOUNDER · VENTURE STRATEGY',
+      title: 'VALTORA',
+      desc: 'Analytical AI co-founder transforming raw startup ideas into structured 12-module venture blueprints covering validation, market sizing, and 90-day execution.',
+      pills: ['Next.js 16', 'React 19', 'Groq', 'Prisma 7', 'Three.js'],
+      study: 'work/valtora/index.html',
+      live: 'https://valtora-swart.vercel.app/',
+      github: 'https://github.com/gokul1599/valtora'
+    },
+    {
+      num: '03 / 05',
+      motif: 'lifehub',
+      cat: 'PERSONAL OS · CLOUD SYNC',
+      title: 'LifeHub',
+      desc: 'Unified personal operating system consolidating habits, focus timers, tasks, and daily planning into one calm workspace.',
+      pills: ['React 19', 'Vite', 'Appwrite', 'Tailwind CSS'],
+      study: 'work/lifehub/index.html',
+      live: 'https://lifehub-sage.vercel.app/',
+      github: 'https://github.com/gokul1599/lifehub'
+    },
+    {
+      num: '04 / 05',
+      motif: 'teluguva',
+      cat: 'LANGUAGE AI · OCR · VOICE',
+      title: 'Teluguva',
+      desc: 'Bilingual English-to-Telugu translation, document OCR, and natural voice playback designed for parents and Telugu families.',
+      pills: ['Next.js', 'Tesseract OCR', 'Groq', 'Web Speech'],
+      study: 'work/teluguva/index.html',
+      live: 'https://teluguva.vercel.app',
+      github: 'https://github.com/gokul1599/teluguva'
+    },
+    {
+      num: '05 / 05',
+      motif: 'devyatra',
+      cat: 'GEOSPATIAL · HERITAGE ATLAS',
+      title: 'DevYatra / Templeora',
+      desc: 'Interactive geospatial atlas mapping Indian temples across 36 states & UTs with historical context and pilgrimage route planning.',
+      pills: ['Next.js 16', 'MapLibre GL', 'TypeScript', 'Tailwind'],
+      study: 'work/devyatra/index.html',
+      live: 'https://templeora.vercel.app/',
+      github: 'https://github.com/gokul1599/DEVYATRA'
+    }
+  ];
+
+  const galleryRunway = document.getElementById('gallery-pin-runway');
+  const galleryCursor = document.getElementById('gallery-cursor');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  let galleryVisible = true;
+  let galleryAutoAngle = 0;
+  let scrollAngleTarget = 0;
+  let smoothScrollAngle = 0;
+  let galleryManualOffset = 0;
+  let galleryAngle = 0;
+  let galleryVelocity = 0;
+  let galleryManualDelta = 0;
+  let lastFrameSec = 0;
+  let activeGalleryIdx = 0;
+  let dragging = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragDistance = 0;
+
+  let hoveredPanelIdx = -1;
+  let cursorTargetX = -120;
+  let cursorTargetY = -120;
+  let cursorX = -120;
+  let cursorY = -120;
+
+  const hoverStates = galleryPanels.map(() => ({
+    tx: 0, ty: 0, cx: 0, cy: 0,
+    tImgX: 0, tImgY: 0, cImgX: 0, cImgY: 0,
+    hz: 0, hs: 1, is: 1.02
+  }));
+
+  function setGalleryActiveUI(idx) {
+    if (idx === activeGalleryIdx && galleryTrack?.dataset.activeInit === '1') return;
+    activeGalleryIdx = idx;
+    if (galleryTrack) galleryTrack.dataset.activeInit = '1';
+
+    const item = GALLERY_PROJECTS[idx];
+    if (!item) return;
+
+    const numEl = document.getElementById('gallery-active-num');
+    const catEl = document.getElementById('gallery-active-cat');
+    const titleEl = document.getElementById('gallery-active-title');
+    const descEl = document.getElementById('gallery-active-desc');
+    const pillsEl = document.getElementById('gallery-active-pills');
+    const studyEl = document.getElementById('gallery-active-study');
+    const liveEl = document.getElementById('gallery-active-live');
+    const ghEl = document.getElementById('gallery-active-github');
+
+    if (numEl) numEl.textContent = item.num;
+    if (catEl) catEl.textContent = item.cat;
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (pillsEl) {
+      pillsEl.textContent = '';
+      for (let i = 0; i < item.pills.length; i++) {
+        const s = document.createElement('span');
+        s.textContent = item.pills[i];
+        pillsEl.appendChild(s);
+      }
+    }
+    if (studyEl) studyEl.setAttribute('href', item.study);
+    if (liveEl) liveEl.setAttribute('href', item.live);
+    if (ghEl) ghEl.setAttribute('href', item.github);
+
+    for (let i = 0; i < galleryPanels.length; i++) {
+      galleryPanels[i].classList.toggle('is-active', i === idx);
+    }
+    for (let i = 0; i < galleryDots.length; i++) {
+      const active = i === idx;
+      galleryDots[i].classList.toggle('is-active', active);
+      galleryDots[i].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+  }
+
+  function stepGalleryToIndex(idx) {
+    const targetBase = -idx * 72;
+    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
+    const currentMod = ((currentTotal % 360) + 360) % 360;
+    const targetMod = ((targetBase % 360) + 360) % 360;
+    let diff = targetMod - currentMod;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    galleryManualDelta += diff;
     if (reducedMotion.matches || document.documentElement.dataset.mode === 'read') {
-      for (let i = 0; i < workChapters.length; i++) {
-        const ch = workChapters[i];
-        if (ch.style.getPropertyValue('--scene-p')) ch.style.removeProperty('--scene-p');
-        if (ch.style.getPropertyValue('--rot-angle')) ch.style.removeProperty('--rot-angle');
-        if (ch.style.getPropertyValue('--rot-tilt-x')) ch.style.removeProperty('--rot-tilt-x');
-        if (ch.style.getPropertyValue('--rot-tilt-y')) ch.style.removeProperty('--rot-tilt-y');
-        if (ch.style.getPropertyValue('--rot-pulse')) ch.style.removeProperty('--rot-pulse');
-      }
-      return;
+      galleryManualOffset += galleryManualDelta;
+      galleryManualDelta = 0;
+      applyGalleryFrame(0, true);
     }
-    const vh = Math.max(1, height);
-    // Continuous seamless angular progression (~48s per 360deg revolution)
-    const baseAngle = (tSec * 7.5) % 360;
-    const pulse = Math.sin(tSec * 0.85);
-    const pointerTiltX = mobile ? 0 : smoothPointerY * -5;
-    const pointerTiltY = mobile ? 0 : smoothPointerX * 6;
+  }
 
-    // First batch all layout reads
-    const measurements = [];
-    visibleChapters.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const center = rect.top + rect.height * 0.5;
-      const norm = clamp((vh * 0.5 - center) / (vh * 0.7), -1, 1);
-      measurements.push({ el, norm });
-    });
+  function stepGalleryBy(step) {
+    const nextIdx = (activeGalleryIdx + step + GALLERY_PROJECTS.length) % GALLERY_PROJECTS.length;
+    stepGalleryToIndex(nextIdx);
+  }
 
-    // Then apply compositor CSS custom properties
-    for (let i = 0; i < measurements.length; i++) {
-      const { el, norm } = measurements[i];
-      const tiltX = pointerTiltX + Math.sin(tSec * 0.55 + i) * (mobile ? 0.6 : 1.4);
-      const tiltY = pointerTiltY + Math.cos(tSec * 0.45 + i) * (mobile ? 0.8 : 2.1) + norm * (mobile ? 0 : 1.5);
-      if (!mobile) {
-        el.style.setProperty('--scene-p', norm.toFixed(3));
-      } else if (el.style.getPropertyValue('--scene-p')) {
-        el.style.removeProperty('--scene-p');
-      }
-      el.style.setProperty('--rot-angle', `${baseAngle.toFixed(2)}deg`);
-      el.style.setProperty('--rot-tilt-x', `${tiltX.toFixed(2)}deg`);
-      el.style.setProperty('--rot-tilt-y', `${tiltY.toFixed(2)}deg`);
-      el.style.setProperty('--rot-pulse', pulse.toFixed(3));
+  function clearHoverStates() {
+    hoveredPanelIdx = -1;
+    if (galleryShell) galleryShell.classList.remove('has-hover');
+    if (galleryCursor) galleryCursor.classList.remove('is-visible');
+    for (let i = 0; i < galleryPanels.length; i++) {
+      galleryPanels[i].classList.remove('is-hovered');
+      const s = hoverStates[i];
+      s.tx = 0; s.ty = 0; s.tImgX = 0; s.tImgY = 0;
     }
+  }
+
+  function applyGalleryFrame(dtSec, forceStatic) {
+    if (!galleryTrack || !galleryPanels.length) return;
+    const staticMode = forceStatic || reducedMotion.matches || document.documentElement.dataset.mode === 'read';
+    const mobile = width < 768;
+
+    // 1. Read pinned scroll runway progress (only when not in static mode)
+    let scrollProg = 0;
+    if (!staticMode && galleryRunway) {
+      const r = galleryRunway.getBoundingClientRect();
+      const span = Math.max(1, r.height - height);
+      scrollProg = clamp(-r.top / span, 0, 1);
+      scrollAngleTarget = -scrollProg * 288;
+      smoothScrollAngle = galleryVisible ? lerp(smoothScrollAngle, scrollAngleTarget, 0.16) : scrollAngleTarget;
+    } else if (staticMode) {
+      smoothScrollAngle = 0;
+      clearHoverStates();
+    }
+
+    // 2. Coherent continuous autoplay (~40s per 360deg revolution) + manual delta + inertia
+    if (!staticMode && galleryVisible && !dragging) {
+      galleryAutoAngle -= dtSec * 9;
+    }
+
+    if (Math.abs(galleryManualDelta) > 0.05) {
+      const step = galleryManualDelta * (staticMode ? 1 : 0.14);
+      galleryManualOffset += step;
+      galleryManualDelta -= step;
+    } else if (galleryManualDelta !== 0) {
+      galleryManualOffset += galleryManualDelta;
+      galleryManualDelta = 0;
+    }
+
+    if (!dragging && Math.abs(galleryVelocity) > 0.01) {
+      galleryManualOffset += galleryVelocity;
+      galleryVelocity *= 0.91;
+    } else if (!dragging) {
+      galleryVelocity = 0;
+    }
+
+    galleryAngle = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
+    galleryTrack.style.setProperty('--gallery-angle', `${galleryAngle.toFixed(2)}deg`);
+
+    if (!staticMode && galleryShell) {
+      const baseDepth = mobile ? 220 : width < 1024 ? 310 : 440;
+      const camDepth = baseDepth - Math.sin(scrollProg * Math.PI) * (mobile ? 18 : 34);
+      galleryShell.style.setProperty('--gallery-depth', `${camDepth.toFixed(1)}px`);
+    }
+
+    let closestIdx = 0;
+    let closestAbs = Infinity;
+    for (let i = 0; i < galleryPanels.length; i++) {
+      const base = i * 72;
+      const diff = ((((galleryAngle + base) % 360) + 540) % 360) - 180;
+      const absDiff = Math.abs(diff);
+      if (absDiff < closestAbs) {
+        closestAbs = absDiff;
+        closestIdx = i;
+      }
+      // Keep all 5 panels visible around the circular ring; front panel = 1.0, rear panels recede to 0.36
+      const op = absDiff <= 78 ? 1 : clamp(1 - (absDiff - 78) / 92, 0.36, 1);
+      const focusZ = staticMode ? 0 : clamp(1 - absDiff / 60, 0, 1) * (mobile ? 18 : 34);
+      const panel = galleryPanels[i];
+      panel.style.setProperty('--panel-opacity', op.toFixed(3));
+      panel.style.setProperty('--panel-pe', absDiff > 105 ? 'none' : 'auto');
+      panel.style.setProperty('--panel-focus-z', `${focusZ.toFixed(1)}px`);
+
+      // 3. Smooth spring-like interpolation for per-panel hover tilt & opposite image parallax
+      const st = hoverStates[i];
+      const isHov = !staticMode && finePointer.matches && hoveredPanelIdx === i;
+      st.cx = lerp(st.cx, isHov ? st.tx : 0, 0.16);
+      st.cy = lerp(st.cy, isHov ? st.ty : 0, 0.16);
+      st.cImgX = lerp(st.cImgX, isHov ? st.tImgX : 0, 0.14);
+      st.cImgY = lerp(st.cImgY, isHov ? st.tImgY : 0, 0.14);
+      st.hz = lerp(st.hz, isHov ? 46 : 0, 0.16);
+      st.hs = lerp(st.hs, isHov ? 1.055 : 1, 0.16);
+      st.is = lerp(st.is, isHov ? 1.08 : 1.02, 0.16);
+
+      panel.style.setProperty('--tilt-x', `${st.cx.toFixed(2)}deg`);
+      panel.style.setProperty('--tilt-y', `${st.cy.toFixed(2)}deg`);
+      panel.style.setProperty('--hover-z', `${st.hz.toFixed(1)}px`);
+      panel.style.setProperty('--hover-scale', st.hs.toFixed(4));
+      panel.style.setProperty('--img-px', `${st.cImgX.toFixed(2)}px`);
+      panel.style.setProperty('--img-py', `${st.cImgY.toFixed(2)}px`);
+      panel.style.setProperty('--img-scale', st.is.toFixed(4));
+    }
+
+    if (galleryCursor && !staticMode && finePointer.matches && hoveredPanelIdx >= 0) {
+      cursorX = lerp(cursorX, cursorTargetX, 0.22);
+      cursorY = lerp(cursorY, cursorTargetY, 0.22);
+      galleryCursor.style.transform = `translate3d(${(cursorX + 14).toFixed(1)}px, ${(cursorY + 14).toFixed(1)}px, 0) scale(1)`;
+    }
+
+    setGalleryActiveUI(closestIdx);
   }
 
   function renderFrame(tSec) {
@@ -636,7 +850,9 @@
     } else if (heroStage) {
       heroStage.style.transform = '';
     }
-    updateChapterParallax(tSec, mobile);
+    const dtSec = lastFrameSec > 0 ? clamp(tSec - lastFrameSec, 0, 0.06) : 0.016;
+    lastFrameSec = tSec;
+    applyGalleryFrame(dtSec, false);
   }
 
   function tick(ts) {
@@ -658,20 +874,103 @@
     }
   }
 
-  let chapterObs = null;
-  if (workChapters.length && 'IntersectionObserver' in window) {
-    chapterObs = new IntersectionObserver(
+  let galleryObs = null;
+  if (galleryShell && 'IntersectionObserver' in window) {
+    galleryObs = new IntersectionObserver(
       (entries) => {
-        for (let i = 0; i < entries.length; i++) {
-          const entry = entries[i];
-          if (entry.isIntersecting) visibleChapters.add(entry.target);
-          else visibleChapters.delete(entry.target);
+        galleryVisible = Boolean(entries[0]?.isIntersecting);
+        if (!galleryVisible) {
+          galleryManualDelta = 0;
+          galleryVelocity = 0;
         }
       },
-      { rootMargin: '120px 0px', threshold: 0 }
+      { rootMargin: '80px 0px', threshold: 0 }
     );
-    workChapters.forEach((el) => chapterObs.observe(el));
+    galleryObs.observe(galleryShell);
   }
+
+  if (galleryPrevBtn) galleryPrevBtn.addEventListener('click', () => stepGalleryBy(-1));
+  if (galleryNextBtn) galleryNextBtn.addEventListener('click', () => stepGalleryBy(1));
+  for (let i = 0; i < galleryDots.length; i++) {
+    galleryDots[i].addEventListener('click', () => {
+      const idx = Number(galleryDots[i].dataset.index || 0);
+      stepGalleryToIndex(idx);
+    });
+  }
+
+  if (galleryViewport) {
+    galleryViewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepGalleryBy(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepGalleryBy(1); }
+    });
+    galleryViewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      dragStartX = e.clientX;
+      dragLastX = e.clientX;
+      dragDistance = 0;
+      galleryVelocity = 0;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragDistance += Math.abs(dx);
+      const deg = dx * 0.24;
+      galleryManualOffset += deg;
+      galleryVelocity = deg * 0.7;
+    }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    }, { passive: true });
+    galleryViewport.addEventListener('click', (e) => {
+      if (dragDistance > 8) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      dragDistance = 0;
+    }, true);
+
+    // Per-panel pointer hover 3D tilt, opposite image parallax, and contextual cursor
+    for (let i = 0; i < galleryPanels.length; i++) {
+      const panel = galleryPanels[i];
+      panel.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || reducedMotion.matches || document.documentElement.dataset.mode === 'read') return;
+        hoveredPanelIdx = i;
+        if (galleryShell) galleryShell.classList.add('has-hover');
+        for (let k = 0; k < galleryPanels.length; k++) galleryPanels[k].classList.toggle('is-hovered', k === i);
+        cursorTargetX = e.clientX;
+        cursorTargetY = e.clientY;
+        cursorX = e.clientX;
+        cursorY = e.clientY;
+        if (galleryCursor && finePointer.matches) galleryCursor.classList.add('is-visible');
+      });
+      panel.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || hoveredPanelIdx !== i) return;
+        const rect = panel.getBoundingClientRect();
+        const nx = clamp(((e.clientX - rect.left) / Math.max(1, rect.width)) - 0.5, -0.5, 0.5);
+        const ny = clamp(((e.clientY - rect.top) / Math.max(1, rect.height)) - 0.5, -0.5, 0.5);
+        const st = hoverStates[i];
+        st.tx = -ny * 14;
+        st.ty = nx * 16;
+        st.tImgX = -nx * 20;
+        st.tImgY = -ny * 14;
+        cursorTargetX = e.clientX;
+        cursorTargetY = e.clientY;
+      }, { passive: true });
+      panel.addEventListener('pointerleave', () => {
+        if (hoveredPanelIdx === i) clearHoverStates();
+      });
+    }
+  }
+
+  document.querySelectorAll('.selected-index a[href^="#project-"]').forEach((link, idx) => {
+    link.addEventListener('click', () => {
+      stepGalleryToIndex(idx);
+    });
+  });
+
+  window.gokulGalleryStepTo = stepGalleryToIndex;
 
   let heroObs = null;
   if (heroStage && 'IntersectionObserver' in window) {
@@ -716,7 +1015,7 @@
   window.addEventListener('pagehide', () => {
     if (rafId) window.cancelAnimationFrame(rafId);
     modeObserver.disconnect();
-    if (chapterObs) chapterObs.disconnect();
+    if (galleryObs) galleryObs.disconnect();
     if (heroObs) heroObs.disconnect();
   }, { once: true });
 

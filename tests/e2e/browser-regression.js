@@ -174,7 +174,9 @@ server.listen(0, async () => {
       expression: `({
         s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
         s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
-        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')
+        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
+        hasGokulPortfolio: /GOKUL\\s*PORTFOLIO/i.test(document.querySelector('[data-intro-scene="2"] .intro-heading-2')?.getAttribute('aria-label') || ''),
+        has3dCanvas: Boolean(document.getElementById('intro-3d-canvas')) && document.getElementById('cinematic-intro')?.classList.contains('has-3d-intro')
       })`
     });
     await waitForEval(`document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')`);
@@ -239,6 +241,7 @@ server.listen(0, async () => {
       s1Snap.result.value.s1 === true && s1Snap.result.value.s2 === false && s1Snap.result.value.s3 === false &&
       s1Snap.result.value.sceneCount === 3 && s1Snap.result.value.hasGokulBrandScene === false &&
       s2Snap.result.value.s1 === false && s2Snap.result.value.s2 === true && s2Snap.result.value.s3 === false &&
+      s2Snap.result.value.hasGokulPortfolio === true && s2Snap.result.value.has3dCanvas === true &&
       s3Snap.result.value.s1 === false && s3Snap.result.value.s2 === false && s3Snap.result.value.s3 === true &&
       postIntroSnap.result.value.introActive === false && postIntroSnap.result.value.seenFlag === '1' &&
       revisitSnap.result.value.introActive === false &&
@@ -313,102 +316,200 @@ server.listen(0, async () => {
     });
     results.interactions.toolsAndCrystalRemoval = toolsOk.result.value;
 
-    // Vertical Immersive Chapters & Sculptural 3D Hero assertions (replaces horizontal carousel)
-    const verticalChaptersCheck = await send('Runtime.evaluate', {
+    // Continuous 3D Rotating Project Gallery & Sculptural 3D Hero assertions
+    const galleryStructureCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
         const ids = ['project-aheadguard', 'project-valtora', 'project-lifehub', 'project-teluguva', 'project-devyatra'];
         const els = ids.map((id) => document.getElementById(id));
-        const rects = els.map((el) => (el ? el.getBoundingClientRect() : null));
-        const strictlyVertical = rects.every((r, idx) => r && r.height > 250 && (idx === 0 || r.top > rects[idx - 1].bottom - 10));
+        const track = document.getElementById('gallery-3d-track');
+        const shell = document.getElementById('immersive-3d-gallery');
         const noCarousel = document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 0;
         const noSideBySideGrid = !document.querySelector('.work-asymmetric-grid');
+        const noSplitGrid = !document.querySelector('.chapter-grid, .chapter-panoramic-foot, .work-chapter');
         const hasSculpturalHero = Boolean(document.querySelector('.hero-sculptural-stage #hero-sky-canvas') && document.getElementById('living-environment-canvas'));
-        const noSplitGrid = !document.querySelector('.chapter-grid, .chapter-panoramic-foot');
-        const distinctLayouts = [
-          'scene-aheadguard',
-          'scene-valtora',
-          'scene-lifehub',
-          'scene-teluguva',
-          'scene-devyatra'
-        ].every((cls, idx) => Boolean(els[idx]?.classList.contains(cls)));
-        const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="work/"]')) && Boolean(el?.querySelector('a[href*="github.com"]')));
-        return { count: els.filter(Boolean).length, strictlyVertical, noCarousel, noSideBySideGrid, noSplitGrid, hasSculpturalHero, distinctLayouts, linksOk };
+        const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="work/"]'))) && Boolean(document.getElementById('gallery-active-github')?.getAttribute('href')?.includes('github.com'));
+        const attachedToTrack = els.every((el) => el && el.parentElement === track);
+        return { count: els.filter(Boolean).length, hasGallery: Boolean(shell && track), attachedToTrack, noCarousel, noSideBySideGrid, noSplitGrid, hasSculpturalHero, linksOk };
       })()`
     });
 
-    // Scroll to DevYatra chapter and verify living environment chapter pill updates & continuous 3D rotation
+    // Scroll to #immersive-3d-gallery and verify continuous shared track rotation
     await send('Runtime.evaluate', {
-      expression: `document.getElementById('project-devyatra').scrollIntoView({ behavior: 'instant', block: 'center' });`
+      expression: `document.getElementById('immersive-3d-gallery').scrollIntoView({ behavior: 'instant', block: 'center' });`
     });
     await new Promise((r) => setTimeout(r, 350));
     const rotStart = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `({
-        activeAngle: document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '',
-        offscreenAngle: document.getElementById('project-aheadguard')?.style.getPropertyValue('--rot-angle') || ''
+        angle: document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || '',
+        pill: document.getElementById('scroll-chapter-text')?.textContent || ''
       })`
     })).result.value;
-    await new Promise((r) => setTimeout(r, 420));
+    await new Promise((r) => setTimeout(r, 600));
     const rotEnd = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `({
-        activeAngle: document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '',
-        offscreenAngle: document.getElementById('project-aheadguard')?.style.getPropertyValue('--rot-angle') || '',
-        overlayTransform: getComputedStyle(document.querySelector('#project-devyatra .chapter-scene-overlay')).transform
+        angle: document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || '',
+        activeTitle: document.getElementById('gallery-active-title')?.textContent || ''
       })`
     })).result.value;
-    const chapterScrollLabel = (await send('Runtime.evaluate', {
+
+    // Test Next button & Keyboard ArrowRight update active project
+    await send('Runtime.evaluate', { expression: `document.getElementById('gallery-next-btn')?.click();` });
+    await new Promise((r) => setTimeout(r, 450));
+    const afterNextTitle = (await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `document.getElementById('scroll-chapter-text')?.textContent || ''`
+      expression: `document.getElementById('gallery-active-title')?.textContent || ''`
     })).result.value;
 
-    // Read Mode rotation pause check
+    // Hover 3D tilt, opposite image parallax & contextual cursor check
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const p = document.getElementById('project-aheadguard');
+        const r = p.getBoundingClientRect();
+        p.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', clientX: r.left + r.width * 0.8, clientY: r.top + r.height * 0.25, bubbles: true }));
+        p.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: r.left + r.width * 0.8, clientY: r.top + r.height * 0.25, bubbles: true }));
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 260));
+    const hoverActiveCheck = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const p = document.getElementById('project-aheadguard');
+        return {
+          hovered: p.classList.contains('is-hovered'),
+          tiltY: p.style.getPropertyValue('--tilt-y'),
+          imgPx: p.style.getPropertyValue('--img-px'),
+          hoverZ: p.style.getPropertyValue('--hover-z'),
+          cursorVisible: document.getElementById('gallery-cursor')?.classList.contains('is-visible') || false,
+          angle1: document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''
+        };
+      })()`
+    })).result.value;
+    await new Promise((r) => setTimeout(r, 240));
+    const hoverAngle2 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
+    await send('Runtime.evaluate', {
+      expression: `document.getElementById('project-aheadguard')?.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse', bubbles: true }));`
+    });
+    await new Promise((r) => setTimeout(r, 320));
+    const hoverExitCheck = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        hovered: document.getElementById('project-aheadguard').classList.contains('is-hovered'),
+        cursorVisible: document.getElementById('gallery-cursor')?.classList.contains('is-visible') || false
+      })`
+    })).result.value;
+
+    // Scroll-driven sticky pin & 3D transformation check
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const r = document.getElementById('gallery-pin-runway');
+        window.scrollTo({ top: r.offsetTop + Math.round(r.offsetHeight * 0.45), behavior: 'instant' });
+      })()`
+    });
+    await new Promise((r) => setTimeout(r, 360));
+    const scrollPinCheck = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        stickyTop: Math.round(document.getElementById('gallery-pin-sticky').getBoundingClientRect().top),
+        scrollAngle: document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || '',
+        scrollTitle: document.getElementById('gallery-active-title')?.textContent || ''
+      })`
+    })).result.value;
+
+    // Offscreen pause check (scroll to footer/contact)
+    await send('Runtime.evaluate', { expression: `document.getElementById('contact').scrollIntoView({ behavior: 'instant', block: 'end' });` });
+    await new Promise((r) => setTimeout(r, 250));
+    const offscreen1 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
+    await new Promise((r) => setTimeout(r, 320));
+    const offscreen2 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
+
+    // Verify all 5 projects can reach front position via ring controls
+    const visitedFrontTitles = [];
+    for (let idx = 0; idx < 5; idx++) {
+      await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="${idx}"]')?.click();` });
+      await new Promise((r) => setTimeout(r, 420));
+      visitedFrontTitles.push((await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-active-title')?.textContent || ''` })).result.value);
+    }
+    const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora'].every((t) => visitedFrontTitles.includes(t));
+
+    // Scroll back to gallery & test Read Mode pause
+    await send('Runtime.evaluate', { expression: `document.getElementById('immersive-3d-gallery').scrollIntoView({ behavior: 'instant', block: 'center' });` });
+    await new Promise((r) => setTimeout(r, 250));
     await send('Runtime.evaluate', { expression: `document.getElementById('mode-toggle-btn')?.click();` });
     await new Promise((r) => setTimeout(r, 120));
-    const readModeRotationCleared = (await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '') === ''`
-    })).result.value;
+    const read1 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
+    await new Promise((r) => setTimeout(r, 240));
+    const read2 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
     await send('Runtime.evaluate', { expression: `document.getElementById('mode-toggle-btn')?.click();` });
     await new Promise((r) => setTimeout(r, 100));
 
     // Reduced motion check
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await new Promise((r) => setTimeout(r, 200));
+    const red1 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
+    await new Promise((r) => setTimeout(r, 220));
     const reducedMotionOk = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => ({
-        chaptersVisible: document.querySelectorAll('.work-chapter').length === 5,
+        panelsVisible: document.querySelectorAll('.gallery-3d-panel').length === 5,
         pillHidden: getComputedStyle(document.getElementById('scroll-chapter-pill')).display === 'none',
-        rotationCleared: (document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '') === ''
+        rotationStopped: (document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || '') === '${red1}'
       }))()`
     })).result.value;
     await send('Emulation.setEmulatedMedia', { features: [] });
     await send('Runtime.evaluate', { expression: `window.scrollTo({ top: 0, behavior: 'instant' });` });
     await new Promise((r) => setTimeout(r, 80));
 
+    const hoverOk =
+      hoverActiveCheck.hovered &&
+      hoverActiveCheck.cursorVisible &&
+      hoverActiveCheck.tiltY !== '' &&
+      hoverActiveCheck.tiltY !== '0.00deg' &&
+      hoverActiveCheck.imgPx !== '' &&
+      hoverActiveCheck.imgPx !== '0.00px' &&
+      hoverActiveCheck.angle1 !== hoverAngle2 &&
+      !hoverExitCheck.hovered &&
+      !hoverExitCheck.cursorVisible;
+
+    const scrollPinOk =
+      scrollPinCheck.stickyTop >= 40 &&
+      scrollPinCheck.stickyTop <= 110 &&
+      Boolean(scrollPinCheck.scrollAngle) &&
+      scrollPinCheck.scrollAngle !== rotStart.angle;
+
     const rotationOk =
-      Boolean(rotStart.activeAngle) &&
-      Boolean(rotEnd.activeAngle) &&
-      rotStart.activeAngle !== rotEnd.activeAngle &&
-      rotStart.offscreenAngle === rotEnd.offscreenAngle &&
-      (rotEnd.overlayTransform === 'none' || /^matrix\(1,\s*0,\s*0,\s*1,/.test(rotEnd.overlayTransform)) &&
-      readModeRotationCleared &&
-      reducedMotionOk.rotationCleared;
+      Boolean(rotStart.angle) &&
+      Boolean(rotEnd.angle) &&
+      rotStart.angle !== rotEnd.angle &&
+      offscreen1 === offscreen2 &&
+      read1 === read2 &&
+      reducedMotionOk.rotationStopped &&
+      Boolean(afterNextTitle) &&
+      allFiveReachFront &&
+      hoverOk &&
+      scrollPinOk;
 
-    const vc = verticalChaptersCheck.result.value;
-    const chaptersPassed = vc.count === 5 && vc.strictlyVertical && vc.noCarousel && vc.noSideBySideGrid && vc.noSplitGrid && vc.hasSculpturalHero && vc.distinctLayouts && vc.linksOk && rotationOk && reducedMotionOk.chaptersVisible && reducedMotionOk.pillHidden;
-    if (!chaptersPassed) process.exitCode = 1;
+    const gs = galleryStructureCheck.result.value;
+    const galleryPassed = gs.count === 5 && gs.hasGallery && gs.attachedToTrack && gs.noCarousel && gs.noSideBySideGrid && gs.noSplitGrid && gs.hasSculpturalHero && gs.linksOk && rotationOk && reducedMotionOk.panelsVisible && reducedMotionOk.pillHidden;
+    if (!galleryPassed) process.exitCode = 1;
 
-    results.interactions.verticalChapters = {
-      passed: chaptersPassed,
-      ...vc,
+    results.interactions.gallery3d = {
+      passed: galleryPassed,
+      ...gs,
       rotationOk,
+      allFiveReachFront,
+      visitedFrontTitles,
+      hoverOk,
+      hoverActiveCheck,
+      scrollPinOk,
+      scrollPinCheck,
       rotStart,
       rotEnd,
-      readModeRotationCleared,
-      chapterScrollLabel,
+      afterNextTitle,
+      offscreenPaused: offscreen1 === offscreen2,
+      readModePaused: read1 === read2,
       reducedMotionOk
     };
     const gestureRemovedCheck = await send('Runtime.evaluate', {
