@@ -44,10 +44,10 @@
     runHeroEntrance();
   }
 
-  // 2. Scroll-Triggered Editorial Section & Staggered Card Reveals
+  // 2. Scroll-Triggered Editorial Section & Chapter Reveals
   if ('IntersectionObserver' in window) {
     const revealTargets = document.querySelectorAll(
-      '.selected-index, .work-header-row, .work-gallery-card, .about-editorial-grid, .now-col, .learn-header, .contact-editorial-top, .ai-discovery-card, .built-with-card'
+      '.selected-index, .work-header-row, .work-chapter, .about-editorial-grid, .now-col, .learn-header, .contact-editorial-top, .ai-discovery-card, .built-with-card'
     );
 
     const observer = new IntersectionObserver(
@@ -56,29 +56,74 @@
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           observer.unobserve(entry.target);
-          const isCard = entry.target.classList.contains('work-gallery-card') || entry.target.classList.contains('now-col');
+          const isCard = entry.target.classList.contains('now-col');
           const staggerDelay = isCard ? Math.min(batchIdx * 65, 240) : 0;
           batchIdx++;
 
           play(
             entry.target,
             [
-              { opacity: 0.74, transform: `translateY(${isMobile ? 10 : 14}px) scale(${isCard ? 0.988 : 1})` },
-              { opacity: 1, transform: 'translateY(0) scale(1)' }
+              { opacity: 0.72, transform: `translateY(${isMobile ? 12 : 18}px)` },
+              { opacity: 1, transform: 'translateY(0)' }
             ],
-            { duration: isMobile ? 380 : 540, delay: staggerDelay, easing: EASE }
+            { duration: isMobile ? 420 : 620, delay: staggerDelay, easing: EASE }
           );
 
-          if (entry.target.classList.contains('work-gallery-card') && !isMobile) {
-            const media = entry.target.querySelector('.work-media-link');
-            if (media) {
-              play(
-                media,
-                [
-                  { clipPath: 'inset(6% 0% 0% 0%)', transform: 'scale(1.02)' },
+          if (entry.target.classList.contains('work-chapter') && !isMobile) {
+            const scene = entry.target.querySelector('.chapter-scene');
+            const project = entry.target.dataset.project || '';
+            if (scene) {
+              const sceneFramesByProject = {
+                aheadguard: [
+                  { clipPath: 'inset(0% 7% 0% 7%)', transform: 'scale(1.02)' },
                   { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' }
                 ],
-                { duration: 680, delay: staggerDelay + 60, easing: EASE }
+                valtora: [
+                  { opacity: 0.4, transform: 'perspective(1200px) translateY(22px) scale(0.965)' },
+                  { opacity: 1, transform: 'perspective(1200px) translateY(0) scale(1)' }
+                ],
+                lifehub: [
+                  { clipPath: 'inset(4% 4% 4% 4%)', transform: 'scale(1.015)' },
+                  { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' }
+                ],
+                teluguva: [
+                  { clipPath: 'inset(0% 0% 0% 8%)', transform: 'translateX(-12px)' },
+                  { clipPath: 'inset(0% 0% 0% 0%)', transform: 'translateX(0)' }
+                ],
+                devyatra: [
+                  { clipPath: 'inset(9% 0% 0% 0%)', transform: 'scale(1.025)' },
+                  { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' }
+                ]
+              };
+              play(
+                scene,
+                sceneFramesByProject[project] || [
+                  { clipPath: 'inset(6% 0% 0% 0%)', transform: 'scale(1.015)' },
+                  { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' }
+                ],
+                { duration: 780, delay: 70, easing: EASE }
+              );
+            }
+            const artStage = entry.target.querySelector('.chapter-art-stage');
+            if (artStage) {
+              play(
+                artStage,
+                [
+                  { opacity: 0.55, transform: 'translateY(16px) scale(0.985)' },
+                  { opacity: 1, transform: 'translateY(0) scale(1)' }
+                ],
+                { duration: 840, delay: 110, easing: EASE }
+              );
+            }
+            const overlay = entry.target.querySelector('.chapter-scene-overlay');
+            if (overlay) {
+              play(
+                overlay,
+                [
+                  { opacity: 0, transform: 'translateY(14px)' },
+                  { opacity: 1, transform: 'translateY(0)' }
+                ],
+                { duration: 640, delay: 160, easing: EASE }
               );
             }
           }

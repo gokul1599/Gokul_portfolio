@@ -493,78 +493,20 @@
          SECTION 01: HERO — THE LIVING DIGITAL ARCHITECTURE
          ============================================================ -->
     <section class="section-hero" id="hero" aria-label="Introduction">
-      <!-- Top Band: Panoramic Warm Editorial Stage with Concave 3D Project Carousel -->
-      <div class="avi-hero-stage" tabindex="0" aria-label="Interactive 3D project carousel. Use left and right arrow keys, buttons, or drag to browse projects.">
+      <!-- Top Band: Full-Viewport Sculptural 3D Digital Environment -->
+      <div class="avi-hero-stage hero-sculptural-stage" aria-label="Gokul Labs interactive 3D digital environment">
         <canvas id="hero-sky-canvas" aria-hidden="true"></canvas>
-
-        <!-- Concave 3D Perspective Product Carousel -->
-        <div class="stage-orbital-carousel" aria-label="Featured builds showcase">
-          <div class="orbital-ring" id="hero-orbital-ring">
-            <a href="work/aheadguard/index.html" class="orbital-card" data-project-title="AheadGuard AI">
-              <picture><source srcset="assets/projects/aheadguard/aheadguard-dashboard.webp" type="image/webp"><img class="orbital-card-bg" src="assets/projects/aheadguard/aheadguard-dashboard.png" alt="AheadGuard AI digital trust investigation dashboard" width="1418" height="862" decoding="async" fetchpriority="high"></picture>
-              <div class="orbital-card-scrim" aria-hidden="true"></div>
-              <div class="orbital-card-top"><span>01</span><span>DIGITAL TRUST</span></div>
-              <div class="orbital-card-bottom">
-                <div class="orbital-card-title">AheadGuard AI</div>
-                <div class="orbital-card-tag"><span>Case Study · 2026</span><span>↗</span></div>
-              </div>
-            </a>
-            <a href="work/valtora/index.html" class="orbital-card" data-project-title="VALTORA">
-              <picture><source srcset="assets/projects/valtora/valtora-cover.webp" type="image/webp"><img class="orbital-card-bg" src="assets/projects/valtora/valtora-cover.png" alt="VALTORA AI Co-Founder startup strategy workspace" width="1280" height="860" decoding="async"></picture>
-              <div class="orbital-card-scrim" aria-hidden="true"></div>
-              <div class="orbital-card-top"><span>02</span><span>AI STRATEGY</span></div>
-              <div class="orbital-card-bottom">
-                <div class="orbital-card-title">VALTORA</div>
-                <div class="orbital-card-tag"><span>Case Study · 2026</span><span>↗</span></div>
-              </div>
-            </a>
-            <a href="work/lifehub/index.html" class="orbital-card" data-project-title="LifeHub">
-              <picture><source srcset="assets/projects/lifehub/lifehub-cover.webp" type="image/webp"><img class="orbital-card-bg" src="assets/projects/lifehub/lifehub-cover.png" alt="LifeHub personal productivity operating system" width="1280" height="860" decoding="async"></picture>
-              <div class="orbital-card-scrim" aria-hidden="true"></div>
-              <div class="orbital-card-top"><span>03</span><span>PRODUCTIVITY OS</span></div>
-              <div class="orbital-card-bottom">
-                <div class="orbital-card-title">LifeHub</div>
-                <div class="orbital-card-tag"><span>Case Study · 2026</span><span>↗</span></div>
-              </div>
-            </a>
-            <a href="work/teluguva/index.html" class="orbital-card" data-project-title="Teluguva">
-              <picture><source srcset="assets/projects/teluguva/teluguva-cover.webp" type="image/webp"><img class="orbital-card-bg" src="assets/projects/teluguva/teluguva-cover.png" alt="Teluguva bilingual English-to-Telugu OCR and voice assistant" width="1280" height="860" decoding="async"></picture>
-              <div class="orbital-card-scrim" aria-hidden="true"></div>
-              <div class="orbital-card-top"><span>04</span><span>LANGUAGE AI</span></div>
-              <div class="orbital-card-bottom">
-                <div class="orbital-card-title">Teluguva</div>
-                <div class="orbital-card-tag"><span>Case Study · 2026</span><span>↗</span></div>
-              </div>
-            </a>
-            <a href="work/devyatra/index.html" class="orbital-card" data-project-title="DevYatra">
-              <picture><source srcset="assets/projects/devyatra/devyatra-cover.webp" type="image/webp"><img class="orbital-card-bg" src="assets/projects/devyatra/devyatra-cover.png" alt="DevYatra / Templeora Indian sacred heritage atlas" width="1280" height="860" decoding="async"></picture>
-              <div class="orbital-card-scrim" aria-hidden="true"></div>
-              <div class="orbital-card-top"><span>05</span><span>HERITAGE ATLAS</span></div>
-              <div class="orbital-card-bottom">
-                <div class="orbital-card-title">DevYatra</div>
-                <div class="orbital-card-tag"><span>Case Study · 2026</span><span>↗</span></div>
-              </div>
-            </a>
+        <div class="hero-stage-overlay" aria-hidden="true">
+          <div class="hero-stage-meta-top">
+            <span class="hero-stage-kicker">GOKUL LABS · CREATIVE TECHNOLOGY STUDIO</span>
+            <span class="hero-stage-coords">AI DEVELOPER &amp; PRODUCT BUILDER</span>
           </div>
-        </div>
-
-        <!-- Stage Bottom Controls Bar: Carousel Nav (Left) + Crystal Modes (Right) -->
-        <div class="hero-stage-controls">
-          <div class="carousel-controls-left">
-            <button type="button" class="carousel-nav-btn" id="carousel-prev-btn" aria-label="Previous project">←</button>
-            <button type="button" class="carousel-nav-btn" id="carousel-next-btn" aria-label="Next project">→</button>
-            <div class="carousel-dots" id="carousel-dots" aria-label="Select featured project">
-              <button type="button" class="carousel-dot is-active" aria-label="AheadGuard AI" aria-pressed="true"></button>
-              <button type="button" class="carousel-dot" aria-label="VALTORA" aria-pressed="false"></button>
-              <button type="button" class="carousel-dot" aria-label="LifeHub" aria-pressed="false"></button>
-              <button type="button" class="carousel-dot" aria-label="Teluguva" aria-pressed="false"></button>
-              <button type="button" class="carousel-dot" aria-label="DevYatra" aria-pressed="false"></button>
-            </div>
-            <span class="carousel-active-label" id="carousel-active-label">01 / 05 — AheadGuard AI</span>
-            <button type="button" class="carousel-autoplay-btn" id="carousel-autoplay-btn" aria-label="Pause automatic project rotation" aria-pressed="false" title="Pause automatic rotation">
-              <span class="autoplay-icon" aria-hidden="true">❚❚</span>
-              <span class="autoplay-text">PAUSE</span>
-            </button>
+          <div class="hero-stage-philosophy">
+            <span>BUILD</span>
+            <span class="hero-phil-sep" aria-hidden="true">→</span>
+            <span>LEARN</span>
+            <span class="hero-phil-sep" aria-hidden="true">→</span>
+            <span class="hero-phil-accent">REPEAT</span>
           </div>
         </div>
       </div>
@@ -642,158 +584,232 @@
           </p>
         </div>
 
-        <!-- Asymmetric Media-Led Editorial Project Gallery -->
-        <div class="work-asymmetric-grid">
+        <!-- Vertical Immersive Project Chapters (Scene-Dominant, One Project Per Viewport) -->
+        <div class="work-chapters-stack">
 
-          <!-- PROJECT 01: AHEADGUARD AI (Featured Wide 7-Col) -->
-          <article class="work-gallery-card card-span-7 reveal" id="project-aheadguard" data-project="aheadguard">
-            <a href="work/aheadguard/index.html" class="work-media-link aheadguard-preview-frame" aria-label="Open AheadGuard AI case study">
-              <picture><source srcset="assets/projects/aheadguard/aheadguard-dashboard.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-dashboard.png" alt="AheadGuard AI pre-action digital trust investigation dashboard" class="work-media-img" loading="lazy" width="1418" height="862" decoding="async"></picture>
-              <span class="work-media-badge">01 · FEATURED BUILD</span>
-            </a>
-            <div class="work-card-body">
-              <div class="work-card-meta-row">
-                <span class="work-card-cat">AI · DIGITAL TRUST · CYBERSECURITY</span>
-                <span class="work-card-status">LIVE · 2026</span>
+          <!-- CHAPTER 01: AHEADGUARD AI (Art-Directed Multi-Plane Security World, Bottom-Left Editorial Overlay) -->
+          <article class="work-chapter scene-aheadguard reveal" id="project-aheadguard" data-project="aheadguard">
+            <div class="chapter-scene">
+              <a href="work/aheadguard/index.html" class="chapter-scene-link aheadguard-preview-frame" aria-label="Open AheadGuard AI case study">
+                <div class="chapter-art-stage art-aheadguard">
+                  <svg class="art-aheadguard-grid" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <circle cx="860" cy="310" r="240" fill="none" stroke="rgba(148, 210, 224, 0.14)" stroke-width="1"/>
+                    <circle cx="860" cy="310" r="165" fill="none" stroke="rgba(148, 210, 224, 0.22)" stroke-width="1" stroke-dasharray="6 8"/>
+                    <polygon points="860,115 1028,212 1028,408 860,505 692,408 692,212" fill="none" stroke="rgba(199, 208, 200, 0.14)" stroke-width="1"/>
+                    <line x1="260" y1="310" x2="1120" y2="310" stroke="rgba(148, 210, 224, 0.10)" stroke-width="1"/>
+                    <line x1="860" y1="60" x2="860" y2="620" stroke="rgba(148, 210, 224, 0.10)" stroke-width="1"/>
+                  </svg>
+                  <div class="art-aheadguard-scan" aria-hidden="true"></div>
+                  <div class="art-aheadguard-plane plane-back">
+                    <picture><source srcset="assets/projects/aheadguard/aheadguard-investigation.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-investigation.png" alt="AheadGuard AI live link and identity investigation" class="chapter-media-img" loading="lazy" width="1418" height="862" decoding="async"></picture>
+                  </div>
+                  <div class="art-aheadguard-plane plane-main">
+                    <picture><source srcset="assets/projects/aheadguard/aheadguard-evidence-ledger.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-evidence-ledger.png" alt="AheadGuard AI claim-by-claim evidence ledger" class="chapter-media-img" loading="lazy" width="1418" height="862" decoding="async"></picture>
+                  </div>
+                  <div class="art-aheadguard-plane plane-verdict">
+                    <picture><source srcset="assets/projects/aheadguard/aheadguard-risk-high.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-risk-high.png" alt="AheadGuard AI high-risk trap detection verdict" class="chapter-media-img" loading="lazy" width="1418" height="862" decoding="async"></picture>
+                  </div>
+                </div>
+              </a>
+              <div class="chapter-scene-scrim scrim-bottom-left" aria-hidden="true"></div>
+              <div class="chapter-scene-top">
+                <span class="chapter-scene-index">01 / 05 · DIGITAL TRUST</span>
+                <span class="chapter-scene-status">LIVE · 2026</span>
               </div>
-              <h3 class="work-card-title">
-                <a href="work/aheadguard/index.html">AheadGuard AI</a>
-              </h3>
-              <p class="work-card-desc">
-                Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests before users commit.
-              </p>
-              <p class="work-card-contribution">
-                <strong>Engineering:</strong> SSRF preflight isolation, Zod claim extraction, read-only TinyFish SSE inspection, and deterministic 4-tier risk policy.
-              </p>
-              <div class="work-card-footer">
-                <span class="work-card-stack">Next.js 15 · React 19 · TypeScript · Neon PostgreSQL · TinyFish</span>
-                <div class="work-card-actions">
-                  <a href="work/aheadguard/index.html" class="work-action-primary">Case Study →</a>
-                  <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live ↗</a>
+              <div class="chapter-scene-overlay overlay-bottom-left">
+                <span class="chapter-scene-cat">AI · DIGITAL TRUST · CYBERSECURITY</span>
+                <h3 class="chapter-title">
+                  <a href="work/aheadguard/index.html">AheadGuard AI</a>
+                </h3>
+                <p class="chapter-desc">
+                  Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests before users commit.
+                </p>
+                <div class="chapter-stack-pills">
+                  <span>Next.js 15</span><span>React 19</span><span>TypeScript</span><span>Neon PostgreSQL</span><span>TinyFish</span>
+                </div>
+                <div class="chapter-actions">
+                  <a href="work/aheadguard/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
                   <a href="https://github.com/gokul1599/AheadGuard-Ai" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 02: VALTORA (Tall Editorial 5-Col) -->
-          <article class="work-gallery-card card-span-5 reveal" id="project-valtora" data-project="valtora">
-            <a href="work/valtora/index.html" class="work-media-link valtora-preview-frame" aria-label="Open VALTORA case study">
-              <picture><source srcset="assets/projects/valtora/valtora-cover.webp" type="image/webp"><img src="assets/projects/valtora/valtora-cover.png" alt="VALTORA AI Co-Founder startup strategy workspace" class="work-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
-              <span class="work-media-badge">02 · AI STRATEGY</span>
-            </a>
-            <div class="work-card-body">
-              <div class="work-card-meta-row">
-                <span class="work-card-cat">AI CO-FOUNDER · VENTURE STRATEGY</span>
-                <span class="work-card-status">LIVE · 2026</span>
+          <!-- CHAPTER 02: VALTORA (Venture Intelligence Network & Spatial Core, Top-Right Editorial Overlay) -->
+          <article class="work-chapter scene-valtora reveal" id="project-valtora" data-project="valtora">
+            <div class="chapter-scene">
+              <a href="work/valtora/index.html" class="chapter-scene-link valtora-preview-frame" aria-label="Open VALTORA case study">
+                <div class="chapter-art-stage art-valtora">
+                  <svg class="art-valtora-network" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <g class="valtora-core-orbit">
+                      <circle cx="620" cy="350" r="190" fill="none" stroke="rgba(213, 195, 165, 0.16)" stroke-width="1" stroke-dasharray="10 14"/>
+                      <circle cx="620" cy="350" r="265" fill="none" stroke="rgba(162, 196, 214, 0.12)" stroke-width="1" stroke-dasharray="4 10"/>
+                      <circle cx="810" cy="350" r="4" fill="rgba(213, 195, 165, 0.7)"/>
+                    </g>
+                    <path d="M 140 540 Q 380 340 620 350 T 1060 190" fill="none" stroke="rgba(213, 195, 165, 0.24)" stroke-width="1.2"/>
+                    <path d="M 220 180 Q 480 320 760 440 T 1080 560" fill="none" stroke="rgba(162, 196, 214, 0.18)" stroke-width="1"/>
+                    <circle cx="380" cy="340" r="4" fill="rgba(213, 195, 165, 0.55)"/>
+                    <circle cx="620" cy="350" r="5" fill="rgba(162, 196, 214, 0.65)"/>
+                    <circle cx="760" cy="440" r="3.5" fill="rgba(213, 195, 165, 0.45)"/>
+                  </svg>
+                  <div class="art-valtora-frame">
+                    <picture><source srcset="assets/projects/valtora/valtora-cover.webp" type="image/webp"><img src="assets/projects/valtora/valtora-cover.png" alt="VALTORA AI Co-Founder startup strategy workspace" class="chapter-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
+                  </div>
+                </div>
+              </a>
+              <div class="chapter-scene-scrim scrim-top-right" aria-hidden="true"></div>
+              <div class="chapter-scene-top">
+                <span class="chapter-scene-index">02 / 05 · VENTURE INTELLIGENCE</span>
+                <span class="chapter-scene-status">LIVE · 2026</span>
               </div>
-              <h3 class="work-card-title">
-                <a href="work/valtora/index.html">VALTORA</a>
-              </h3>
-              <p class="work-card-desc">
-                Analytical AI co-founder transforming raw startup ideas into structured 12-module venture blueprints covering validation, market sizing, and 90-day execution.
-              </p>
-              <p class="work-card-contribution">
-                <strong>Engineering:</strong> Adversarial prompt pipeline on Groq, Prisma 7 PostgreSQL persistence, and interactive Three.js venture workspace.
-              </p>
-              <div class="work-card-footer">
-                <span class="work-card-stack">Next.js 16 · React 19 · Groq · Prisma 7 · Three.js</span>
-                <div class="work-card-actions">
-                  <a href="work/valtora/index.html" class="work-action-primary">Case Study →</a>
-                  <a href="https://valtora-swart.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live ↗</a>
+              <div class="chapter-scene-overlay overlay-top-right">
+                <span class="chapter-scene-cat">AI CO-FOUNDER · VENTURE STRATEGY</span>
+                <h3 class="chapter-title chapter-title-italic">
+                  <a href="work/valtora/index.html">VALTORA</a>
+                </h3>
+                <p class="chapter-desc">
+                  Analytical AI co-founder transforming raw startup ideas into structured 12-module venture blueprints covering validation, market sizing, and 90-day execution.
+                </p>
+                <div class="chapter-stack-pills">
+                  <span>Next.js 16</span><span>React 19</span><span>Groq</span><span>Prisma 7</span><span>Three.js</span>
+                </div>
+                <div class="chapter-actions">
+                  <a href="work/valtora/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://valtora-swart.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
                   <a href="https://github.com/gokul1599/valtora" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 03: LIFEHUB (Medium 4-Col) -->
-          <article class="work-gallery-card card-span-4 reveal" id="project-lifehub" data-project="lifehub">
-            <a href="work/lifehub/index.html" class="work-media-link lifehub-preview-frame" aria-label="Open LifeHub case study">
-              <picture><source srcset="assets/projects/lifehub/lifehub-cover.webp" type="image/webp"><img src="assets/projects/lifehub/lifehub-cover.png" alt="LifeHub personal productivity operating system" class="work-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
-              <span class="work-media-badge">03 · PRODUCTIVITY OS</span>
-            </a>
-            <div class="work-card-body">
-              <div class="work-card-meta-row">
-                <span class="work-card-cat">PERSONAL OS · CLOUD SYNC</span>
-                <span class="work-card-status">LIVE · 2026</span>
+          <!-- CHAPTER 03: LIFEHUB (Calm Orbital Ecosystem & Architectural Monolith, Integrated Bottom Band) -->
+          <article class="work-chapter scene-lifehub reveal" id="project-lifehub" data-project="lifehub">
+            <div class="chapter-scene">
+              <a href="work/lifehub/index.html" class="chapter-scene-link lifehub-preview-frame" aria-label="Open LifeHub case study">
+                <div class="chapter-art-stage art-lifehub">
+                  <svg class="art-lifehub-orbits" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <g class="lifehub-orbit-outer">
+                      <ellipse cx="600" cy="310" rx="440" ry="180" fill="none" stroke="rgba(238, 217, 191, 0.20)" stroke-width="1" stroke-dasharray="14 10" transform="rotate(-8 600 310)"/>
+                      <circle cx="1032" cy="248" r="4.5" fill="rgba(238, 217, 191, 0.72)"/>
+                    </g>
+                    <g class="lifehub-orbit-inner">
+                      <ellipse cx="600" cy="310" rx="310" ry="126" fill="none" stroke="rgba(214, 222, 211, 0.24)" stroke-width="1" transform="rotate(10 600 310)"/>
+                      <circle cx="290" cy="332" r="4.5" fill="rgba(238, 217, 191, 0.65)"/>
+                      <circle cx="910" cy="288" r="4.5" fill="rgba(214, 222, 211, 0.65)"/>
+                    </g>
+                  </svg>
+                  <div class="art-lifehub-monolith">
+                    <picture><source srcset="assets/projects/lifehub/lifehub-cover.webp" type="image/webp"><img src="assets/projects/lifehub/lifehub-cover.png" alt="LifeHub personal productivity operating system" class="chapter-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
+                  </div>
+                </div>
+              </a>
+              <div class="chapter-scene-scrim scrim-bottom-band" aria-hidden="true"></div>
+              <div class="chapter-scene-top">
+                <span class="chapter-scene-index">03 / 05 · PERSONAL SYSTEMS</span>
+                <span class="chapter-scene-status">LIVE · 2026</span>
               </div>
-              <h3 class="work-card-title">
-                <a href="work/lifehub/index.html">LifeHub</a>
-              </h3>
-              <p class="work-card-desc">
-                Unified personal operating system consolidating habits, focus timers, tasks, and daily planning into one calm workspace.
-              </p>
-              <p class="work-card-contribution">
-                <strong>Engineering:</strong> Multi-module React 19 state architecture with Appwrite authentication and real-time cloud document sync.
-              </p>
-              <div class="work-card-footer">
-                <span class="work-card-stack">React 19 · Vite · Appwrite · Tailwind CSS</span>
-                <div class="work-card-actions">
-                  <a href="work/lifehub/index.html" class="work-action-primary">Case Study →</a>
-                  <a href="https://lifehub-sage.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live ↗</a>
-                  <a href="https://github.com/gokul1599/lifehub" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+              <div class="chapter-scene-overlay overlay-bottom-band">
+                <div class="chapter-band-main">
+                  <span class="chapter-scene-cat">PERSONAL OS · CLOUD SYNC</span>
+                  <h3 class="chapter-title">
+                    <a href="work/lifehub/index.html">LifeHub</a>
+                  </h3>
+                  <p class="chapter-desc">
+                    Unified personal operating system consolidating habits, focus timers, tasks, and daily planning into one calm workspace.
+                  </p>
+                </div>
+                <div class="chapter-band-meta">
+                  <div class="chapter-stack-pills">
+                    <span>React 19</span><span>Vite</span><span>Appwrite</span><span>Tailwind CSS</span>
+                  </div>
+                  <div class="chapter-actions">
+                    <a href="work/lifehub/index.html" class="work-action-primary">Explore Case Study →</a>
+                    <a href="https://lifehub-sage.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                    <a href="https://github.com/gokul1599/lifehub" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                  </div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 04: TELUGUVA (Medium 4-Col) -->
-          <article class="work-gallery-card card-span-4 reveal" id="project-teluguva" data-project="teluguva">
-            <a href="work/teluguva/index.html" class="work-media-link teluguva-preview-frame" aria-label="Open Teluguva case study">
-              <picture><source srcset="assets/projects/teluguva/teluguva-cover.webp" type="image/webp"><img src="assets/projects/teluguva/teluguva-cover.png" alt="Teluguva bilingual English-to-Telugu OCR and voice assistant" class="work-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
-              <span class="work-media-badge">04 · ACCESSIBILITY AI</span>
-            </a>
-            <div class="work-card-body">
-              <div class="work-card-meta-row">
-                <span class="work-card-cat">LANGUAGE AI · OCR · VOICE</span>
-                <span class="work-card-status">LIVE · 2026</span>
+          <!-- CHAPTER 04: TELUGUVA (Large-Scale Telugu Editorial Typography & Layered Document Surface) -->
+          <article class="work-chapter scene-teluguva reveal" id="project-teluguva" data-project="teluguva">
+            <div class="chapter-scene">
+              <a href="work/teluguva/index.html" class="chapter-scene-link teluguva-preview-frame" aria-label="Open Teluguva case study">
+                <div class="chapter-art-stage art-teluguva">
+                  <div class="art-teluguva-backdrop" aria-hidden="true">
+                    <svg class="art-teluguva-svg" viewBox="0 0 700 320" preserveAspectRatio="xMaxYMin meet">
+                      <text x="680" y="165" text-anchor="end" fill="rgba(238, 217, 191, 0.14)" font-size="148" font-weight="600" letter-spacing="-2">తెలుగు</text>
+                      <text x="680" y="218" text-anchor="end" fill="rgba(214, 222, 211, 0.22)" font-size="28" letter-spacing="3">అమ్మ · నమస్కారం</text>
+                    </svg>
+                  </div>
+                  <div class="art-teluguva-doc">
+                    <picture><source srcset="assets/projects/teluguva/teluguva-cover.webp" type="image/webp"><img src="assets/projects/teluguva/teluguva-cover.png" alt="Teluguva bilingual English-to-Telugu OCR and voice assistant" class="chapter-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
+                  </div>
+                </div>
+              </a>
+              <div class="chapter-scene-scrim scrim-bottom-right" aria-hidden="true"></div>
+              <div class="chapter-scene-top">
+                <span class="chapter-scene-index">04 / 05 · LANGUAGE INTELLIGENCE</span>
+                <span class="chapter-scene-status">LIVE · 2026</span>
               </div>
-              <h3 class="work-card-title">
-                <a href="work/teluguva/index.html">Teluguva</a>
-              </h3>
-              <p class="work-card-desc">
-                Bilingual English-to-Telugu translation, document OCR, and natural voice playback designed for parents and Telugu families.
-              </p>
-              <p class="work-card-contribution">
-                <strong>Engineering:</strong> Tesseract OCR extraction, simplified Telugu translation via Groq, and Web Speech synthesis.
-              </p>
-              <div class="work-card-footer">
-                <span class="work-card-stack">Next.js · Tesseract OCR · Groq · Web Speech</span>
-                <div class="work-card-actions">
-                  <a href="work/teluguva/index.html" class="work-action-primary">Case Study →</a>
-                  <a href="https://teluguva.vercel.app" target="_blank" rel="noopener noreferrer" class="work-action-link">Live ↗</a>
+              <div class="chapter-scene-overlay overlay-bottom-right">
+                <span class="chapter-script-glyph" aria-hidden="true">తెలుగు</span>
+                <span class="chapter-scene-cat">LANGUAGE AI · OCR · VOICE</span>
+                <h3 class="chapter-title">
+                  <a href="work/teluguva/index.html">Teluguva</a>
+                </h3>
+                <p class="chapter-desc">
+                  Bilingual English-to-Telugu translation, document OCR, and natural voice playback designed for parents and Telugu families.
+                </p>
+                <div class="chapter-stack-pills">
+                  <span>Next.js</span><span>Tesseract OCR</span><span>Groq</span><span>Web Speech</span>
+                </div>
+                <div class="chapter-actions">
+                  <a href="work/teluguva/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://teluguva.vercel.app" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
                   <a href="https://github.com/gokul1599/teluguva" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 05: DEVYATRA / TEMPLEORA (Medium 4-Col) -->
-          <article class="work-gallery-card card-span-4 reveal" id="project-devyatra" data-project="devyatra">
-            <a href="work/devyatra/index.html" class="work-media-link devyatra-preview-frame" aria-label="Open DevYatra / Templeora case study">
-              <picture><source srcset="assets/projects/devyatra/devyatra-cover.webp" type="image/webp"><img src="assets/projects/devyatra/devyatra-cover.png" alt="DevYatra / Templeora Indian sacred heritage atlas" class="work-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
-              <span class="work-media-badge">05 · GEOSPATIAL ATLAS</span>
-            </a>
-            <div class="work-card-body">
-              <div class="work-card-meta-row">
-                <span class="work-card-cat">GEOSPATIAL · HERITAGE ATLAS</span>
-                <span class="work-card-status">LIVE · 2026</span>
+          <!-- CHAPTER 05: DEVYATRA / TEMPLEORA (Monumental Temple Architecture + Topographic Route Contours) -->
+          <article class="work-chapter scene-devyatra reveal" id="project-devyatra" data-project="devyatra">
+            <div class="chapter-scene">
+              <a href="work/devyatra/index.html" class="chapter-scene-link devyatra-preview-frame" aria-label="Open DevYatra / Templeora case study">
+                <div class="chapter-art-stage art-devyatra">
+                  <div class="art-devyatra-photo">
+                    <picture><source srcset="assets/projects/devyatra/devyatra-cover.webp" type="image/webp"><img src="assets/projects/devyatra/devyatra-cover.png" alt="DevYatra / Templeora Indian sacred heritage atlas" class="chapter-media-img" loading="lazy" width="1280" height="860" decoding="async"></picture>
+                  </div>
+                  <svg class="art-devyatra-topo" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <path d="M -40 520 C 180 430 340 480 540 380 S 880 260 1240 310" fill="none" stroke="rgba(238, 217, 191, 0.28)" stroke-width="1.2" stroke-dasharray="6 6"/>
+                    <path d="M -40 580 C 200 500 390 540 610 440 S 940 330 1240 370" fill="none" stroke="rgba(238, 217, 191, 0.14)" stroke-width="1"/>
+                    <circle cx="540" cy="380" r="4.5" fill="rgba(238, 217, 191, 0.72)"/>
+                    <circle cx="880" cy="296" r="4" fill="rgba(238, 217, 191, 0.52)"/>
+                  </svg>
+                </div>
+              </a>
+              <div class="chapter-scene-scrim scrim-bottom-left" aria-hidden="true"></div>
+              <div class="chapter-scene-top">
+                <span class="chapter-scene-index">05 / 05 · GEOSPATIAL HERITAGE</span>
+                <span class="chapter-scene-status">LIVE · 2026</span>
               </div>
-              <h3 class="work-card-title">
-                <a href="work/devyatra/index.html">DevYatra / Templeora</a>
-              </h3>
-              <p class="work-card-desc">
-                Interactive geospatial atlas mapping Indian temples across 36 states &amp; UTs with historical context and pilgrimage route planning.
-              </p>
-              <p class="work-card-contribution">
-                <strong>Engineering:</strong> MapLibre GL vector mapping, Neon PostgreSQL provenance tagging, and context-scoped route planning.
-              </p>
-              <div class="work-card-footer">
-                <span class="work-card-stack">Next.js 16 · MapLibre GL · TypeScript · Tailwind</span>
-                <div class="work-card-actions">
-                  <a href="work/devyatra/index.html" class="work-action-primary">Case Study →</a>
-                  <a href="https://templeora.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live ↗</a>
+              <div class="chapter-scene-overlay overlay-bottom-left">
+                <span class="chapter-scene-cat">GEOSPATIAL · HERITAGE ATLAS</span>
+                <h3 class="chapter-title">
+                  <a href="work/devyatra/index.html">DevYatra / Templeora</a>
+                </h3>
+                <p class="chapter-desc">
+                  Interactive geospatial atlas mapping Indian temples across 36 states &amp; UTs with historical context and pilgrimage route planning.
+                </p>
+                <div class="chapter-stack-pills">
+                  <span>Next.js 16</span><span>MapLibre GL</span><span>TypeScript</span><span>Tailwind</span>
+                </div>
+                <div class="chapter-actions">
+                  <a href="work/devyatra/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://templeora.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
                   <a href="https://github.com/gokul1599/DEVYATRA" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
                 </div>
               </div>

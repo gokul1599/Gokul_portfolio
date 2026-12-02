@@ -11,7 +11,7 @@
 
   function initHeroSkyCanvas() {
     const canvas = document.getElementById('hero-sky-canvas');
-    if (!canvas) return;
+    if (!canvas || canvas.closest('.hero-sculptural-stage')) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 

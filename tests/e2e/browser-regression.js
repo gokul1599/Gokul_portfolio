@@ -313,62 +313,104 @@ server.listen(0, async () => {
     });
     results.interactions.toolsAndCrystalRemoval = toolsOk.result.value;
 
-    // Carousel interaction assertions
-    const carouselInitial = await send('Runtime.evaluate', {
+    // Vertical Immersive Chapters & Sculptural 3D Hero assertions (replaces horizontal carousel)
+    const verticalChaptersCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
-        const cards = Array.from(document.querySelectorAll('#hero-orbital-ring .orbital-card'));
-        const titles = cards.map(c => c.dataset.projectTitle);
-        const label = document.getElementById('carousel-active-label')?.textContent || '';
-        return { count: cards.length, titles, label };
+        const ids = ['project-aheadguard', 'project-valtora', 'project-lifehub', 'project-teluguva', 'project-devyatra'];
+        const els = ids.map((id) => document.getElementById(id));
+        const rects = els.map((el) => (el ? el.getBoundingClientRect() : null));
+        const strictlyVertical = rects.every((r, idx) => r && r.height > 250 && (idx === 0 || r.top > rects[idx - 1].bottom - 10));
+        const noCarousel = document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 0;
+        const noSideBySideGrid = !document.querySelector('.work-asymmetric-grid');
+        const hasSculpturalHero = Boolean(document.querySelector('.hero-sculptural-stage #hero-sky-canvas') && document.getElementById('living-environment-canvas'));
+        const noSplitGrid = !document.querySelector('.chapter-grid, .chapter-panoramic-foot');
+        const distinctLayouts = [
+          'scene-aheadguard',
+          'scene-valtora',
+          'scene-lifehub',
+          'scene-teluguva',
+          'scene-devyatra'
+        ].every((cls, idx) => Boolean(els[idx]?.classList.contains(cls)));
+        const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="work/"]')) && Boolean(el?.querySelector('a[href*="github.com"]')));
+        return { count: els.filter(Boolean).length, strictlyVertical, noCarousel, noSideBySideGrid, noSplitGrid, hasSculpturalHero, distinctLayouts, linksOk };
       })()`
     });
 
-    await send('Runtime.evaluate', { expression: `document.getElementById('carousel-next-btn').click();` });
-    await new Promise((r) => setTimeout(r, 350));
-    const afterNext = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
-    });
-
-    await send('Runtime.evaluate', { expression: `document.getElementById('carousel-prev-btn').click();` });
-    await new Promise((r) => setTimeout(r, 350));
-    const afterPrev = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
-    });
-
-    await send('Runtime.evaluate', { expression: `document.querySelectorAll('#carousel-dots .carousel-dot')[3].click();` });
-    await new Promise((r) => setTimeout(r, 350));
-    const afterDot4 = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
-    });
-
+    // Scroll to DevYatra chapter and verify living environment chapter pill updates & continuous 3D rotation
     await send('Runtime.evaluate', {
-      expression: `document.querySelector('.avi-hero-stage').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));`
+      expression: `document.getElementById('project-devyatra').scrollIntoView({ behavior: 'instant', block: 'center' });`
     });
     await new Promise((r) => setTimeout(r, 350));
-    const afterKey = await send('Runtime.evaluate', {
+    const rotStart = (await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `document.getElementById('carousel-active-label')?.textContent || ''`
-    });
-
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        const ring = document.getElementById('hero-orbital-ring');
-        ring.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, bubbles: true }));
-        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 240, bubbles: true }));
-        window.dispatchEvent(new PointerEvent('pointerup', { clientX: 240, bubbles: true }));
-      })()`
-    });
-    await new Promise((r) => setTimeout(r, 350));
-    const afterDrag = await send('Runtime.evaluate', {
+      expression: `({
+        activeAngle: document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '',
+        offscreenAngle: document.getElementById('project-aheadguard')?.style.getPropertyValue('--rot-angle') || ''
+      })`
+    })).result.value;
+    await new Promise((r) => setTimeout(r, 420));
+    const rotEnd = (await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `({ url: location.pathname, label: document.getElementById('carousel-active-label')?.textContent || '' })`
-    });
+      expression: `({
+        activeAngle: document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '',
+        offscreenAngle: document.getElementById('project-aheadguard')?.style.getPropertyValue('--rot-angle') || '',
+        overlayTransform: getComputedStyle(document.querySelector('#project-devyatra .chapter-scene-overlay')).transform
+      })`
+    })).result.value;
+    const chapterScrollLabel = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `document.getElementById('scroll-chapter-text')?.textContent || ''`
+    })).result.value;
 
-    // Verify hand gesture recognition has been completely removed
+    // Read Mode rotation pause check
+    await send('Runtime.evaluate', { expression: `document.getElementById('mode-toggle-btn')?.click();` });
+    await new Promise((r) => setTimeout(r, 120));
+    const readModeRotationCleared = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '') === ''`
+    })).result.value;
+    await send('Runtime.evaluate', { expression: `document.getElementById('mode-toggle-btn')?.click();` });
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Reduced motion check
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await new Promise((r) => setTimeout(r, 200));
+    const reducedMotionOk = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => ({
+        chaptersVisible: document.querySelectorAll('.work-chapter').length === 5,
+        pillHidden: getComputedStyle(document.getElementById('scroll-chapter-pill')).display === 'none',
+        rotationCleared: (document.getElementById('project-devyatra')?.style.getPropertyValue('--rot-angle') || '') === ''
+      }))()`
+    })).result.value;
+    await send('Emulation.setEmulatedMedia', { features: [] });
+    await send('Runtime.evaluate', { expression: `window.scrollTo({ top: 0, behavior: 'instant' });` });
+    await new Promise((r) => setTimeout(r, 80));
+
+    const rotationOk =
+      Boolean(rotStart.activeAngle) &&
+      Boolean(rotEnd.activeAngle) &&
+      rotStart.activeAngle !== rotEnd.activeAngle &&
+      rotStart.offscreenAngle === rotEnd.offscreenAngle &&
+      (rotEnd.overlayTransform === 'none' || /^matrix\(1,\s*0,\s*0,\s*1,/.test(rotEnd.overlayTransform)) &&
+      readModeRotationCleared &&
+      reducedMotionOk.rotationCleared;
+
+    const vc = verticalChaptersCheck.result.value;
+    const chaptersPassed = vc.count === 5 && vc.strictlyVertical && vc.noCarousel && vc.noSideBySideGrid && vc.noSplitGrid && vc.hasSculpturalHero && vc.distinctLayouts && vc.linksOk && rotationOk && reducedMotionOk.chaptersVisible && reducedMotionOk.pillHidden;
+    if (!chaptersPassed) process.exitCode = 1;
+
+    results.interactions.verticalChapters = {
+      passed: chaptersPassed,
+      ...vc,
+      rotationOk,
+      rotStart,
+      rotEnd,
+      readModeRotationCleared,
+      chapterScrollLabel,
+      reducedMotionOk
+    };
     const gestureRemovedCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => ({
@@ -384,110 +426,6 @@ server.listen(0, async () => {
       throw new Error('Hand gesture remnants detected: ' + JSON.stringify(gr));
     }
 
-    // Reduced motion check
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await new Promise((r) => setTimeout(r, 200));
-    const reducedMotionOk = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => ({
-        cardsVisible: document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 5,
-        controlsVisible: Boolean(document.getElementById('carousel-next-btn')),
-        autoplayDisabledInReducedMotion: !window.gokulHeroCarousel.getState().canAutoplay
-      }))()`
-    });
-    await send('Emulation.setEmulatedMedia', { features: [] });
-
-    // Autoplay lifecycle verification (initial state, pause/resume, hover, focus, 5-project loop, mobile scroll)
-    const autoplayStateInitial = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        window.gokulHeroCarousel.goTo(0);
-        window.gokulHeroCarousel.resume();
-        const st = window.gokulHeroCarousel.getState();
-        return {
-          startsAtAheadGuard: st.activeTitle === 'AheadGuard AI',
-          autoplayActive: st.isAutoplayActive && !st.userPaused
-        };
-      })()`
-    });
-
-    const autoplayControlsCheck = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = document.getElementById('carousel-autoplay-btn');
-        const stage = document.querySelector('.avi-hero-stage');
-        btn.click();
-        const pausedState = window.gokulHeroCarousel.getState();
-        const pausedAria = btn.getAttribute('aria-pressed');
-        btn.click();
-        const resumedState = window.gokulHeroCarousel.getState();
-
-        stage.dispatchEvent(new Event('pointerenter'));
-        const hoverPaused = !window.gokulHeroCarousel.getState().canAutoplay;
-        stage.dispatchEvent(new Event('pointerleave'));
-        const hoverResumed = window.gokulHeroCarousel.getState().canAutoplay;
-
-        stage.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-        const focusPaused = !window.gokulHeroCarousel.getState().canAutoplay;
-        stage.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
-        const focusResumed = window.gokulHeroCarousel.getState().canAutoplay;
-
-        // Verify 5-project sequence + wrap-around to AheadGuard AI
-        const sequence = [];
-        window.gokulHeroCarousel.goTo(0);
-        for (let i = 0; i < 6; i++) {
-          sequence.push(window.gokulHeroCarousel.getState().activeTitle);
-          window.gokulHeroCarousel.next();
-        }
-
-        return {
-          pausedWorked: pausedState.userPaused && !pausedState.isAutoplayActive && pausedAria === 'true',
-          resumedWorked: !resumedState.userPaused && resumedState.isAutoplayActive,
-          hoverPaused,
-          hoverResumed,
-          focusPaused,
-          focusResumed,
-          sequence
-        };
-      })()`
-    });
-
-    // Mobile horizontal scroll movement check at 390x844
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    await new Promise((r) => setTimeout(r, 250));
-    const mobileScrollCheck = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const ring = document.getElementById('hero-orbital-ring');
-        window.gokulHeroCarousel.goTo(0);
-        const beforeLeft = ring.scrollLeft;
-        window.gokulHeroCarousel.next();
-        return { beforeLeft, targetTitle: window.gokulHeroCarousel.getState().activeTitle };
-      })()`
-    });
-    await new Promise((r) => setTimeout(r, 450));
-    const mobileAfterLeft = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `document.getElementById('hero-orbital-ring').scrollLeft`
-    });
-    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-
-    results.interactions.carousel = {
-      initial: carouselInitial.result.value,
-      afterNext: afterNext.result.value,
-      afterPrev: afterPrev.result.value,
-      afterDot4: afterDot4.result.value,
-      afterKey: afterKey.result.value,
-      afterDrag: afterDrag.result.value,
-      reducedMotionOk: reducedMotionOk.result.value,
-      autoplayInitial: autoplayStateInitial.result.value,
-      autoplayControls: autoplayControlsCheck.result.value,
-      mobileScrollAutoplay: {
-        ...mobileScrollCheck.result.value,
-        afterLeft: mobileAfterLeft.result.value,
-        movedHorizontally: mobileAfterLeft.result.value > mobileScrollCheck.result.value.beforeLeft
-      }
-    };
     results.interactions.gestureRemoved = gestureRemovedCheck.result.value;
 
     await send('Runtime.evaluate', {
