@@ -127,6 +127,116 @@ server.listen(0, async () => {
 
     const results = { viewports: [], routes: [], interactions: {}, consoleErrors: [] };
 
+    // 0. Cinematic 3-Scene Intro Sequence Verification
+    const waitForEval = async (expr, timeoutMs = 6000) => {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        const res = await send('Runtime.evaluate', { returnByValue: true, expression: expr });
+        if (res.result && res.result.value) return res.result.value;
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      return null;
+    };
+
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: `${baseUrl}/` });
+    await waitForEval(`document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active')`);
+    const s1Snap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        introActive: document.documentElement.classList.contains('intro-active'),
+        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
+        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
+        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
+        sceneCount: document.querySelectorAll('[data-intro-scene]').length,
+        hasGokulBrandScene: Boolean(document.querySelector('[data-intro-scene]') && /gokul labs/i.test(document.getElementById('cinematic-intro')?.innerText || ''))
+      })`
+    });
+    await waitForEval(`document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active')`);
+    const s2Snap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
+        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
+        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')
+      })`
+    });
+    await waitForEval(`document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')`);
+    const s3Snap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
+        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
+        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')
+      })`
+    });
+    await waitForEval(`!document.documentElement.classList.contains('intro-active')`);
+    const postIntroSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        introActive: document.documentElement.classList.contains('intro-active'),
+        seenFlag: sessionStorage.getItem('gokul_intro_seen')
+      })`
+    });
+
+    // Revisit in same session should NOT replay
+    await send('Page.navigate', { url: `${baseUrl}/` });
+    await waitForEval(`document.readyState === 'complete'`);
+    const revisitSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({ introActive: document.documentElement.classList.contains('intro-active') })`
+    });
+
+    // Clear sessionStorage and test Skip Intro button
+    await send('Runtime.evaluate', { expression: `sessionStorage.removeItem('gokul_intro_seen')` });
+    await send('Page.navigate', { url: `${baseUrl}/` });
+    await waitForEval(`Boolean(document.getElementById('cinematic-intro-skip'))`);
+    await send('Runtime.evaluate', { expression: `document.getElementById('cinematic-intro-skip')?.click()` });
+    await new Promise((r) => setTimeout(r, 80));
+    const skipSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        introActive: document.documentElement.classList.contains('intro-active'),
+        seenFlag: sessionStorage.getItem('gokul_intro_seen'),
+        overflowY: getComputedStyle(document.body).overflowY
+      })`
+    });
+
+    // Clear sessionStorage and test prefers-reduced-motion bypass
+    await send('Runtime.evaluate', { expression: `sessionStorage.removeItem('gokul_intro_seen')` });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await send('Page.navigate', { url: `${baseUrl}/` });
+    await waitForEval(`document.readyState === 'complete'`);
+    const reducedIntroSnap = await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({ introActive: document.documentElement.classList.contains('intro-active') })`
+    });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: '' }] });
+    await send('Runtime.evaluate', { expression: `sessionStorage.setItem('gokul_intro_seen', '1')` });
+
+    const introOk =
+      s1Snap.result.value.introActive === true &&
+      s1Snap.result.value.s1 === true && s1Snap.result.value.s2 === false && s1Snap.result.value.s3 === false &&
+      s1Snap.result.value.sceneCount === 3 && s1Snap.result.value.hasGokulBrandScene === false &&
+      s2Snap.result.value.s1 === false && s2Snap.result.value.s2 === true && s2Snap.result.value.s3 === false &&
+      s3Snap.result.value.s1 === false && s3Snap.result.value.s2 === false && s3Snap.result.value.s3 === true &&
+      postIntroSnap.result.value.introActive === false && postIntroSnap.result.value.seenFlag === '1' &&
+      revisitSnap.result.value.introActive === false &&
+      skipSnap.result.value.introActive === false && skipSnap.result.value.seenFlag === '1' && skipSnap.result.value.overflowY !== 'hidden' &&
+      reducedIntroSnap.result.value.introActive === false;
+
+    results.interactions.cinematicIntro = {
+      passed: introOk,
+      s1: s1Snap.result.value,
+      s2: s2Snap.result.value,
+      s3: s3Snap.result.value,
+      postIntro: postIntroSnap.result.value,
+      revisit: revisitSnap.result.value,
+      skip: skipSnap.result.value,
+      reducedMotion: reducedIntroSnap.result.value
+    };
+    if (!introOk) process.exitCode = 1;
+
     for (const vp of viewports) {
       await send('Emulation.setDeviceMetricsOverride', {
         width: vp.width,

@@ -53,6 +53,15 @@
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="gesture.css">
   <link rel="stylesheet" href="redesign.css">
+  <link rel="stylesheet" href="intro.css">
+  <script>
+    try {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          window.sessionStorage.getItem('gokul_intro_seen') !== '1') {
+        document.documentElement.classList.add('intro-active');
+      }
+    } catch (e) {}
+  </script>
 
   <!-- Structured Data / JSON-LD -->
   <script type="application/ld+json">
@@ -138,6 +147,50 @@
   </script>
 </head>
 <body class="theme-editorial">
+  <!-- Cinematic 3-Scene Typographic Portfolio Introduction -->
+  <div id="cinematic-intro" class="cinematic-intro" role="region" aria-label="Portfolio Introduction" aria-hidden="true">
+    <div class="intro-ambient" aria-hidden="true"></div>
+    <div class="intro-stage">
+      <div class="intro-scene intro-scene-1" data-intro-scene="1">
+        <p class="intro-heading-1">
+          <span class="intro-line-mask"><span class="intro-word">WELCOME</span></span>
+          <span class="intro-line-mask"><span class="intro-word">TO</span></span>
+        </p>
+        <span class="intro-rule" aria-hidden="true"></span>
+      </div>
+
+      <div class="intro-scene intro-scene-2" data-intro-scene="2">
+        <p class="intro-heading-2">
+          <span class="intro-line-mask"><span class="intro-word">MY</span></span>
+          <span class="intro-line-mask"><span class="intro-word intro-word-italic">PORTFOLIO</span></span>
+        </p>
+      </div>
+
+      <div class="intro-scene intro-scene-3" data-intro-scene="3">
+        <p class="intro-philosophy">
+          <span class="intro-phil-word" data-step="1">BUILD</span>
+          <span class="intro-phil-arrow" data-step="2" aria-hidden="true">
+            <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 8h30M25 2l7 6-7 6"/>
+            </svg>
+          </span>
+          <span class="intro-phil-word" data-step="3">LEARN</span>
+          <span class="intro-phil-arrow" data-step="4" aria-hidden="true">
+            <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 8h30M25 2l7 6-7 6"/>
+            </svg>
+          </span>
+          <span class="intro-phil-word intro-word-sage" data-step="5">REPEAT</span>
+        </p>
+      </div>
+    </div>
+
+    <button type="button" id="cinematic-intro-skip" class="intro-skip-btn" aria-label="Skip introduction">
+      <span>SKIP INTRO</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+  <script src="intro.js"></script>
   <!-- Skip Link for Accessibility -->
   <a href="#main-content" class="skip-link">Skip to main content</a>
 

@@ -23,18 +23,26 @@
     { sel: '.hero-cta-group', y: isMobile ? 6 : 8, scale: 1, op: 0.84, dur: isMobile ? 340 : 460, delay: isMobile ? 95 : 180 }
   ];
 
-  heroSequence.forEach(({ sel, y, scale, op, dur, delay }) => {
-    const el = document.querySelector(sel);
-    if (!el) return;
-    play(
-      el,
-      [
-        { opacity: op, transform: `translateY(${y}px) scale(${scale})` },
-        { opacity: 1, transform: 'translateY(0) scale(1)' }
-      ],
-      { duration: dur, delay, easing: EASE, fill: 'backwards' }
-    );
-  });
+  function runHeroEntrance() {
+    heroSequence.forEach(({ sel, y, scale, op, dur, delay }) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      play(
+        el,
+        [
+          { opacity: op, transform: `translateY(${y}px) scale(${scale})` },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ],
+        { duration: dur, delay, easing: EASE, fill: 'backwards' }
+      );
+    });
+  }
+
+  if (document.documentElement.classList.contains('intro-active')) {
+    window.addEventListener('gokul:intro-complete', runHeroEntrance, { once: true });
+  } else {
+    runHeroEntrance();
+  }
 
   // 2. Scroll-Triggered Editorial Section & Staggered Card Reveals
   if ('IntersectionObserver' in window) {
