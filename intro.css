@@ -107,7 +107,30 @@ html.intro-active .cinematic-intro {
   text-align: center;
 }
 
+.intro-stage-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(640px, 90vw);
+  height: min(320px, 46vh);
+  transform: translate(-50%, -50%) scale(0.86);
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(238, 217, 191, 0.55) 0%, rgba(214, 222, 211, 0.22) 48%, transparent 74%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.cinematic-intro.curtains-open .intro-stage-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
 .intro-scene {
+  position: relative;
+  z-index: 1;
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
@@ -116,7 +139,7 @@ html.intro-active .cinematic-intro {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  will-change: opacity, transform;
+  will-change: opacity, transform, filter;
 }
 
 .intro-scene.is-active {
@@ -124,17 +147,23 @@ html.intro-active .cinematic-intro {
   visibility: visible;
 }
 
-.intro-line-mask {
+.intro-line-mask,
+.intro-char-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: baseline;
-  padding: 0.06em 0.05em 0.14em;
-  margin-bottom: -0.14em;
+  padding: 0.08em 0.03em 0.16em;
+  margin-bottom: -0.16em;
 }
 
-.intro-word {
+.intro-char-mask {
+  padding-inline: 0.015em;
+}
+
+.intro-word,
+.intro-char {
   display: inline-block;
-  transform: translateY(112%);
+  transform: translateY(115%);
   opacity: 0;
   will-change: transform, opacity, filter;
 }
@@ -155,18 +184,27 @@ html.intro-active .cinematic-intro {
   gap: 0.36em;
 }
 
+.intro-word-welcome {
+  display: inline-flex;
+  align-items: baseline;
+}
+
 .intro-word-to {
   font-size: 0.58em;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.26em;
   color: var(--ink-secondary, #3D3D3D);
 }
 
-.intro-scene-1.is-active .intro-word-welcome {
-  animation: introMaskUp 660ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+.intro-scene-1.is-active .intro-word-welcome .intro-char {
+  animation: introCharRise 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--char-i, 0) * 34ms) forwards;
+}
+
+.intro-scene-1.is-active .intro-heading-1 {
+  animation: introTrackingSettle1 860ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
 }
 
 .intro-scene-1.is-active .intro-word-to {
-  animation: introMaskUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 95ms forwards;
+  animation: introWordDepth 620ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
 }
 
 .intro-rule {
@@ -174,18 +212,18 @@ html.intro-active .cinematic-intro {
   width: clamp(110px, 16vw, 190px);
   height: 1.5px;
   margin-top: 22px;
-  background: var(--accent-sage, #4B604F);
+  background: linear-gradient(90deg, transparent 0%, var(--accent-sage, #4B604F) 22%, var(--accent-sage, #4B604F) 78%, transparent 100%);
   transform: scaleX(0);
   transform-origin: center;
   will-change: transform, opacity;
 }
 
 .intro-scene-1.is-active .intro-rule {
-  animation: introRuleExpand 520ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
+  animation: introRuleExpand 560ms cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
 }
 
 .intro-scene-1.is-exiting {
-  animation: introSceneExit 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introSceneExit 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Scene 02 — MY PORTFOLIO */
@@ -213,16 +251,23 @@ html.intro-active .cinematic-intro {
 }
 
 .intro-word-portfolio {
+  display: inline-flex;
+  align-items: baseline;
   font-style: italic;
 }
 
-.intro-scene-2.is-active .intro-word-my {
-  animation: introMaskUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+.intro-char-serif {
+  font-style: italic;
+  transform: translateY(118%) skewY(3deg) scale(1.04);
+  filter: blur(5px);
 }
 
-.intro-scene-2.is-active .intro-word-portfolio {
-  filter: blur(5px);
-  animation: introTitleReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+.intro-scene-2.is-active .intro-word-my {
+  animation: introWordDepth 620ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+}
+
+.intro-scene-2.is-active .intro-word-portfolio .intro-char-serif {
+  animation: introSerifCharReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--char-i, 0) * 32ms) forwards;
 }
 
 .intro-rule-2 {
@@ -231,11 +276,11 @@ html.intro-active .cinematic-intro {
 }
 
 .intro-scene-2.is-active .intro-rule-2 {
-  animation: introRuleExpand 560ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+  animation: introRuleExpand 580ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards;
 }
 
 .intro-scene-2.is-exiting {
-  animation: introSceneExit 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introSceneExit 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Scene 03 — BUILD -> LEARN -> REPEAT */
@@ -257,8 +302,13 @@ html.intro-active .cinematic-intro {
 .intro-phil-word {
   display: inline-block;
   opacity: 0;
-  transform: translateY(108%);
-  will-change: transform, opacity;
+  transform: translateY(112%);
+  filter: blur(3px);
+  will-change: transform, opacity, filter;
+}
+
+.intro-phil-sage-wrap {
+  position: relative;
 }
 
 .intro-word-sage {
@@ -268,6 +318,18 @@ html.intro-active .cinematic-intro {
   font-size: 1.24em;
   letter-spacing: 0.03em;
   color: var(--accent-sage, #4B604F);
+}
+
+.intro-phil-underline {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0.06em;
+  height: 1.5px;
+  background: var(--accent-sage, #4B604F);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.72;
 }
 
 .intro-phil-arrow {
@@ -294,7 +356,7 @@ html.intro-active .cinematic-intro {
 }
 
 .intro-scene-3.is-active .intro-phil-word[data-step="1"] {
-  animation: introMaskUp 440ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+  animation: introWordDepth 480ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="2"] {
   animation: introArrowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards;
@@ -303,7 +365,7 @@ html.intro-active .cinematic-intro {
   animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-word[data-step="3"] {
-  animation: introMaskUp 440ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
+  animation: introWordDepth 480ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-arrow[data-step="4"] {
   animation: introArrowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 410ms forwards;
@@ -312,7 +374,10 @@ html.intro-active .cinematic-intro {
   animation: introArrowDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 410ms forwards;
 }
 .intro-scene-3.is-active .intro-phil-word[data-step="5"] {
-  animation: introMaskUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
+  animation: introWordDepth 520ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
+}
+.intro-scene-3.is-active .intro-phil-underline {
+  animation: introRuleExpand 440ms cubic-bezier(0.22, 1, 0.36, 1) 720ms forwards;
 }
 
 .intro-scene-3.is-exiting {
@@ -353,14 +418,24 @@ html.intro-active .cinematic-intro {
 }
 
 /* Keyframes */
-@keyframes introMaskUp {
-  0% { transform: translateY(112%); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+@keyframes introCharRise {
+  0% { transform: translateY(115%); opacity: 0; filter: blur(4px); }
+  100% { transform: translateY(0); opacity: 1; filter: blur(0); }
 }
 
-@keyframes introTitleReveal {
-  0% { transform: translateY(108%); opacity: 0; filter: blur(5px); }
+@keyframes introTrackingSettle1 {
+  0% { letter-spacing: 0.22em; }
+  100% { letter-spacing: 0.14em; }
+}
+
+@keyframes introWordDepth {
+  0% { transform: translateY(112%); opacity: 0; filter: blur(4px); }
   100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+
+@keyframes introSerifCharReveal {
+  0% { transform: translateY(118%) skewY(3deg) scale(1.04); opacity: 0; filter: blur(5px); }
+  100% { transform: translateY(0) skewY(0deg) scale(1); opacity: 1; filter: blur(0); }
 }
 
 @keyframes introRuleExpand {
@@ -379,8 +454,8 @@ html.intro-active .cinematic-intro {
 }
 
 @keyframes introSceneExit {
-  0% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-14px); }
+  0% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-16px); filter: blur(3px); }
 }
 
 /* Mobile Composition */

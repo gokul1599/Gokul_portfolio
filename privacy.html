@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy &amp; AI Transparency — GOKUL LABS</title>
-  <meta name="description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
-  <link rel="canonical" href="https://gokul-labs.vercel.app/privacy.html">
+  <meta name="description" content="How GOKUL LABS handles AI assistant requests, browser permissions, and local storage preferences.">
+  <link rel="canonical" href="https://gokul-labs.vercel.app/privacy">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://gokul-labs.vercel.app/privacy.html">
+  <meta property="og:url" content="https://gokul-labs.vercel.app/privacy">
   <meta property="og:title" content="Privacy &amp; AI Transparency — GOKUL LABS">
-  <meta property="og:description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
+  <meta property="og:description" content="How GOKUL LABS handles AI assistant requests, browser permissions, and local storage preferences.">
   <meta property="og:site_name" content="GOKUL LABS">
   <meta property="og:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy &amp; AI Transparency — GOKUL LABS">
-  <meta name="twitter:description" content="How GOKUL LABS handles optional camera-based hand gestures, AI assistant requests, and local browser preferences.">
+  <meta name="twitter:description" content="How GOKUL LABS handles AI assistant requests, browser permissions, and local storage preferences.">
   <meta name="twitter:image" content="https://gokul-labs.vercel.app/assets/og/gokul-labs-social.png">
   <meta name="theme-color" content="#F3F3F1">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -146,15 +146,14 @@
     <div class="kicker">TRANSPARENCY &amp; DATA HANDLING</div>
     <h1>Privacy &amp; AI Transparency</h1>
     <p class="lead">
-      A plain-language summary of how optional camera gestures, the developer terminal AI assistant, and browser preferences behave in this portfolio.
+      A plain-language summary of how GOKUL LABS handles hardware permissions, the developer terminal AI assistant, and local browser preferences.
     </p>
 
-    <section aria-labelledby="camera-heading">
-      <h2 id="camera-heading">1. Optional Camera Gesture Navigation</h2>
+    <section aria-labelledby="permissions-heading">
+      <h2 id="permissions-heading">1. Zero Camera, Microphone, or Location Access</h2>
       <ul>
-        <li><strong>Explicit consent required:</strong> Camera access never starts automatically. It only activates after you open Tools → Gesture and click <em>Enable Gesture Control</em>.</li>
-        <li><strong>Local-only frame processing:</strong> Video frames are processed in your browser memory using MediaPipe Hands (model scripts are fetched from the jsDelivr CDN only after consent). No camera frames or images are uploaded to any server.</li>
-        <li><strong>Instant shutdown:</strong> Click <code>STOP CAMERA</code>, press <code>ESC</code>, switch tabs, or leave the page to immediately stop all media tracks and tracking loops.</li>
+        <li><strong>No device sensors requested:</strong> This portfolio does not request webcam, microphone, or geolocation permissions.</li>
+        <li><strong>Strict policy enforcement:</strong> Production HTTP headers enforce <code>Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()</code>.</li>
       </ul>
     </section>
 

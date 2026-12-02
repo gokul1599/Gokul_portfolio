@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
+const { resolveChromePath } = require('../lib/resolve-chrome');
 const assistantHandler = require('../../api/assistant.js');
 
 const rootDir = path.resolve(__dirname, '..', '..');
@@ -96,8 +97,9 @@ server.listen(0, async () => {
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-e2e-'));
-  const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  const chromePath = resolveChromePath();
   const chrome = spawn(chromePath, [
+    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--headless=new',
     '--disable-gpu',
     '--remote-debugging-port=9241',
@@ -366,171 +368,21 @@ server.listen(0, async () => {
       expression: `({ url: location.pathname, label: document.getElementById('carousel-active-label')?.textContent || '' })`
     });
 
-    // Reset carousel to 01 before gesture fixture tests
-    await send('Runtime.evaluate', { expression: `window.gokulHeroCarousel.goTo(0);` });
-    await new Promise((r) => setTimeout(r, 350));
-
-    // Gesture landmark fixture verification (cursor, pinch hysteresis, swipe L/R, hand loss)
-    const gestureFixtureResult = await send('Runtime.evaluate', {
+    // Verify hand gesture recognition has been completely removed
+    const gestureRemovedCheck = await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `(() => {
-        function makeHand(wristX, indexX, indexY, thumbX, thumbY) {
-          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.6 }));
-          pts[0] = { x: wristX, y: 0.65 };
-          pts[9] = { x: wristX, y: 0.45 }; // palmSize = 0.20
-          pts[4] = { x: thumbX, y: thumbY };
-          pts[8] = { x: indexX, y: indexY };
-          return pts;
-        }
-        let t = 10000;
-        const r1 = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.45, 0.4), t);
-        const r2Pinch = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.32, 0.4), t + 50);
-        const r3Hold = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.32, 0.4), t + 100);
-        const r4Release = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.48, 0.4), t + 600);
-        const r5PinchAgain = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.31, 0.4), t + 700);
-        const r6Unpinch = window.__gokulInterpretGestureLandmarks(makeHand(0.5, 0.3, 0.4, 0.48, 0.4), t + 1200);
-
-        // Swipe Left: mirrored wrist moves left => raw wrist.x increases from 0.35 to 0.60 (mirrored 0.65 -> 0.40 = -0.25)
-        window.__gokulInterpretGestureLandmarks(makeHand(0.35, 0.35, 0.4, 0.50, 0.4), t + 1300);
-        const rSwipeLeft = window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 1520);
-        const labelAfterSwipeLeft = document.getElementById('carousel-active-label')?.textContent || '';
-
-        // Stabilize neutral frames, then Swipe Right: raw wrist.x decreases from 0.60 to 0.35 (mirrored 0.40 -> 0.65 = +0.25)
-        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2600);
-        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2650);
-        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2700);
-        window.__gokulInterpretGestureLandmarks(makeHand(0.60, 0.60, 0.4, 0.75, 0.4), t + 2750);
-        const rSwipeRight = window.__gokulInterpretGestureLandmarks(makeHand(0.35, 0.35, 0.4, 0.50, 0.4), t + 2950);
-        const labelAfterSwipeRight = document.getElementById('carousel-active-label')?.textContent || '';
-
-        const rLost = window.__gokulInterpretGestureLandmarks(null, t + 3100);
-        const cursorVisibleAfterLoss = document.getElementById('gesture-virtual-cursor').classList.contains('is-visible');
-
-        // Two-finger scroll landmark fixture tests
-        function makeScrollHand(wristX, wristY, midY, thumbNearIndex = false) {
-          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: wristY }));
-          pts[0] = { x: wristX, y: wristY };
-          pts[9] = { x: wristX, y: wristY - 0.16 }; // palmSize >= 0.16
-          // Index extended (PIP=6 closer to wrist than TIP=8)
-          pts[6] = { x: wristX - 0.02, y: wristY - 0.14 };
-          pts[8] = { x: wristX - 0.02, y: midY };
-          // Middle extended (PIP=10 closer to wrist than TIP=12)
-          pts[10] = { x: wristX + 0.02, y: wristY - 0.14 };
-          pts[12] = { x: wristX + 0.02, y: midY };
-          // Ring & Pinky curled (TIP closer to wrist than PIP)
-          pts[14] = { x: wristX + 0.05, y: wristY - 0.12 };
-          pts[16] = { x: wristX + 0.05, y: wristY - 0.07 };
-          pts[18] = { x: wristX + 0.08, y: wristY - 0.10 };
-          pts[20] = { x: wristX + 0.08, y: wristY - 0.06 };
-          // Thumb relaxed (or near index to test conflict prevention)
-          pts[4] = thumbNearIndex ? { x: wristX - 0.02, y: midY + 0.01 } : { x: wristX - 0.10, y: wristY - 0.12 };
-          return pts;
-        }
-
-        window.scrollTo(0, 0);
-        const s0 = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.50, 0.70, 0.42), t + 3500);
-        const hudOnEnter = document.getElementById('gesture-readout-text')?.textContent || '';
-        const indicatorVisible = document.getElementById('gesture-scroll-indicator')?.style.display !== 'none';
-
-        // Hand moves UP (midY: 0.42 -> 0.25) while wrist shifts horizontally & thumb nears index
-        const sUp = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.30, 0.53, 0.25, true), t + 3700);
-        const hudScrollDown = document.getElementById('gesture-readout-text')?.textContent || '';
-
-        return {
-          handDetected: r1.handDetected,
-          firstPinchClicked: r2Pinch.clicked,
-          holdDidNotReclick: !r3Hold.clicked,
-          released: !r4Release.pinching,
-          secondPinchClicked: r5PinchAgain.clicked,
-          swipeLeft: rSwipeLeft.swipe,
-          swipeRight: rSwipeRight.swipe,
-          handLostReset: !rLost.handDetected && !cursorVisibleAfterLoss,
-          scrollRecognized: s0.mode === 'scroll' && hudOnEnter === 'SCROLL MODE ACTIVE' && indicatorVisible,
-          scrollUpHandMeansDown: sUp.scrollDirection === 'down' && hudScrollDown === 'SCROLL DOWN',
-          noClickDuringScroll: sUp.clicked === false,
-          noSwipeDuringScroll: sUp.swipe === null
-        };
-      })()`
+      expression: `(() => ({
+        hasGestureScript: Boolean(document.querySelector('script[src*="gesture"]')),
+        hasGestureStyle: Boolean(document.querySelector('link[href*="gesture"]')),
+        hasGestureBtn: Boolean(document.getElementById('gesture-trigger-btn') || document.getElementById('m-btn-gesture')),
+        hasGestureHook: typeof window.__gokulInterpretGestureLandmarks !== 'undefined',
+        hasMediaPipeCdn: document.documentElement.outerHTML.includes('mediapipe')
+      }))()`
     });
-
-    // Let rAF scroll down, then test downward hand movement (scroll up), exit to pointer mode, and hand loss reset
-    await new Promise((r) => setTimeout(r, 250));
-    const scrollPhase2 = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const scrollYAfterUpwardHand = window.scrollY;
-        function makeScrollHand(wristX, wristY, midY) {
-          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: wristY }));
-          pts[0] = { x: wristX, y: wristY };
-          pts[9] = { x: wristX, y: wristY - 0.16 };
-          pts[6] = { x: wristX - 0.02, y: wristY - 0.14 };
-          pts[8] = { x: wristX - 0.02, y: midY };
-          pts[10] = { x: wristX + 0.02, y: wristY - 0.14 };
-          pts[12] = { x: wristX + 0.02, y: midY };
-          pts[14] = { x: wristX + 0.05, y: wristY - 0.12 };
-          pts[16] = { x: wristX + 0.05, y: wristY - 0.07 };
-          pts[18] = { x: wristX + 0.08, y: wristY - 0.10 };
-          pts[20] = { x: wristX + 0.08, y: wristY - 0.06 };
-          pts[4] = { x: wristX - 0.10, y: wristY - 0.12 };
-          return pts;
-        }
-        function makePointerHand(wristX, indexX, indexY) {
-          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.65 }));
-          pts[0] = { x: wristX, y: 0.65 };
-          pts[9] = { x: wristX, y: 0.45 };
-          pts[6] = { x: indexX, y: 0.50 };
-          pts[8] = { x: indexX, y: indexY };
-          // Middle curled so it's pointer mode, not scroll mode
-          pts[10] = { x: wristX + 0.02, y: 0.50 };
-          pts[12] = { x: wristX + 0.02, y: 0.58 };
-          pts[4] = { x: wristX - 0.12, y: 0.52 };
-          return pts;
-        }
-
-        const sDown = window.__gokulInterpretGestureLandmarks(makeScrollHand(0.50, 0.72, 0.44), 14100);
-        const hudScrollUp = document.getElementById('gesture-readout-text')?.textContent || '';
-
-        return {
-          scrollYAfterUpwardHand,
-          scrolledDownward: scrollYAfterUpwardHand > 20,
-          scrollDownHandMeansUp: sDown.scrollDirection === 'up' && hudScrollUp === 'SCROLL UP'
-        };
-      })()`
-    });
-    await new Promise((r) => setTimeout(r, 250));
-    const scrollPhase3 = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const scrollYAfterDownwardHand = window.scrollY;
-        function makePointerHand(wristX, indexX, indexY) {
-          const pts = Array.from({ length: 21 }, () => ({ x: wristX, y: 0.65 }));
-          pts[0] = { x: wristX, y: 0.65 };
-          pts[9] = { x: wristX, y: 0.45 };
-          pts[6] = { x: indexX, y: 0.50 };
-          pts[8] = { x: indexX, y: indexY };
-          pts[10] = { x: wristX + 0.02, y: 0.50 };
-          pts[12] = { x: wristX + 0.02, y: 0.58 };
-          pts[4] = { x: wristX - 0.12, y: 0.52 };
-          return pts;
-        }
-        window.__gokulInterpretGestureLandmarks(makePointerHand(0.50, 0.45, 0.40), 14500);
-        const pReturn = window.__gokulInterpretGestureLandmarks(makePointerHand(0.50, 0.45, 0.40), 14550);
-        const hudPointer = document.getElementById('gesture-readout-text')?.textContent || '';
-        const pLost = window.__gokulInterpretGestureLandmarks(null, 14650);
-        const indicatorHidden = document.getElementById('gesture-scroll-indicator')?.style.display === 'none';
-
-        return {
-          scrollYAfterDownwardHand,
-          returnedToPointerMode: pReturn.mode === 'pointer' && hudPointer === 'POINTER MODE',
-          handLossReset: pLost.mode === 'idle' && indicatorHidden
-        };
-      })()`
-    });
-    gestureFixtureResult.result.value.scrollPhase2 = {
-      ...scrollPhase2.result.value,
-      ...scrollPhase3.result.value,
-      scrolledUpward: scrollPhase3.result.value.scrollYAfterDownwardHand < scrollPhase2.result.value.scrollYAfterUpwardHand
-    };
+    const gr = gestureRemovedCheck.result.value;
+    if (gr.hasGestureScript || gr.hasGestureStyle || gr.hasGestureBtn || gr.hasGestureHook || gr.hasMediaPipeCdn) {
+      throw new Error('Hand gesture remnants detected: ' + JSON.stringify(gr));
+    }
 
     // Reduced motion check
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -636,7 +488,7 @@ server.listen(0, async () => {
         movedHorizontally: mobileAfterLeft.result.value > mobileScrollCheck.result.value.beforeLeft
       }
     };
-    results.interactions.gestureFixtures = gestureFixtureResult.result.value;
+    results.interactions.gestureRemoved = gestureRemovedCheck.result.value;
 
     await send('Runtime.evaluate', {
       expression: `(() => {

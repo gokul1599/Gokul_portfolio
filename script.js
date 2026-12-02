@@ -281,7 +281,6 @@
     window.openMobileMenu = openMobileMenu;
 
     const mBtnTerminal = $("#m-btn-terminal");
-    const mBtnGesture = $("#m-btn-gesture");
     const mBtnSound = $("#m-btn-sound");
     const mBtnCmd = $("#m-btn-cmd");
     const mBtnRecruiter = $("#m-btn-recruiter");
@@ -291,12 +290,6 @@
       mBtnTerminal.addEventListener("click", () => {
         closeMobileMenu();
         if (window.openTerminal) window.openTerminal();
-      });
-    }
-    if (mBtnGesture) {
-      mBtnGesture.addEventListener("click", () => {
-        closeMobileMenu();
-        if (window.openGestureConsent) window.openGestureConsent();
       });
     }
     if (mBtnSound) {
@@ -801,7 +794,6 @@
 
       // --- INTERACTIVE TOOLS ---
       { group: "Interactive", icon: ">_", title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI assistant", keywords: "terminal cli shell console command grounded ai prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(); } },
-      { group: "Interactive", icon: "✋", title: "Experimental Gesture Control", desc: "Navigate spatial portfolio with hand tracking", keywords: "gesture camera hands mediapipe spatial tracking motion", action: () => { closePalette(); if (window.openGestureConsent) window.openGestureConsent(); } },
       { group: "Interactive", icon: "🔊", title: "Toggle Procedural Audio SFX", desc: "Toggle mathematical Web Audio haptics", keywords: "audio sound sfx mute volume music noise", action: () => { closePalette(); if (window.GokulAudio) window.GokulAudio.toggle(); } },
 
       // --- ACTIONS ---

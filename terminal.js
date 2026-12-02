@@ -34,7 +34,7 @@
       portfolio: 'https://gokul-labs.vercel.app/'
     },
     skills: {
-      frontend: 'Next.js 16/15, React 19, TypeScript, Tailwind CSS v4, Three.js, WebGL, Web Audio API, WCAG AA Accessibility',
+      frontend: 'Next.js 16/15, React 19, TypeScript, Tailwind CSS v4, Canvas 2D, SVG Motion, CSS 3D Perspective, Web Audio API, WCAG AA Accessibility',
       backend: 'Node.js, PostgreSQL (Neon Serverless), Prisma ORM, Server-Sent Events (SSE), REST APIs, SSRF Defense',
       ai: 'Prompt Engineering, Structured JSON extraction, Groq AI Integration, Multimodal OCR (Tesseract), Speech Synthesis',
       tooling: 'Git, GitHub Actions, Vercel Edge Network, Vite, Chrome Extensions (MV3)'
@@ -94,7 +94,7 @@
         name: 'DevYatra / Templeora',
         title: 'DevYatra — Spatial Indic Heritage Intelligence & Sacred Sanctuary Atlas',
         category: 'Cultural AI & Spatial Mapping',
-        tagline: 'Interactive 3D spatial atlas mapping thousands of sacred heritage sanctuaries across Bharat.',
+        tagline: 'Interactive geospatial atlas mapping thousands of sacred heritage sanctuaries across Bharat.',
         url: 'https://templeora.vercel.app/',
         github: 'https://github.com/gokul1599/templeora',
         caseStudy: 'work/devyatra/index.html',
@@ -115,7 +115,7 @@
     { name: 'contact', desc: 'Get direct email, GitHub, LinkedIn, and X links' },
     { name: 'github', desc: 'Visit GitHub profile (gokul1599)' },
     { name: 'status', desc: 'Real-time telemetry (3D mode, audio, WebGL)' },
-    { name: 'mode <name>', desc: 'Switch 3D mode: harmonic | core | neural | orbit' },
+    { name: 'mode <name>', desc: 'Switch reading mode: experience | read' },
     { name: 'audio <on|off>', desc: 'Toggle procedural Web Audio SFX' },
     { name: 'ask <query>', desc: 'Ask the AI portfolio assistant (with local fallback)' },
     { name: 'forget', desc: 'Clear AI assistant conversation context' },
@@ -859,13 +859,13 @@
       `;
     }
 
-    // Three.js / WebGL / Graphics
-    if (q.includes('three.js') || q.includes('webgl') || q.includes('3d') || q.includes('graphics') || q.includes('shader')) {
+    // Portfolio Motion, Intro & Interactive Engineering
+    if (q.includes('three.js') || q.includes('webgl') || q.includes('3d') || q.includes('graphics') || q.includes('shader') || q.includes('motion') || q.includes('intro') || q.includes('carousel')) {
       return `
         <div class="term-cmd-result">
-          <strong class="term-highlight">3D &amp; Spatial Graphics Engineering:</strong><br>
-          This portfolio features a bespoke Three.js WebGL spatial installation showcasing a multi-layered Quantum Crystal Core, Fibonacci Neural Point Cloud, and Gyroscopic Gimbal Rings with drag-to-orbit physics and 4 switchable operational modes.<br>
-          • Try terminal command: <span class="term-highlight">mode neural</span> or <span class="term-highlight">mode core</span>
+          <strong class="term-highlight">Portfolio Motion &amp; Interactive Architecture:</strong><br>
+          GOKUL LABS opens with a rope-pulled SVG theatre curtain &amp; articulated character intro, transitioning into a Canvas 2D warm editorial sky backdrop and a concave CSS 3D 5-project carousel with autoplay and pause/resume controls.<br>
+          • Try terminal command: <span class="term-highlight">mode read</span> or <span class="term-highlight">mode experience</span>
         </div>
       `;
     }
@@ -887,7 +887,7 @@
     return `
       <div class="term-cmd-result">
         <span class="term-highlight">Portfolio Knowledge Assistant:</span><br>
-        I have verified information about Gokul's 5 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>), his technical stack (React 19, Next.js 16, Three.js, TypeScript, PostgreSQL), and education at BITS Pilani &amp; Scaler.<br><br>
+        I have verified information about Gokul's 5 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>), his technical stack (React 19, Next.js 16, TypeScript, PostgreSQL, Canvas 2D, SVG Motion), and education at BITS Pilani &amp; Scaler.<br><br>
         <em>Try asking: "Tell me about AheadGuard AI", "What stack does Gokul use?", or "Where did Gokul study?"</em>
       </div>
     `;

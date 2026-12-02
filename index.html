@@ -51,7 +51,6 @@
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinematic.css">
   <link rel="stylesheet" href="terminal.css">
-  <link rel="stylesheet" href="gesture.css">
   <link rel="stylesheet" href="redesign.css">
   <link rel="stylesheet" href="intro.css">
   <script>
@@ -280,18 +279,24 @@
 
     <!-- Central Typography Stage (Revealed after curtains open) -->
     <div class="intro-stage">
+      <div class="intro-stage-glow" aria-hidden="true"></div>
+
       <div class="intro-scene intro-scene-1" data-intro-scene="1">
-        <h2 class="intro-heading-1">
-          <span class="intro-line-mask"><span class="intro-word intro-word-welcome">WELCOME</span></span>
-          <span class="intro-line-mask"><span class="intro-word intro-word-to">TO</span></span>
+        <h2 class="intro-heading-1" aria-label="WELCOME TO">
+          <span class="intro-word-welcome" aria-hidden="true">
+            <span class="intro-char-mask"><span class="intro-char" style="--char-i:0">W</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:1">E</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:2">L</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:3">C</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:4">O</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:5">M</span></span><span class="intro-char-mask"><span class="intro-char" style="--char-i:6">E</span></span>
+          </span>
+          <span class="intro-line-mask" aria-hidden="true"><span class="intro-word intro-word-to">TO</span></span>
         </h2>
         <span class="intro-rule" aria-hidden="true"></span>
       </div>
 
       <div class="intro-scene intro-scene-2" data-intro-scene="2">
-        <h2 class="intro-heading-2">
-          <span class="intro-line-mask"><span class="intro-word intro-word-my">MY</span></span>
-          <span class="intro-line-mask"><span class="intro-word intro-word-portfolio">PORTFOLIO</span></span>
+        <h2 class="intro-heading-2" aria-label="MY PORTFOLIO">
+          <span class="intro-line-mask" aria-hidden="true"><span class="intro-word intro-word-my">MY</span></span>
+          <span class="intro-word-portfolio" aria-hidden="true">
+            <span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:0">P</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:1">O</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:2">R</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:3">T</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:4">F</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:5">O</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:6">L</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:7">I</span></span><span class="intro-char-mask"><span class="intro-char intro-char-serif" style="--char-i:8">O</span></span>
+          </span>
         </h2>
         <span class="intro-rule intro-rule-2" aria-hidden="true"></span>
       </div>
@@ -310,7 +315,10 @@
               <path d="M2 8h30M25 2l7 6-7 6"/>
             </svg>
           </span>
-          <span class="intro-line-mask"><span class="intro-phil-word intro-word-sage" data-step="5">REPEAT</span></span>
+          <span class="intro-line-mask intro-phil-sage-wrap">
+            <span class="intro-phil-word intro-word-sage" data-step="5">REPEAT</span>
+            <span class="intro-phil-underline" aria-hidden="true"></span>
+          </span>
         </p>
       </div>
     </div>
@@ -397,10 +405,6 @@
               <span>&gt;_ TERMINAL</span>
             </button>
 
-            <!-- Experimental Gesture Control Trigger -->
-            <button class="gesture-trigger-btn magnetic-btn" id="gesture-trigger-btn" aria-label="Experimental Gesture Control" title="Experimental Hand Gesture Navigation">
-              <span>✋ GESTURE</span>
-            </button>
 
             <!-- Audio SFX Toggle -->
             <button class="sound-toggle-btn magnetic-btn" id="sound-toggle-btn" aria-label="Toggle Sound Effects" title="Toggle Procedural Audio FX">
@@ -450,9 +454,6 @@
         <div class="mobile-drawer-utilities">
           <button type="button" class="mobile-util-btn" id="m-btn-terminal">
             <span>&gt;_ DEVELOPER TERMINAL</span>
-          </button>
-          <button type="button" class="mobile-util-btn" id="m-btn-gesture">
-            <span>✋ GESTURE CONTROL</span>
           </button>
           <button type="button" class="mobile-util-btn" id="m-btn-sound">
             <span id="m-sound-icon">🔇</span> <span id="m-sound-text">SOUND: MUTED</span>
@@ -981,13 +982,13 @@
             <div class="stack-index-row" data-layer-target="creative">
               <div class="stack-idx-left">
                 <span class="cat-num">05</span>
-                <h3 class="cat-title">Creative Web &amp; CV</h3>
+                <h3 class="cat-title">Creative Web &amp; Motion</h3>
               </div>
               <div class="stack-idx-items">
-                <span>Three.js / R3F</span>
                 <span>Canvas 2D</span>
-                <span>GSAP</span>
-                <span>MediaPipe Hands</span>
+                <span>SVG Motion</span>
+                <span>CSS 3D Perspective</span>
+                <span>Web Audio API</span>
               </div>
             </div>
 
@@ -1173,7 +1174,7 @@
             <div class="bw-left">
               <h3 class="bw-title">BUILT WITH INTENTIONAL CRAFT.</h3>
               <p class="bw-desc">
-                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, Canvas 2D warm editorial atmosphere, optional MediaPipe hand gestures, serverless AI integration, and production edge deployment.
+                This studio platform is custom engineered as a lightweight, high-performance digital environment — zero template bloat, Canvas 2D warm editorial atmosphere, rope-pulled SVG theatre intro, serverless AI integration, and production edge deployment.
               </p>
             </div>
             <div class="bw-right">
@@ -1181,7 +1182,7 @@
                 <span class="bw-tag">HTML5 Semantics</span>
                 <span class="bw-tag">Modern CSS Architecture</span>
                 <span class="bw-tag">Vanilla ES6+ JavaScript</span>
-                <span class="bw-tag">Canvas 2D &amp; MediaPipe</span>
+                <span class="bw-tag">Canvas 2D &amp; SVG Motion</span>
                 <span class="bw-tag">Local Data Registries</span>
                 <span class="bw-tag">Vercel Edge Platform</span>
               </div>
@@ -1491,8 +1492,6 @@
   <!-- Interactive Developer Terminal & Grounded AI Assistant -->
   <script src="terminal.js"></script>
 
-  <!-- Experimental Gesture Navigation (Privacy First) -->
-  <script src="gesture.js"></script>
   <!-- Editorial Redesign Theme & Constellation Layer -->
   <script src="redesign.js"></script>
 </body>

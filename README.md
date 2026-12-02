@@ -65,7 +65,6 @@ Studying Computer Science at **BITS Pilani** (B.Sc. Computer Science) and **Scal
 - **Automatic 5-Project Perspective Carousel:** Auto-rotates through all five projects (`1.5s` initial delay, `5s` interval) with Play/Pause toggle, hover/focus/drag/touch pause, keyboard arrows, and horizontal scroll-snap on mobile.
 - **Experience / Read Mode:** Toggles between full animated visual mode and a calm, low-motion Read Mode that pauses canvas animations and autoplay.
 - **Developer Terminal & Grounded AI Assistant (`ask <question>`):** Connects to `POST /api/assistant` (Vercel Serverless Function supporting OpenRouter and Groq) with a built-in local knowledge fallback (`handleGroundedQuery`), bounded conversation history, rate limiting, and XSS-safe rendering.
-- **Optional Hand Gesture Navigation:** Strictly opt-in client-side MediaPipe Hands tracking supporting index-finger cursor, palm-relative pinch-to-click, horizontal carousel swipes, and two-finger vertical scrolling — with instant `STOP CAMERA`, `ESC`, and tab-hide hardware shutdown.
 - **Command Palette (`Cmd+K` / `Ctrl+K`) & Recruiter 30s Scan:** Fast keyboard navigation and executive summary modal.
 
 ---

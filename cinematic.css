@@ -9,7 +9,7 @@ html,body { background:#030507; }
 .brand-status-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:#a3e635; box-shadow:0 0 8px rgba(163,230,53,.7); }
 .available-badge { display:none; }
 .header-actions { display:flex; align-items:center; gap:8px; }
-.header-actions .cmd-trigger-btn, .header-actions .recruiter-quick-btn, .header-actions .mode-toggle-btn, .header-actions .terminal-trigger-btn, .header-actions .gesture-trigger-btn, .header-actions .sound-toggle-btn {
+.header-actions .cmd-trigger-btn, .header-actions .recruiter-quick-btn, .header-actions .mode-toggle-btn, .header-actions .terminal-trigger-btn, .header-actions .sound-toggle-btn {
   display:inline-flex;
   align-items:center;
   gap:6px;
@@ -24,7 +24,7 @@ html,body { background:#030507; }
   cursor:pointer;
   transition:all .2s ease;
 }
-.header-actions .cmd-trigger-btn:hover, .header-actions .recruiter-quick-btn:hover, .header-actions .mode-toggle-btn:hover, .header-actions .terminal-trigger-btn:hover, .header-actions .gesture-trigger-btn:hover, .header-actions .sound-toggle-btn:hover {
+.header-actions .cmd-trigger-btn:hover, .header-actions .recruiter-quick-btn:hover, .header-actions .mode-toggle-btn:hover, .header-actions .terminal-trigger-btn:hover, .header-actions .sound-toggle-btn:hover {
   background:#13240a;
   border-color:#a3e635;
   color:#ffffff;
@@ -32,9 +32,6 @@ html,body { background:#030507; }
 }
 .cmd-kbd-badge { display:inline-flex; gap:3px; font-size:9px; color:#a3e635; }
 .cmd-kbd-badge kbd { background:#030507; border:1px solid rgba(163,230,53,.35); color:#d9f99d; padding:1px 4px; border-radius:3px; }
-@media (max-width: 1280px) {
-  .header-actions .gesture-trigger-btn { display:none; }
-}
 @media (max-width: 1200px) {
   .header-actions .mode-toggle-btn { display:none; }
 }
