@@ -1,18 +1,15 @@
 /**
- * GOKUL LABS — THE LIVING INTELLIGENCE ENVIRONMENT & SCULPTURAL 3D HERO
+ * GOKUL LABS — THE LIVING INTELLIGENCE ENVIRONMENT
  * Single coordinated requestAnimationFrame loop driving:
- *   1. #hero-sky-canvas: 3D-projected geodesic sculptural form + orbital rings + sunlit atmosphere
- *   2. #living-environment-canvas: Continuous scroll-driven terrain, connected intelligence & 5 project worlds
+ *   #living-environment-canvas: Continuous scroll-driven terrain, connected intelligence & 5 project worlds
  */
 (function () {
   'use strict';
 
   const envCanvas = document.getElementById('living-environment-canvas');
-  const heroCanvas = document.getElementById('hero-sky-canvas');
   if (!envCanvas) return;
   const ctx = envCanvas.getContext('2d');
   if (!ctx) return;
-  const heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const chapterPill = document.getElementById('scroll-chapter-pill');
@@ -28,63 +25,9 @@
     { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
   ];
 
-  // Sculptural 3D icosahedron vertices & edges for hero centerpiece
-  const PHI = (1 + Math.sqrt(5)) / 2;
-  const rawVerts = [
-    [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
-    [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
-    [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]
-  ].map(([x, y, z]) => {
-    const len = Math.hypot(x, y, z);
-    return [x / len, y / len, z / len];
-  });
-
-  const icoEdges = [];
-  for (let i = 0; i < rawVerts.length; i++) {
-    for (let j = i + 1; j < rawVerts.length; j++) {
-      const d = Math.hypot(
-        rawVerts[i][0] - rawVerts[j][0],
-        rawVerts[i][1] - rawVerts[j][1],
-        rawVerts[i][2] - rawVerts[j][2]
-      );
-      if (d < 1.15) icoEdges.push([i, j]);
-    }
-  }
-
-  // Build triangular faces of the icosahedron for shaded 3D facet depth
-  const icoFaces = [];
-  for (let i = 0; i < rawVerts.length; i++) {
-    for (let j = i + 1; j < rawVerts.length; j++) {
-      const dij = Math.hypot(rawVerts[i][0] - rawVerts[j][0], rawVerts[i][1] - rawVerts[j][1], rawVerts[i][2] - rawVerts[j][2]);
-      if (dij >= 1.15) continue;
-      for (let k = j + 1; k < rawVerts.length; k++) {
-        const dik = Math.hypot(rawVerts[i][0] - rawVerts[k][0], rawVerts[i][1] - rawVerts[k][1], rawVerts[i][2] - rawVerts[k][2]);
-        const djk = Math.hypot(rawVerts[j][0] - rawVerts[k][0], rawVerts[j][1] - rawVerts[k][1], rawVerts[j][2] - rawVerts[k][2]);
-        if (dik < 1.15 && djk < 1.15) icoFaces.push([i, j, k]);
-      }
-    }
-  }
-
-  // Inner counter-rotating octahedron core
-  const innerVerts = [
-    [1, 0, 0], [-1, 0, 0],
-    [0, 1, 0], [0, -1, 0],
-    [0, 0, 1], [0, 0, -1]
-  ];
-  const innerEdges = [
-    [0, 2], [0, 3], [0, 4], [0, 5],
-    [1, 2], [1, 3], [1, 4], [1, 5],
-    [2, 4], [4, 3], [3, 5], [5, 2]
-  ];
-
   let width = 0;
   let height = 0;
-  let heroDpr = 1;
-  let heroW = 0;
-  let heroH = 0;
-  let cachedHeroSky = null;
   let lastEnvDrawTs = -1;
-  let heroVisible = true;
   let rafId = 0;
   let startTs = 0;
 
@@ -117,194 +60,16 @@
 
   function resize() {
     const mobile = window.innerWidth < 768;
-    const compact = window.innerWidth <= 960;
     // Background atmospheric terrain is soft gradients/lines; DPR 1 avoids 56-75% excess pixel fill on tablet/HiDPI
     const envDpr = 1;
-    heroDpr = compact ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
     envCanvas.width = Math.floor(width * envDpr);
     envCanvas.height = Math.floor(height * envDpr);
     ctx.setTransform(envDpr, 0, 0, envDpr, 0, 0);
 
-    if (heroCanvas && heroCtx && heroCanvas.parentElement) {
-      const rect = heroCanvas.parentElement.getBoundingClientRect();
-      heroW = Math.max(1, Math.floor(rect.width));
-      heroH = Math.max(1, Math.floor(rect.height));
-      heroCanvas.width = Math.floor(heroW * heroDpr);
-      heroCanvas.height = Math.floor(heroH * heroDpr);
-      heroCtx.setTransform(heroDpr, 0, 0, heroDpr, 0, 0);
-      cachedHeroSky = heroCtx.createLinearGradient(0, 0, 0, heroH);
-      cachedHeroSky.addColorStop(0, '#D6DED3');
-      cachedHeroSky.addColorStop(0.38, '#E3E4DA');
-      cachedHeroSky.addColorStop(0.75, '#EBE4D7');
-      cachedHeroSky.addColorStop(1, '#EED9BF');
-    }
     lastEnvDrawTs = -1;
     renderFrame(0);
-  }
-
-  function renderHeroSculpture(tSec, px, py, mobile) {
-    if (!heroCtx || !heroW || !heroH || !heroVisible) return;
-
-    if (cachedHeroSky) {
-      heroCtx.fillStyle = cachedHeroSky;
-      heroCtx.fillRect(0, 0, heroW, heroH);
-    }
-
-    // Volumetric upper-right light
-    const glow = heroCtx.createRadialGradient(heroW * 0.76, heroH * 0.28, 12, heroW * 0.76, heroH * 0.28, heroW * 0.52);
-    glow.addColorStop(0, 'rgba(255, 251, 243, 0.56)');
-    glow.addColorStop(0.6, 'rgba(238, 217, 191, 0.20)');
-    glow.addColorStop(1, 'rgba(238, 217, 191, 0)');
-    heroCtx.fillStyle = glow;
-    heroCtx.fillRect(0, 0, heroW, heroH);
-
-    // 3D-projected geodesic sculpture centered in hero stage
-    const cx = heroW * 0.5 + px * 22;
-    const cy = heroH * 0.49 + py * 14;
-    const radius = Math.min(heroW, heroH) * (mobile ? 0.31 : 0.33);
-    const rx = 0.38 + py * 0.45 + Math.sin(tSec * 0.35) * 0.12;
-    const ry = tSec * 0.22 + px * 0.75;
-
-    const cosX = Math.cos(rx);
-    const sinX = Math.sin(rx);
-    const cosY = Math.cos(ry);
-    const sinY = Math.sin(ry);
-
-    const projected = rawVerts.map(([vx, vy, vz]) => {
-      const x1 = vx * cosY - vz * sinY;
-      const z1 = vx * sinY + vz * cosY;
-      const y2 = vy * cosX - z1 * sinX;
-      const z2 = vy * sinX + z1 * cosX;
-      const persp = 2.6 / (2.6 - z2 * 0.75);
-      return {
-        x: cx + x1 * radius * persp,
-        y: cy + y2 * radius * persp,
-        rx: x1,
-        ry: y2,
-        z: z2
-      };
-    });
-
-    heroCtx.save();
-
-    // Soft ground shadow beneath floating sculpture
-    const shadowGrad = heroCtx.createRadialGradient(cx, cy + radius * 1.18, 4, cx, cy + radius * 1.18, radius * 0.95);
-    shadowGrad.addColorStop(0, 'rgba(34, 44, 36, 0.14)');
-    shadowGrad.addColorStop(0.55, 'rgba(34, 44, 36, 0.05)');
-    shadowGrad.addColorStop(1, 'rgba(34, 44, 36, 0)');
-    heroCtx.fillStyle = shadowGrad;
-    heroCtx.beginPath();
-    heroCtx.ellipse(cx, cy + radius * 1.18, radius * 0.95, radius * 0.16, 0, 0, Math.PI * 2);
-    heroCtx.fill();
-
-    // Outer architectural orbital ellipses
-    for (let r = 0; r < 3; r++) {
-      heroCtx.beginPath();
-      heroCtx.ellipse(
-        cx,
-        cy,
-        radius * (1.24 + r * 0.2),
-        radius * (0.38 + r * 0.13),
-        (r === 0 ? -0.26 : r === 1 ? 0.34 : 0.04) + px * 0.12,
-        0,
-        Math.PI * 2
-      );
-      heroCtx.strokeStyle = r === 2 ? 'rgba(75, 96, 79, 0.10)' : r === 0 ? 'rgba(75, 96, 79, 0.24)' : 'rgba(138, 118, 86, 0.19)';
-      heroCtx.lineWidth = r === 2 ? 0.8 : 1;
-      heroCtx.stroke();
-    }
-
-    // Painter-sorted translucent shaded facets for sculptural 3D volume
-    const sortedFaces = icoFaces
-      .map(([ia, ib, ic]) => {
-        const a = projected[ia];
-        const b = projected[ib];
-        const c = projected[ic];
-        const avgZ = (a.z + b.z + c.z) / 3;
-        const ux = b.rx - a.rx;
-        const uy = b.ry - a.ry;
-        const uz = b.z - a.z;
-        const vx = c.rx - a.rx;
-        const vy = c.ry - a.ry;
-        const vz = c.z - a.z;
-        const nx = uy * vz - uz * vy;
-        const ny = uz * vx - ux * vz;
-        const nz = ux * vy - uy * vx;
-        const nLen = Math.hypot(nx, ny, nz) || 1;
-        // Directional warm-top-right key light
-        const light = clamp((nx / nLen) * 0.48 + (ny / nLen) * -0.58 + Math.abs(nz / nLen) * 0.66, 0, 1);
-        return { a, b, c, avgZ, light };
-      })
-      .sort((f1, f2) => f1.avgZ - f2.avgZ);
-
-    for (let i = 0; i < sortedFaces.length; i++) {
-      const { a, b, c, avgZ, light } = sortedFaces[i];
-      if (avgZ < -0.25) continue;
-      const fillAlpha = clamp(0.04 + light * 0.14, 0.03, 0.19);
-      const rCol = Math.round(lerp(182, 248, light));
-      const gCol = Math.round(lerp(194, 240, light));
-      const bCol = Math.round(lerp(182, 224, light));
-      heroCtx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${fillAlpha.toFixed(3)})`;
-      heroCtx.beginPath();
-      heroCtx.moveTo(a.x, a.y);
-      heroCtx.lineTo(b.x, b.y);
-      heroCtx.lineTo(c.x, c.y);
-      heroCtx.closePath();
-      heroCtx.fill();
-    }
-
-    // Counter-rotating inner octahedron core
-    const irx = -rx * 0.8 + 0.4;
-    const iry = -ry * 1.15;
-    const icosX = Math.cos(irx);
-    const isinX = Math.sin(irx);
-    const icosY = Math.cos(iry);
-    const isinY = Math.sin(iry);
-    const innerProj = innerVerts.map(([vx, vy, vz]) => {
-      const s = radius * 0.44;
-      const x1 = vx * icosY - vz * isinY;
-      const z1 = vx * isinY + vz * icosY;
-      const y2 = vy * icosX - z1 * isinX;
-      const z2 = vy * isinX + z1 * icosX;
-      const persp = 2.6 / (2.6 - z2 * 0.45);
-      return { x: cx + x1 * s * persp, y: cy + y2 * s * persp };
-    });
-    heroCtx.strokeStyle = 'rgba(138, 118, 86, 0.28)';
-    heroCtx.lineWidth = 0.9;
-    for (let i = 0; i < innerEdges.length; i++) {
-      const a = innerProj[innerEdges[i][0]];
-      const b = innerProj[innerEdges[i][1]];
-      heroCtx.beginPath();
-      heroCtx.moveTo(a.x, a.y);
-      heroCtx.lineTo(b.x, b.y);
-      heroCtx.stroke();
-    }
-
-    // Geodesic wireframe edges shaded by depth
-    for (let i = 0; i < icoEdges.length; i++) {
-      const a = projected[icoEdges[i][0]];
-      const b = projected[icoEdges[i][1]];
-      const depthAlpha = clamp(0.14 + ((a.z + b.z) * 0.5 + 1) * 0.22, 0.1, 0.58);
-      heroCtx.strokeStyle = `rgba(38, 52, 41, ${depthAlpha.toFixed(3)})`;
-      heroCtx.lineWidth = depthAlpha > 0.34 ? 1.45 : 0.9;
-      heroCtx.beginPath();
-      heroCtx.moveTo(a.x, a.y);
-      heroCtx.lineTo(b.x, b.y);
-      heroCtx.stroke();
-    }
-
-    // Sculptural nodes
-    for (let i = 0; i < projected.length; i++) {
-      const p = projected[i];
-      const alpha = clamp(0.24 + (p.z + 1) * 0.32, 0.18, 0.82);
-      heroCtx.fillStyle = `rgba(65, 86, 69, ${alpha.toFixed(3)})`;
-      heroCtx.beginPath();
-      heroCtx.arc(p.x, p.y, p.z > 0 ? 3.4 : 2.1, 0, Math.PI * 2);
-      heroCtx.fill();
-    }
-    heroCtx.restore();
   }
 
   function computeActiveChapter() {
@@ -842,8 +607,6 @@
       drawProjectMotifs(tSec, smoothPointerX, smoothPointerY, mobile);
     }
 
-    renderHeroSculpture(tSec, smoothPointerX, smoothPointerY, mobile);
-
     if (heroStage && !mobile && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
       const heroShift = clamp(smoothScrollY * 0.07, 0, 32);
       heroStage.style.transform = `translate3d(0, ${heroShift.toFixed(1)}px, 0)`;
@@ -972,17 +735,6 @@
 
   window.gokulGalleryStepTo = stepGalleryToIndex;
 
-  let heroObs = null;
-  if (heroStage && 'IntersectionObserver' in window) {
-    heroObs = new IntersectionObserver(
-      (entries) => {
-        heroVisible = Boolean(entries[0]?.isIntersecting);
-      },
-      { threshold: 0.05 }
-    );
-    heroObs.observe(heroStage);
-  }
-
   window.addEventListener('scroll', () => {
     targetScrollY = window.scrollY || 0;
     if (reducedMotion.matches || document.documentElement.dataset.mode === 'read') {
@@ -1016,7 +768,6 @@
     if (rafId) window.cancelAnimationFrame(rafId);
     modeObserver.disconnect();
     if (galleryObs) galleryObs.disconnect();
-    if (heroObs) heroObs.disconnect();
   }, { once: true });
 
   resize();

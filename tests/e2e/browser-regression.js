@@ -327,7 +327,7 @@ server.listen(0, async () => {
         const noCarousel = document.querySelectorAll('#hero-orbital-ring .orbital-card').length === 0;
         const noSideBySideGrid = !document.querySelector('.work-asymmetric-grid');
         const noSplitGrid = !document.querySelector('.chapter-grid, .chapter-panoramic-foot, .work-chapter');
-        const hasSculpturalHero = Boolean(document.querySelector('.hero-sculptural-stage #hero-sky-canvas') && document.getElementById('living-environment-canvas'));
+        const hasSculpturalHero = Boolean(document.querySelector('.hero-sculptural-stage') && !document.getElementById('hero-sky-canvas') && document.getElementById('living-environment-canvas'));
         const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="work/"]'))) && Boolean(document.getElementById('gallery-active-github')?.getAttribute('href')?.includes('github.com'));
         const attachedToTrack = els.every((el) => el && el.parentElement === track);
         return { count: els.filter(Boolean).length, hasGallery: Boolean(shell && track), attachedToTrack, noCarousel, noSideBySideGrid, noSplitGrid, hasSculpturalHero, linksOk };

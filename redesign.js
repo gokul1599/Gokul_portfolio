@@ -1,155 +1,12 @@
 /**
  * GOKUL LABS — Reference-Accurate Creative Engineering Controller
  * Handles:
- *  1. Procedural Atmospheric Sky & Golden-Peach Cloud Canvas (#hero-sky-canvas)
- *  2. Concave 3D Perspective Project Carousel (drag, wheel, keyboard, prev/next, touch)
- *  3. Header Experience / Read mode switch synced with #mode-toggle-btn
- *  4. Minimal Editorial Tools Popover (#tools-toggle-btn / #tools-popover)
+ *  1. Concave 3D Perspective Project Carousel (drag, wheel, keyboard, prev/next, touch)
+ *  2. Header Experience / Read mode switch synced with #mode-toggle-btn
+ *  3. Minimal Editorial Tools Popover (#tools-toggle-btn / #tools-popover)
  */
 (function () {
   'use strict';
-
-  function initHeroSkyCanvas() {
-    const canvas = document.getElementById('hero-sky-canvas');
-    if (!canvas || canvas.closest('.hero-sculptural-stage')) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let rafId = 0;
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-
-    const clouds = [
-      { x: 0.08, y: 0.88, r: 210, speed: 0.004, tone: 'ivory' },
-      { x: 0.22, y: 0.92, r: 260, speed: 0.003, tone: 'champagne' },
-      { x: 0.38, y: 0.95, r: 230, speed: 0.0035, tone: 'ivory' },
-      { x: 0.56, y: 0.91, r: 280, speed: 0.0028, tone: 'champagne' },
-      { x: 0.74, y: 0.87, r: 250, speed: 0.0038, tone: 'ivory' },
-      { x: 0.90, y: 0.82, r: 270, speed: 0.0032, tone: 'champagne' },
-      { x: 0.14, y: 0.78, r: 150, speed: 0.005, tone: 'sage' },
-      { x: 0.84, y: 0.68, r: 190, speed: 0.0045, tone: 'sage' },
-      { x: 0.66, y: 0.76, r: 170, speed: 0.0042, tone: 'sage' },
-      { x: 0.45, y: 0.84, r: 185, speed: 0.0036, tone: 'sage' }
-    ];
-
-    const motes = Array.from({ length: 16 }, (_, i) => ({
-      x: (i * 0.063 + 0.03) % 1,
-      y: (i * 0.083 + 0.08) % 0.85,
-      size: 2.0 + (i % 4) * 1.0,
-      vx: 0.006 + (i % 3) * 0.0025,
-      vy: 0.0035 + (i % 2) * 0.002,
-      rot: (i * 0.7) % Math.PI,
-      color: i % 3 === 0 ? 'rgba(255, 250, 240, 0.72)' : i % 3 === 1 ? 'rgba(238, 217, 191, 0.65)' : 'rgba(214, 222, 211, 0.62)'
-    }));
-
-    function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(0);
-    }
-
-    function drawCloudPuff(cx, cy, r, tone) {
-      const grad = ctx.createRadialGradient(cx, cy - r * 0.25, r * 0.08, cx, cy, r);
-      if (tone === 'champagne') {
-        grad.addColorStop(0, 'rgba(255, 251, 244, 0.86)');
-        grad.addColorStop(0.45, 'rgba(242, 225, 200, 0.70)');
-        grad.addColorStop(0.80, 'rgba(238, 217, 191, 0.30)');
-        grad.addColorStop(1, 'rgba(238, 217, 191, 0)');
-      } else if (tone === 'ivory') {
-        grad.addColorStop(0, 'rgba(255, 253, 249, 0.84)');
-        grad.addColorStop(0.5, 'rgba(243, 238, 228, 0.62)');
-        grad.addColorStop(0.82, 'rgba(234, 227, 214, 0.28)');
-        grad.addColorStop(1, 'rgba(234, 227, 214, 0)');
-      } else {
-        grad.addColorStop(0, 'rgba(247, 249, 245, 0.56)');
-        grad.addColorStop(0.55, 'rgba(225, 226, 215, 0.34)');
-        grad.addColorStop(1, 'rgba(225, 226, 215, 0)');
-      }
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function draw(tSec) {
-      // 1. Warm editorial sage-to-champagne backdrop
-      const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, '#D6DED3');
-      sky.addColorStop(0.34, '#E1E2D7');
-      sky.addColorStop(0.68, '#EAE3D6');
-      sky.addColorStop(1, '#EED9BF');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, width, height);
-
-      // 2. Soft natural sunlit upper-right diffusion
-      ctx.save();
-      const sunGlow = ctx.createRadialGradient(width * 0.78, height * 0.24, 20, width * 0.78, height * 0.24, width * 0.55);
-      sunGlow.addColorStop(0, 'rgba(255, 250, 240, 0.42)');
-      sunGlow.addColorStop(0.6, 'rgba(244, 234, 218, 0.16)');
-      sunGlow.addColorStop(1, 'rgba(244, 234, 218, 0)');
-      ctx.fillStyle = sunGlow;
-      ctx.fillRect(0, 0, width, height);
-      ctx.restore();
-
-      // 3. Layered billowing cumulus clouds
-      const scale = Math.max(0.65, width / 1360);
-      for (let i = 0; i < clouds.length; i++) {
-        const c = clouds[i];
-        const drift = Math.sin(tSec * c.speed * 18 + i) * 18;
-        const cx = ((c.x * width + tSec * c.speed * width * 0.35) % (width + c.r * 2)) - c.r * 0.5 + drift;
-        const cy = c.y * height;
-        const r = c.r * scale;
-        drawCloudPuff(cx, cy, r, c.tone);
-        drawCloudPuff(cx - r * 0.42, cy + r * 0.14, r * 0.72, c.tone);
-        drawCloudPuff(cx + r * 0.45, cy + r * 0.12, r * 0.76, c.tone);
-      }
-
-      // 4. Subtle drifting atmospheric light motes
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        const mx = ((m.x + tSec * m.vx * 0.45) % 1.06 - 0.03) * width;
-        const my = ((m.y + Math.sin(tSec * 0.6 + i) * 0.02 + tSec * m.vy * 0.12) % 0.92) * height;
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(m.rot + tSec * 0.35);
-        ctx.fillStyle = m.color;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, m.size * 1.4, m.size * 0.65, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    let startTs = 0;
-    function loop(ts) {
-      if (reducedMotion.matches || document.documentElement.dataset.mode === 'read' || document.hidden) {
-        rafId = 0;
-        return;
-      }
-      if (!startTs) startTs = ts;
-      draw((ts - startTs) / 1000);
-      rafId = requestAnimationFrame(loop);
-    }
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-    if (!reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
-      rafId = requestAnimationFrame(loop);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !rafId && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
-        rafId = requestAnimationFrame(loop);
-      }
-    });
-  }
 
   function initHeroCarousel() {
     const stage = document.querySelector('.avi-hero-stage');
@@ -853,7 +710,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initHeroSkyCanvas();
     initHeroCarousel();
     initToolsPopover();
     initHeaderModeSwitch();

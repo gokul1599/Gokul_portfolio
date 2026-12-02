@@ -76,8 +76,18 @@ body {
   border-radius: var(--radius-stage, 20px);
   position: relative;
   overflow: hidden;
+  background: linear-gradient(180deg, #D6DED3 0%, #E3E4DA 38%, #EBE4D7 75%, #EED9BF 100%);
   transition: transform 180ms linear;
   will-change: transform;
+}
+
+.avi-hero-stage.hero-sculptural-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 76% 28%, rgba(255, 251, 243, 0.56) 0%, rgba(238, 217, 191, 0.20) 58%, rgba(238, 217, 191, 0) 85%);
 }
 
 .hero-stage-overlay {
