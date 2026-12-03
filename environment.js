@@ -70,6 +70,29 @@
     'assets/backgrounds/a_cinematic_ultra_detailed_dark_dreamy_sci_fi.png'
   ];
 
+  const PROJECT_WORLD_ASSETS = {
+    aheadguard: {
+      url: 'assets/backgrounds/projects/aheadguard_ai_bg_1796286036527.jpg',
+      edgeHi: '#B6E6F2', edgeMid: '#2C6A82', edgeDark: '#050D1A'
+    },
+    valtora: {
+      url: 'assets/backgrounds/projects/valtora_universe_bg_1796286036937.jpg',
+      edgeHi: '#EAE0C8', edgeMid: '#6F588C', edgeDark: '#100A1B'
+    },
+    lifehub: {
+      url: 'assets/backgrounds/projects/lifehub_ecosystem_bg_1796286037564.jpg',
+      edgeHi: '#E5E8DE', edgeMid: '#4F7361', edgeDark: '#08140F'
+    },
+    teluguva: {
+      url: 'assets/backgrounds/projects/teluguva_heritage_bg_1796286039045.jpg',
+      edgeHi: '#EAD9BC', edgeMid: '#7D5738', edgeDark: '#150E0A'
+    },
+    devyatra: {
+      url: 'assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg',
+      edgeHi: '#D8E7F5', edgeMid: '#42597A', edgeDark: '#070C17'
+    }
+  };
+
   let width = Math.max(1, window.innerWidth);
   let height = Math.max(1, window.innerHeight);
   let rafId = 0;
@@ -341,6 +364,98 @@
       );
     });
 
+    // Load 5 Project-Specific World Textures + Seamless Noise Texture for Organic Reveal
+    const projTextures = {};
+    const projAspects = {};
+    Object.keys(PROJECT_WORLD_ASSETS).forEach((key) => {
+      projTextures[key] = fallbackTex;
+      projAspects[key] = 16 / 9;
+      texLoader.load(
+        PROJECT_WORLD_ASSETS[key].url,
+        (tex) => {
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
+          else if ('sRGBEncoding' in THREE) tex.encoding = THREE.sRGBEncoding;
+          tex.needsUpdate = true;
+          projTextures[key] = tex;
+          if (tex.image && tex.image.width && tex.image.height) {
+            projAspects[key] = tex.image.width / Math.max(1, tex.image.height);
+          }
+          if (currProjKey === key) {
+            bgUniforms.uProjCurrTex.value = tex;
+            bgUniforms.uProjCurrAspect.value = projAspects[key];
+          }
+          if (nextProjKey === key) {
+            bgUniforms.uProjNextTex.value = tex;
+            bgUniforms.uProjNextAspect.value = projAspects[key];
+          }
+          disposables.push(tex);
+        },
+        undefined,
+        () => {}
+      );
+    });
+
+    function createSeamlessNoiseTex(size, seed) {
+      function hash2D(ix, iy, period, s) {
+        const px = ((ix % period) + period) % period;
+        const py = ((iy % period) + period) % period;
+        let n = (px * 374761393 + py * 668265263 + s * 1442695041) | 0;
+        n = Math.imul(n ^ (n >>> 13), 1274126177);
+        return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+      }
+      function pNoise(u, v, freq, s) {
+        const x = u * freq, y = v * freq;
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const nx0 = hash2D(ix, iy, freq, s) * (1 - sx) + hash2D(ix + 1, iy, freq, s) * sx;
+        const nx1 = hash2D(ix, iy + 1, freq, s) * (1 - sx) + hash2D(ix + 1, iy + 1, freq, s) * sx;
+        return nx0 * (1 - sy) + nx1 * sy;
+      }
+      function fbm(u, v, baseFreq, octaves, s) {
+        let val = 0, amp = 0.5, freq = baseFreq, norm = 0;
+        for (let i = 0; i < octaves; i++) {
+          val += amp * pNoise(u, v, freq, s + i * 97);
+          norm += amp; freq *= 2; amp *= 0.5;
+        }
+        return val / norm;
+      }
+      const data = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) {
+        const v = y / size;
+        for (let x = 0; x < size; x++) {
+          const u = x / size;
+          const idx = (y * size + x) * 4;
+          const macro = fbm(u, v, 4, 4, seed);
+          const ridgeSrc = fbm(u + macro * 0.14, v - macro * 0.14, 7, 4, seed + 409);
+          const ridge = 1.0 - Math.abs(ridgeSrc * 2.0 - 1.0);
+          const detail = fbm(u, v, 20, 3, seed + 911);
+          data[idx] = Math.round(macro * 255);
+          data[idx + 1] = Math.round(ridge * 255);
+          data[idx + 2] = Math.round(detail * 255);
+          data[idx + 3] = 255;
+        }
+      }
+      const nTex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+      nTex.wrapS = THREE.RepeatWrapping;
+      nTex.wrapT = THREE.RepeatWrapping;
+      nTex.minFilter = THREE.LinearFilter;
+      nTex.magFilter = THREE.LinearFilter;
+      nTex.needsUpdate = true;
+      disposables.push(nTex);
+      return nTex;
+    }
+
+    const noiseTex = createSeamlessNoiseTex(128, 1337);
+    let currProjKey = 'aheadguard';
+    let nextProjKey = 'aheadguard';
+    const projReveal = { progress: 3.2 };
+
     const bgUniforms = {
       uTime: { value: 0 },
       uScroll: { value: 0 },
@@ -357,6 +472,15 @@
       uTex1: { value: envTextures[1] },
       uTex2: { value: envTextures[2] },
       uTex3: { value: envTextures[3] },
+      uProjCurrTex: { value: fallbackTex },
+      uProjNextTex: { value: fallbackTex },
+      uProjCurrAspect: { value: 16 / 9 },
+      uProjNextAspect: { value: 16 / 9 },
+      uNoiseTex: { value: noiseTex },
+      uProjMaskProgress: { value: 3.2 },
+      uProjEdgeHi: { value: new THREE.Color(PROJECT_WORLD_ASSETS.aheadguard.edgeHi) },
+      uProjEdgeMid: { value: new THREE.Color(PROJECT_WORLD_ASSETS.aheadguard.edgeMid) },
+      uProjEdgeDark: { value: new THREE.Color(PROJECT_WORLD_ASSETS.aheadguard.edgeDark) },
       uColorTop: { value: new THREE.Color(ENV_STATES.hero.top) },
       uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
       uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
@@ -393,6 +517,15 @@
         uniform sampler2D uTex1;
         uniform sampler2D uTex2;
         uniform sampler2D uTex3;
+        uniform sampler2D uProjCurrTex;
+        uniform sampler2D uProjNextTex;
+        uniform float uProjCurrAspect;
+        uniform float uProjNextAspect;
+        uniform sampler2D uNoiseTex;
+        uniform float uProjMaskProgress;
+        uniform vec3 uProjEdgeHi;
+        uniform vec3 uProjEdgeMid;
+        uniform vec3 uProjEdgeDark;
         uniform vec3 uColorTop;
         uniform vec3 uColorMid;
         uniform vec3 uColorBot;
@@ -433,11 +566,43 @@
           vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + waterWave + ribbonDrift;
 
           vec3 c0 = texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb;
-          vec3 c1 = texture2D(uTex1, getCoverUv(pUv, uTexAspects.y, uViewportAspect)).rgb;
           vec3 c2 = texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb;
           vec3 c3 = texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb;
 
-          vec3 img = c0 * uEnvWeights.x + c1 * uEnvWeights.y + c2 * uEnvWeights.z + c3 * uEnvWeights.w;
+          // Dedicated 5-Project World with Immersive-G Organic Noise-Masked Reveal
+          vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
+          vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
+
+          float nt = t * 0.055;
+          vec2 nCentered = uv - 0.5;
+          float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
+          vec2 rotA = mat2(cR1, -sR1, sR1, cR1) * (nCentered * 1.35 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
+          float cR2 = cos(-0.48 - nt * 0.12), sR2 = sin(-0.48 - nt * 0.12);
+          vec2 rotB = mat2(cR2, -sR2, sR2, cR2) * (nCentered * 2.25 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
+          vec2 nWarp = vec2(sin(uv.y * 5.2 + nt * 1.4), cos(uv.x * 4.8 - nt * 1.2)) * 0.045;
+          float nMacro = texture2D(uNoiseTex, rotA + nWarp).r;
+          float nRidge = texture2D(uNoiseTex, rotB - nWarp * 1.35).g;
+          float nDetail = texture2D(uNoiseTex, uv * 3.4 - nt * 0.08).b;
+          float maskNoise = clamp(mix(nMacro, nRidge, 0.45) + (nDetail - 0.5) * 0.10, 0.0, 1.0);
+
+          float cornerDist = length((uv - vec2(1.0)) * vec2(uViewportAspect, 1.0));
+          float effectiveRadius = max(0.0, uProjMaskProgress - 0.35);
+          float score = effectiveRadius - cornerDist + (maskNoise * 0.34 - 0.36);
+          float fullLock = smoothstep(2.92, 3.16, uProjMaskProgress);
+          float nextMask = clamp(max(smoothstep(-0.015, 0.02, score), fullLock), 0.0, 1.0);
+          float edgeActivity = smoothstep(0.35, 0.37, uProjMaskProgress) * (1.0 - fullLock);
+
+          vec3 cProj = mix(pCurr, pNext, nextMask);
+          float bandBorder = (smoothstep(-0.088, -0.056, score) - smoothstep(-0.056, -0.024, score)) * edgeActivity;
+          float band1 = (smoothstep(-0.056, -0.024, score) - smoothstep(-0.024, 0.004, score)) * edgeActivity;
+          float band2 = (smoothstep(-0.024, 0.004, score) - smoothstep(0.004, 0.034, score)) * edgeActivity;
+          float band3 = (smoothstep(0.004, 0.034, score) - smoothstep(0.034, 0.072, score)) * edgeActivity;
+          cProj = mix(cProj, uProjEdgeDark, bandBorder * 0.62);
+          cProj = mix(cProj, uProjEdgeHi, band1 * 0.85);
+          cProj = mix(cProj, uProjEdgeMid, band2 * 0.80);
+          cProj = mix(cProj, uProjEdgeDark, band3 * 0.72);
+
+          vec3 img = c0 * uEnvWeights.x + cProj * uEnvWeights.y + c2 * uEnvWeights.z + c3 * uEnvWeights.w;
 
           // Subtle luminous ribbon & water shimmer modulation
           float luma = dot(img, vec3(0.299, 0.587, 0.114));
@@ -669,6 +834,30 @@
         targetAccent.set(st.accent);
 
         computeEnvWeights(targetEnvWeights);
+        if (PROJECT_WORLD_ASSETS[activeStateKey] && activeStateKey !== nextProjKey) {
+          currProjKey = nextProjKey;
+          nextProjKey = activeStateKey;
+          bgUniforms.uProjCurrTex.value = projTextures[currProjKey] || fallbackTex;
+          bgUniforms.uProjNextTex.value = projTextures[nextProjKey] || fallbackTex;
+          bgUniforms.uProjCurrAspect.value = projAspects[currProjKey] || 16 / 9;
+          bgUniforms.uProjNextAspect.value = projAspects[nextProjKey] || 16 / 9;
+          const pMeta = PROJECT_WORLD_ASSETS[nextProjKey];
+          bgUniforms.uProjEdgeHi.value.set(pMeta.edgeHi);
+          bgUniforms.uProjEdgeMid.value.set(pMeta.edgeMid);
+          bgUniforms.uProjEdgeDark.value.set(pMeta.edgeDark);
+          if (typeof window.gsap !== 'undefined' && !reducedMotion.matches) {
+            projReveal.progress = 0.25;
+            window.gsap.to(projReveal, {
+              progress: 3.2,
+              duration: 1.15,
+              ease: 'power2.inOut',
+              overwrite: 'auto'
+            });
+          } else {
+            projReveal.progress = 3.2;
+          }
+        }
+
         const blend = 0.08;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
         const scrollNorm = clamp(smoothScrollY / maxScroll, 0, 1);
@@ -679,6 +868,7 @@
         bgUniforms.uDispStrength.value = hoverUniformState.uDispStrength;
         bgUniforms.uHoverProgress.value = hoverUniformState.uHoverProgress;
         bgUniforms.uVelocity.value = vel;
+        bgUniforms.uProjMaskProgress.value = projReveal.progress;
         bgUniforms.uEnvWeights.value.lerp(targetEnvWeights, 0.08);
         bgUniforms.uColorTop.value.lerp(targetTop, blend);
         bgUniforms.uColorMid.value.lerp(targetMid, blend);
