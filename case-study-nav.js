@@ -551,6 +551,13 @@
         return clamp((r - 0.5) * 0.94 + 0.5, 0.002, 0.998);
       }
 
+      vec3 sampleSoft(sampler2D tex, vec2 uv, float r) {
+        vec3 c = texture2D(tex, uv).rgb * 0.50;
+        c += texture2D(tex, clamp(uv + vec2( r,  r), 0.002, 0.998)).rgb * 0.25;
+        c += texture2D(tex, clamp(uv + vec2(-r, -r), 0.002, 0.998)).rgb * 0.25;
+        return c;
+      }
+
       void main() {
         if (uHasTex < 0.5) {
           gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
@@ -570,11 +577,13 @@
         float warp = 0.095 * (1.0 + uHover * 0.95);
         vec2 baseUv = vUv - grad * warp + parallax + waterWave;
         float chroma = 0.045 + uVel * 0.08 + uHover * 0.06;
+        float blurR = 0.0045 * (1.0 - clamp(hC * 0.65, 0.0, 0.65));
 
-        vec3 colR = texture2D(uTex, coverUv(baseUv + grad * chroma, uViewAspect, uImgAspect)).rgb;
-        vec3 colG = texture2D(uTex, coverUv(baseUv, uViewAspect, uImgAspect)).rgb;
-        vec3 colB = texture2D(uTex, coverUv(baseUv - grad * chroma, uViewAspect, uImgAspect)).rgb;
-        vec3 col = vec3(colR.r, colG.g, colB.b);
+        vec3 col = sampleSoft(uTex, coverUv(baseUv, uViewAspect, uImgAspect), blurR);
+        if (length(grad) > 0.002) {
+          col.r = sampleSoft(uTex, coverUv(baseUv + grad * chroma, uViewAspect, uImgAspect), blurR).r;
+          col.b = sampleSoft(uTex, coverUv(baseUv - grad * chroma, uViewAspect, uImgAspect), blurR).b;
+        }
 
         col += vec3(0.08, 0.10, 0.09) * hC * 0.35;
         gl_FragColor = vec4(col, 1.0);

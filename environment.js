@@ -548,7 +548,14 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t) {
+        vec3 sampleSoft(sampler2D tex, vec2 uv, float r) {
+          vec3 c = texture2D(tex, uv).rgb * 0.50;
+          c += texture2D(tex, clamp(uv + vec2( r,  r), 0.002, 0.998)).rgb * 0.25;
+          c += texture2D(tex, clamp(uv + vec2(-r, -r), 0.002, 0.998)).rgb * 0.25;
+          return c;
+        }
+
+        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t, float rippleAmt) {
           // Gentle water reflection ripple in lower ~28% of frame
           float waterMask = smoothstep(0.32, 0.03, uv.y);
           vec2 waterWave = vec2(
@@ -564,22 +571,23 @@
           ) * skyMask;
 
           vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + waterWave + ribbonDrift;
+          float blurR = 0.0045 * (1.0 - clamp(rippleAmt * 0.65, 0.0, 0.65));
 
           vec3 img = vec3(0.0);
           if (uEnvWeights.x > 0.002) {
-            img += texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb * uEnvWeights.x;
+            img += sampleSoft(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect), blurR) * uEnvWeights.x;
           }
           if (uEnvWeights.z > 0.002) {
-            img += texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb * uEnvWeights.z;
+            img += sampleSoft(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect), blurR) * uEnvWeights.z;
           }
           if (uEnvWeights.w > 0.002) {
-            img += texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb * uEnvWeights.w;
+            img += sampleSoft(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect), blurR) * uEnvWeights.w;
           }
           if (uEnvWeights.y > 0.002) {
-            vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
+            vec3 pNext = sampleSoft(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect), blurR);
             vec3 cProj = pNext;
             if (uProjMaskProgress < 3.15) {
-              vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
+              vec3 pCurr = sampleSoft(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect), blurR);
               float nt = t * 0.055;
               vec2 nCentered = uv - 0.5;
               float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
@@ -641,10 +649,11 @@
           vec2 baseUv = vUv - grad * warp;
           float chroma = (0.045 + uVelocity * 0.08 + uHoverProgress * 0.06);
 
-          vec3 colR = sampleWorld(baseUv + grad * chroma, pointerShift, uTime);
-          vec3 colG = sampleWorld(baseUv, pointerShift, uTime);
-          vec3 colB = sampleWorld(baseUv - grad * chroma, pointerShift, uTime);
-          vec3 col = vec3(colR.r, colG.g, colB.b);
+          vec3 col = sampleWorld(baseUv, pointerShift, uTime, hC);
+          if (length(grad) > 0.002) {
+            col.r = sampleWorld(baseUv + grad * chroma, pointerShift, uTime, hC).r;
+            col.b = sampleWorld(baseUv - grad * chroma, pointerShift, uTime, hC).b;
+          }
 
           // Atmospheric volumetric pointer glow & mist separation
           vec2 glowCenter = vec2(0.5 + uPointer.x * 0.24, 0.54 - uPointer.y * 0.18);
