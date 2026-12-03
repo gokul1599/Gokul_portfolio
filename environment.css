@@ -44,7 +44,25 @@
 }
 
 body {
-  background-color: var(--bg-paper, #F3F3F1);
+  background-color: #080B09;
+  color: #F3F3F1;
+  --bg-paper: #080B09;
+  --bg-surface: rgba(12, 16, 14, 0.82);
+  --ink-primary: #F3F3F1;
+  --ink-secondary: #D4DBD3;
+  --ink-muted: #A9B3A9;
+  --border-hairline: rgba(229, 207, 160, 0.16);
+  --border-strong: rgba(229, 207, 160, 0.28);
+  --accent-sage: #9CC4A6;
+  --accent-sage-soft: rgba(156, 196, 166, 0.16);
+}
+
+html.env-no-webgl body {
+  background-image: linear-gradient(180deg, rgba(7, 10, 9, 0.65), rgba(7, 10, 9, 0.82)),
+    url("assets/backgrounds/a_wide_cinematic_dark_elegant_sci_fi_ethereal_w.png");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
 
 #main-content,
@@ -58,13 +76,220 @@ body {
   background-image: none !important;
 }
 
+.site-header {
+  background: rgba(8, 11, 9, 0.72) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(229, 207, 160, 0.14) !important;
+}
+
+.site-header a,
+.site-header button,
+.site-header .nav-logo {
+  color: #F3F3F1 !important;
+}
+
 .ai-discovery-card,
 .built-with-card,
 .now-col,
-.selected-index {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.selected-index,
+.bento-card,
+.tools-popover,
+.gallery-active-info,
+.stack-editorial-index,
+.stack-index-row {
+  background: rgba(11, 15, 13, 0.86) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(229, 207, 160, 0.18) !important;
+  color: #F3F3F1 !important;
+}
+
+.bw-id,
+.bw-desc,
+.now-col-detail,
+.now-col-val,
+.cat-title,
+.stack-idx-items span {
+  color: #E2E7E1 !important;
+}
+
+.cat-num {
+  color: #E5CFA0 !important;
+}
+
+.bw-tag {
+  background: rgba(243, 243, 241, 0.10) !important;
+  color: #F3F3F1 !important;
+  border-color: rgba(229, 207, 160, 0.22) !important;
+}
+
+body.theme-editorial .btn-secondary,
+body.theme-editorial .ai-open-btn,
+body.theme-editorial a.bw-repo-link {
+  background: rgba(16, 22, 18, 0.92) !important;
+  color: #F3F3F1 !important;
+  border: 1px solid rgba(229, 207, 160, 0.30) !important;
+}
+
+body.theme-editorial .btn-secondary span,
+body.theme-editorial .ai-open-btn span,
+body.theme-editorial a.bw-repo-link span {
+  background: transparent !important;
+  color: #F3F3F1 !important;
+}
+
+.ai-cta-btn,
+.bw-btn,
+.hero-link-cta.is-primary {
+  background: #E5CFA0 !important;
+  color: #0D120F !important;
+  border-color: #E5CFA0 !important;
+}
+
+.ai-cta-btn span,
+.bw-btn span,
+.hero-link-cta.is-primary span {
+  color: #0D120F !important;
+}
+
+.ft-logo {
+  background: #E5CFA0 !important;
+  color: #0D120F !important;
+}
+
+.intro-skip-btn {
+  background: rgba(10, 14, 12, 0.88) !important;
+  color: #F3F3F1 !important;
+  border-color: rgba(229, 207, 160, 0.3) !important;
+}
+
+.hero-stage-kicker,
+.hero-stage-coords,
+.hero-stage-philosophy {
+  background: rgba(10, 14, 12, 0.84) !important;
+  color: #F3F3F1 !important;
+  border: 1px solid rgba(229, 207, 160, 0.22) !important;
+}
+
+.hero-phil-accent {
+  color: #E5CFA0 !important;
+}
+
+.hero-phil-sep {
+  color: #B8C2B8 !important;
+}
+
+/* Luminous Project Eyebrow Contrast over Dark WebGL World */
+.ig-project-block[data-project="aheadguard"] .ig-project-eyebrow { color: #8FD4B6 !important; }
+.ig-project-block[data-project="valtora"] .ig-project-eyebrow { color: #EAC28B !important; }
+.ig-project-block[data-project="lifehub"] .ig-project-eyebrow { color: #A3D1AA !important; }
+.ig-project-block[data-project="teluguva"] .ig-project-eyebrow { color: #F0A98A !important; }
+.ig-project-block[data-project="devyatra"] .ig-project-eyebrow { color: #E8C988 !important; }
+
+/* Dark Frosted Command Palette */
+.cmd-dialog,
+.cmd-palette,
+.cmd-modal,
+.cmd-header,
+.cmd-input-wrap,
+.cmd-curated-banner,
+.cmd-results {
+  background: rgba(12, 16, 14, 0.96) !important;
+  border-color: rgba(229, 207, 160, 0.20) !important;
+  color: #F3F3F1 !important;
+}
+
+.cmd-item {
+  background: transparent !important;
+}
+
+.cmd-input,
+.cmd-item-title,
+.cmd-curated-lead {
+  color: #F3F3F1 !important;
+}
+
+.cmd-item-desc,
+.cmd-curated-sub,
+.cmd-group-label {
+  color: #B8C2B8 !important;
+}
+
+body.theme-editorial .cmd-item .cmd-item-tag,
+body.theme-editorial .cmd-item .cmd-item-arrow,
+body.theme-editorial #command-palette .cmd-item-tag {
+  color: #E5CFA0 !important;
+}
+
+body.theme-editorial .cmd-item .cmd-item-tag,
+body.theme-editorial #command-palette .cmd-item-tag,
+body.theme-editorial #command-palette .cmd-item.active .cmd-item-tag {
+  background: rgba(24, 30, 26, 0.96) !important;
+  border: 1px solid rgba(229, 207, 160, 0.24) !important;
+}
+
+body.theme-editorial .cmd-close-btn,
+body.theme-editorial .cmd-esc-hint,
+body.theme-editorial #cmd-input-kbd {
+  background: rgba(24, 30, 26, 0.96) !important;
+  color: #F3F3F1 !important;
+  border-color: rgba(229, 207, 160, 0.28) !important;
+}
+
+.cmd-item.is-selected,
+.cmd-item:hover {
+  background: rgba(229, 207, 160, 0.14) !important;
+}
+
+.section-heading,
+.hero-title,
+.ig-project-title,
+.ig-project-desc,
+.ig-underlined-link,
+.site-footer,
+.site-footer a {
+  color: #F3F3F1;
+}
+
+.hero-subtext,
+.section-subtext,
+.section-subtext-detail,
+.ig-project-desc {
+  color: #D4DBD3 !important;
+}
+
+.section-kicker,
+.ig-project-kicker,
+.hero-meta-tag {
+  color: #E5CFA0 !important;
+}
+
+.hero-stage-pill,
+.scroll-chapter-pill,
+.hero-scroll-cue {
+  background: rgba(10, 14, 12, 0.78) !important;
+  color: #F3F3F1 !important;
+  border: 1px solid rgba(229, 207, 160, 0.24) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.chapter-stack-pills span {
+  background: rgba(243, 243, 241, 0.08) !important;
+  border-color: rgba(229, 207, 160, 0.2) !important;
+  color: #E2E7E1 !important;
+}
+
+.gallery-active-info .work-action-primary {
+  background: #E5CFA0 !important;
+  color: #0D120F !important;
+  border-color: #E5CFA0 !important;
+}
+
+.gallery-active-info .work-action-link {
+  color: #F3F3F1 !important;
+  border-bottom-color: rgba(229, 207, 160, 0.45) !important;
 }
 
 /* 2. Immersive Sculptural 3D Hero Stage */
@@ -83,10 +308,10 @@ body {
   border-radius: var(--radius-stage, 20px);
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(214, 222, 211, 0.72) 0%, rgba(227, 228, 218, 0.56) 38%, rgba(235, 228, 215, 0.58) 75%, rgba(238, 217, 191, 0.72) 100%);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border: 1px solid rgba(17, 17, 17, 0.08);
+  background: linear-gradient(180deg, rgba(10, 14, 12, 0.34) 0%, rgba(12, 18, 15, 0.22) 48%, rgba(10, 14, 12, 0.42) 100%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border: 1px solid rgba(229, 207, 160, 0.18);
   transition: transform 180ms linear;
   will-change: transform;
 }
@@ -97,7 +322,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(circle at 76% 28%, rgba(255, 251, 243, 0.56) 0%, rgba(238, 217, 191, 0.20) 58%, rgba(238, 217, 191, 0) 85%);
+  background: radial-gradient(circle at 72% 30%, rgba(229, 207, 160, 0.12) 0%, rgba(156, 196, 166, 0.06) 52%, rgba(10, 14, 12, 0) 85%);
 }
 
 .hero-stage-overlay {
@@ -1022,9 +1247,63 @@ body {
   }
 }
 
+/* Immersive-G Context-Aware Custom Cursor */
+.ig-env-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(229, 207, 160, 0.72);
+  background: rgba(229, 207, 160, 0.08);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 220ms ease, width 240ms var(--env-ease), height 240ms var(--env-ease), margin 240ms var(--env-ease), background-color 240ms ease, border-color 240ms ease;
+  will-change: transform;
+}
+
+.ig-env-cursor.is-visible {
+  opacity: 1;
+}
+
+.ig-env-cursor.is-link {
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-color: rgba(156, 196, 166, 0.85);
+  background: rgba(156, 196, 166, 0.14);
+}
+
+.ig-env-cursor.is-project {
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  background: rgba(10, 14, 12, 0.86);
+  border-color: #E5CFA0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ig-env-cursor-label {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: #E5CFA0;
+  font-weight: 500;
+}
+
 @media (hover: none), (pointer: coarse) {
   .gallery-cursor,
-  .gallery-panel-hover-cta {
+  .gallery-panel-hover-cta,
+  .ig-env-cursor {
     display: none !important;
   }
 }
@@ -1035,7 +1314,8 @@ body {
   }
   .scroll-chapter-pill,
   .hero-scroll-cue,
-  .gallery-cursor {
+  .gallery-cursor,
+  .ig-env-cursor {
     display: none !important;
   }
   .gallery-pin-runway {

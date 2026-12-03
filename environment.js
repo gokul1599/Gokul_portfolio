@@ -52,16 +52,23 @@
   }
 
   const ENV_STATES = {
-    hero:       buildEnvState('hero', '#F3F3F1', '#EAECE7', '#EFE3D1', '#F7E7CE', '#4B604F'),
-    aheadguard: buildEnvState('aheadguard', '#EAF0EC', '#DAE6DF', '#CADAD1', '#DDF2E8', '#2D5A47'),
-    valtora:    buildEnvState('valtora', '#F2EDE5', '#E8DFD2', '#DFCBB2', '#F5E0C2', '#8C6B43'),
-    lifehub:    buildEnvState('lifehub', '#EEF3EE', '#E0EAE0', '#D5E3D6', '#E6F4E7', '#4B604F'),
-    teluguva:   buildEnvState('teluguva', '#F5EEE8', '#EDE1D5', '#E6CEBA', '#F7DEC9', '#9B5B3E'),
-    devyatra:   buildEnvState('devyatra', '#F3EDE3', '#EAE0CD', '#E0CBA7', '#F6E4BE', '#7D633A'),
-    about:      buildEnvState('about', '#F1F2EE', '#E7E9E2', '#E5DFD2', '#EFE8D8', '#4B604F'),
-    learn:      buildEnvState('learn', '#EDF1EC', '#E2E7DF', '#E3DCCE', '#ECE5D3', '#4B604F'),
-    contact:    buildEnvState('contact', '#E1E6DF', '#D5DDD3', '#CED6CC', '#E2E8DF', '#3D5241')
+    hero:       buildEnvState('hero', '#0A0F0D', '#101815', '#161E18', '#E5CFA0', '#8FB89A'),
+    aheadguard: buildEnvState('aheadguard', '#09110E', '#0F1B16', '#16261F', '#9ED9BD', '#5BA886'),
+    valtora:    buildEnvState('valtora', '#110E0A', '#1A140E', '#241B12', '#F0CFA0', '#D4A86A'),
+    lifehub:    buildEnvState('lifehub', '#0A100C', '#111A14', '#18241C', '#CBE2CE', '#89B090'),
+    teluguva:   buildEnvState('teluguva', '#120C0A', '#1C130F', '#261A14', '#F0C7B0', '#D48C6A'),
+    devyatra:   buildEnvState('devyatra', '#110F0A', '#1B170F', '#241E14', '#EED3A1', '#C8A366'),
+    about:      buildEnvState('about', '#0A0E0C', '#111714', '#181F1A', '#DFD3B8', '#8AA992'),
+    learn:      buildEnvState('learn', '#090D0C', '#101614', '#161E1B', '#D8CEB6', '#84A48D'),
+    contact:    buildEnvState('contact', '#070A09', '#0D1310', '#141B16', '#F2D59B', '#9CC4A6')
   };
+
+  const BG_IMAGE_URLS = [
+    'assets/backgrounds/a_wide_cinematic_dark_elegant_sci_fi_ethereal_w.png',
+    'assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png',
+    'assets/backgrounds/a_wide_cinematic_dark_atmospheric_3d_cgi_web_po.png',
+    'assets/backgrounds/a_cinematic_ultra_detailed_dark_dreamy_sci_fi.png'
+  ];
 
   let width = Math.max(1, window.innerWidth);
   let height = Math.max(1, window.innerHeight);
@@ -294,6 +301,46 @@
     fboScene.add(fboQuad);
     disposables.push(fboGeo, fboMat);
 
+    // Load 4 Environment Textures (Hero, Projects, About, Contact) with safe 1x1 dark fallback
+    const fallbackData = new Uint8Array([10, 15, 13, 255]);
+    const fallbackTex = new THREE.DataTexture(fallbackData, 1, 1, THREE.RGBAFormat);
+    fallbackTex.needsUpdate = true;
+    disposables.push(fallbackTex);
+
+    const texLoader = new THREE.TextureLoader();
+    const envTextures = [fallbackTex, fallbackTex, fallbackTex, fallbackTex];
+    const texAspects = new THREE.Vector4(16 / 9, 16 / 9, 16 / 9, 16 / 9);
+    const texLoaded = [false, false, false, false];
+
+    BG_IMAGE_URLS.forEach((url, idx) => {
+      texLoader.load(
+        url,
+        (tex) => {
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
+          else if ('sRGBEncoding' in THREE) tex.encoding = THREE.sRGBEncoding;
+          tex.needsUpdate = true;
+          envTextures[idx] = tex;
+          texLoaded[idx] = true;
+          if (tex.image && tex.image.width && tex.image.height) {
+            const asp = tex.image.width / Math.max(1, tex.image.height);
+            if (idx === 0) texAspects.x = asp;
+            else if (idx === 1) texAspects.y = asp;
+            else if (idx === 2) texAspects.z = asp;
+            else texAspects.w = asp;
+          }
+          bgUniforms[`uTex${idx}`].value = tex;
+          disposables.push(tex);
+        },
+        undefined,
+        () => {}
+      );
+    });
+
     const bgUniforms = {
       uTime: { value: 0 },
       uScroll: { value: 0 },
@@ -303,6 +350,13 @@
       uDispStrength: { value: 0.045 },
       uHoverProgress: { value: 0 },
       uVelocity: { value: 0 },
+      uViewportAspect: { value: width / Math.max(1, height) },
+      uTexAspects: { value: texAspects },
+      uEnvWeights: { value: new THREE.Vector4(1, 0, 0, 0) },
+      uTex0: { value: envTextures[0] },
+      uTex1: { value: envTextures[1] },
+      uTex2: { value: envTextures[2] },
+      uTex3: { value: envTextures[3] },
       uColorTop: { value: new THREE.Color(ENV_STATES.hero.top) },
       uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
       uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
@@ -332,6 +386,13 @@
         uniform float uDispStrength;
         uniform float uHoverProgress;
         uniform float uVelocity;
+        uniform float uViewportAspect;
+        uniform vec4 uTexAspects;
+        uniform vec4 uEnvWeights;
+        uniform sampler2D uTex0;
+        uniform sampler2D uTex1;
+        uniform sampler2D uTex2;
+        uniform sampler2D uTex3;
         uniform vec3 uColorTop;
         uniform vec3 uColorMid;
         uniform vec3 uColorBot;
@@ -340,24 +401,54 @@
         uniform float uGlowIntensity;
         varying vec2 vUv;
 
-        vec3 sampleAtmosphere(vec2 uv) {
-          float y = clamp(uv.y, 0.0, 1.0);
-          vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, y));
-          col = mix(col, uColorTop, smoothstep(0.48, 1.0, y));
+        vec2 getCoverUv(vec2 uv, float texAspect, float viewAspect) {
+          vec2 res = uv;
+          if (viewAspect > texAspect) {
+            float scale = texAspect / max(0.001, viewAspect);
+            res.y = (uv.y - 0.5) * scale + 0.5;
+          } else {
+            float scale = viewAspect / max(0.001, texAspect);
+            res.x = (uv.x - 0.5) * scale + 0.5;
+          }
+          // Subtle zoomed-in margin so pointer parallax never exposes edges
+          res = (res - 0.5) * 0.94 + 0.5;
+          return clamp(res, 0.002, 0.998);
+        }
 
-          float p1 = sin(uv.x * 6.5 + uv.y * 3.8 + uTime * 0.25 + uScroll * 5.0);
-          float p2 = cos(uv.x * 4.2 - uv.y * 5.4 - uTime * 0.18 + uScroll * 3.6);
-          float relief = smoothstep(-0.4, 0.85, (p1 + p2) * 0.5);
-          col = mix(col, uGlowColor, relief * (0.38 + uHoverProgress * 0.22));
+        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t) {
+          // Gentle water reflection ripple in lower ~28% of frame
+          float waterMask = smoothstep(0.32, 0.03, uv.y);
+          vec2 waterWave = vec2(
+            sin(uv.y * 62.0 - t * 1.35 + uv.x * 9.0) * 0.0028,
+            cos(uv.x * 38.0 + t * 0.95) * 0.0014
+          ) * waterMask;
 
-          // Fine sculptural contour lines that visibly refract under FBO ripples
-          float contour = smoothstep(0.84, 0.985, abs(sin((uv.y * 12.0 + p1 * 0.55 + uScroll * 2.5) * 3.14159)));
-          col = mix(col, uAccentColor, contour * (0.16 + uHoverProgress * 0.12));
+          // Subtle ribbon breathing drift in upper/mid atmosphere
+          float skyMask = smoothstep(0.22, 0.78, uv.y);
+          vec2 ribbonDrift = vec2(
+            sin(uv.y * 5.0 + t * 0.24) * 0.0032,
+            cos(uv.x * 4.0 - t * 0.18) * 0.0022
+          ) * skyMask;
 
-          vec2 glowCenter = vec2(0.72 + uPointer.x * 0.12 - sin(uScroll * 3.14) * 0.18, 0.68 - uPointer.y * 0.08);
-          float dist = distance(uv, glowCenter);
-          float glow = smoothstep(0.85, 0.0, dist) * uGlowIntensity;
-          return mix(col, uGlowColor, glow);
+          vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + waterWave + ribbonDrift;
+
+          vec3 c0 = texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb;
+          vec3 c1 = texture2D(uTex1, getCoverUv(pUv, uTexAspects.y, uViewportAspect)).rgb;
+          vec3 c2 = texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb;
+          vec3 c3 = texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb;
+
+          vec3 img = c0 * uEnvWeights.x + c1 * uEnvWeights.y + c2 * uEnvWeights.z + c3 * uEnvWeights.w;
+
+          // Subtle luminous ribbon & water shimmer modulation
+          float luma = dot(img, vec3(0.299, 0.587, 0.114));
+          float ribbonPulse = 0.92 + 0.14 * sin(t * 0.65 + uv.x * 5.2 - uv.y * 3.1);
+          img += img * smoothstep(0.34, 0.78, luma) * (0.14 * ribbonPulse + uHoverProgress * 0.10);
+
+          // Subtle water highlight shimmer
+          float shimmer = smoothstep(0.55, 0.95, sin(uv.x * 45.0 + t * 1.4) * cos(uv.y * 70.0 - t * 1.1));
+          img += uGlowColor * shimmer * waterMask * 0.045;
+
+          return img;
         }
 
         float filmGrain(vec2 uv, float t) {
@@ -372,20 +463,32 @@
           float hD = texture2D(uRippleTex, vUv - vec2(0.0, uTexel.y * 4.0)).r;
           vec2 grad = vec2(hR - hL, hU - hD);
 
-          // Strong liquid-glass UV warping + iridescent RGB Split
-          float warp = (uDispStrength * 3.6) * (1.0 + uHoverProgress * 1.15);
+          vec2 pointerShift = vec2(-uPointer.x, uPointer.y);
+          float warp = (uDispStrength * 1.85) * (1.0 + uHoverProgress * 0.9);
           vec2 baseUv = vUv - grad * warp;
-          float chroma = (0.14 + uVelocity * 0.18 + uHoverProgress * 0.12);
-          vec3 colR = sampleAtmosphere(baseUv + grad * chroma);
-          vec3 colG = sampleAtmosphere(baseUv);
-          vec3 colB = sampleAtmosphere(baseUv - grad * chroma);
+          float chroma = (0.045 + uVelocity * 0.08 + uHoverProgress * 0.06);
+
+          vec3 colR = sampleWorld(baseUv + grad * chroma, pointerShift, uTime);
+          vec3 colG = sampleWorld(baseUv, pointerShift, uTime);
+          vec3 colB = sampleWorld(baseUv - grad * chroma, pointerShift, uTime);
           vec3 col = vec3(colR.r, colG.g, colB.b);
 
-          // Tactile ripple crest highlight + subtle accent rim
-          float rim = clamp(length(grad) * 6.0, 0.0, 1.0);
-          col = mix(col, uAccentColor, rim * 0.28);
-          col = mix(col, uGlowColor, hC * 0.34);
-          col += filmGrain(vUv, uTime) * 0.018;
+          // Atmospheric volumetric pointer glow & mist separation
+          vec2 glowCenter = vec2(0.5 + uPointer.x * 0.24, 0.54 - uPointer.y * 0.18);
+          float glow = smoothstep(0.75, 0.0, distance(vUv, glowCenter)) * (0.09 + uHoverProgress * 0.07);
+          col += uGlowColor * glow;
+
+          // Ripple crest highlight
+          float rim = clamp(length(grad) * 4.5, 0.0, 1.0);
+          col = mix(col, uAccentColor, rim * 0.18);
+          col = mix(col, uGlowColor, hC * 0.14);
+
+          // Dark editorial color grade & vignette to guarantee crisp foreground ivory readability
+          vec3 gradeBase = mix(uColorBot, uColorTop, smoothstep(0.0, 1.0, vUv.y));
+          float vignette = smoothstep(0.25, 1.15, distance(vUv, vec2(0.5, 0.48)));
+          col = mix(col, gradeBase, 0.26 + vignette * 0.28);
+          col *= (1.0 - vignette * 0.18);
+          col += filmGrain(vUv, uTime) * 0.015;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -409,36 +512,113 @@
     accentLight.position.set(3.2, 0.8, 3.6);
     scene.add(accentLight);
 
-    // 3. Atmospheric 3D Particles
-    const pCount = mobile ? 70 : 180;
-    const pPos = new Float32Array(pCount * 3);
-    for (let i = 0; i < pCount; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 18;
-      pPos[i * 3 + 1] = (Math.random() - 0.5) * 11;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2.5;
-    }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({
-      color: 0x4b604f,
-      size: mobile ? 0.055 : 0.045,
-      transparent: true,
-      opacity: 0.32
-    });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
-    disposables.push(pGeo, pMat);
+    // 3. Multi-Layer Atmospheric Particles (Golden Dust Motes + Distant Stars)
+    const isTablet = width >= 768 && width < 1100;
+    const dustCount = mobile ? 45 : (isTablet ? 90 : 165);
+    const starCount = mobile ? 30 : (isTablet ? 60 : 115);
 
-    // 3B. Sculpted 3D Undulating Bas-Relief Surface (Immersive Garden tactile depth)
-    const reliefSegX = mobile ? 20 : 38;
-    const reliefSegY = mobile ? 12 : 22;
+    function createParticleLayer(count, spreadX, spreadY, zMin, zMax, baseSize, warmBias) {
+      const pos = new Float32Array(count * 3);
+      const seed = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * spreadX;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * spreadY;
+        pos[i * 3 + 2] = zMin + Math.random() * (zMax - zMin);
+        seed[i * 3] = Math.random() * 6.283;
+        seed[i * 3 + 1] = 0.4 + Math.random() * 0.9;
+        seed[i * 3 + 2] = 0.5 + Math.random() * 1.1;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uPointer: { value: new THREE.Vector2(0, 0) },
+          uSize: { value: baseSize * Math.min(window.devicePixelRatio || 1, 1.75) },
+          uColor: { value: new THREE.Color(warmBias ? 0xf2d59b : 0xa9cbb4) },
+          uOpacity: { value: warmBias ? 0.58 : 0.38 }
+        },
+        vertexShader: `
+          attribute vec3 aSeed;
+          uniform float uTime;
+          uniform vec2 uPointer;
+          uniform float uSize;
+          varying float vAlpha;
+          void main() {
+            vec3 p = position;
+            p.y += sin(uTime * 0.35 * aSeed.y + aSeed.x) * 0.38;
+            p.x += cos(uTime * 0.25 * aSeed.y + aSeed.x * 1.3) * 0.28;
+            p.xy -= uPointer * (0.45 * aSeed.z);
+            vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+            gl_PointSize = uSize * aSeed.z * (8.0 / max(1.0, -mvPosition.z));
+            gl_Position = projectionMatrix * mvPosition;
+            vAlpha = 0.45 + 0.55 * sin(uTime * 0.9 * aSeed.y + aSeed.x * 2.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float glow = smoothstep(0.5, 0.04, d);
+            gl_FragColor = vec4(uColor, glow * uOpacity * vAlpha);
+          }
+        `
+      });
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      disposables.push(geo, mat);
+      return { pts, mat };
+    }
+
+    const dustLayer = createParticleLayer(dustCount, 18, 11, -3.5, 2.2, mobile ? 14 : 18, true);
+    const starLayer = createParticleLayer(starCount, 24, 14, -9.0, -4.0, mobile ? 9 : 12, false);
+
+    // 3B. Translucent 3D Silk Ribbons (complementing the artwork's golden & sage ribbons)
+    const ribbonSpecs = [
+      { y: 0.9, z: -2.6, amp: 1.05, freq: 0.42, color: 0xe8cfa0, op: 0.16, radius: 0.055 },
+      { y: -0.6, z: -3.2, amp: 0.85, freq: 0.34, color: 0x8eb89c, op: 0.14, radius: 0.045 }
+    ];
+    const ribbons = ribbonSpecs.map((spec, idx) => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const x = (t - 0.5) * 18;
+        const y = spec.y + Math.sin(t * Math.PI * 2.2 + idx * 1.4) * spec.amp;
+        const z = spec.z + Math.cos(t * Math.PI * 1.6 + idx) * 0.9;
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, mobile ? 36 : 64, spec.radius, 6, false);
+      const mat = new THREE.MeshBasicMaterial({
+        color: spec.color,
+        transparent: true,
+        opacity: spec.op,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+      disposables.push(geo, mat);
+      return { mesh, mat, baseOp: spec.op, spec };
+    });
+
+    // 3C. Subtle Dark Undulating Bas-Relief Depth Layer
+    const reliefSegX = mobile ? 18 : 34;
+    const reliefSegY = mobile ? 10 : 20;
     const reliefGeo = new THREE.PlaneGeometry(26, 15, reliefSegX, reliefSegY);
     const reliefMat = new THREE.MeshStandardMaterial({
-      color: 0xe8ece6,
-      roughness: 0.78,
-      metalness: 0.06,
+      color: 0x101815,
+      roughness: 0.82,
+      metalness: 0.08,
       transparent: true,
-      opacity: 0.36
+      opacity: 0.16
     });
     const reliefMesh = new THREE.Mesh(reliefGeo, reliefMat);
     reliefMesh.position.set(0, -1.2, -5.2);
@@ -578,6 +758,29 @@
     const targetBot = new THREE.Color();
     const targetGlow = new THREE.Color();
     const targetAccent = new THREE.Color();
+    const targetEnvWeights = new THREE.Vector4(1, 0, 0, 0);
+
+    function computeEnvWeights(outVec) {
+      const workEl = document.getElementById('work');
+      const aboutEl = document.getElementById('about');
+      const contactEl = document.getElementById('contact');
+      const y = smoothScrollY + height * 0.45;
+      const wStart = workEl ? workEl.offsetTop : height * 0.9;
+      const aStart = aboutEl ? aboutEl.offsetTop : wStart + height * 1.8;
+      const cStart = contactEl ? contactEl.offsetTop : aStart + height * 1.4;
+
+      const span = Math.max(240, height * 0.55);
+      const tWork = clamp((y - (wStart - span * 0.5)) / span, 0, 1);
+      const tAbout = clamp((y - (aStart - span * 0.5)) / span, 0, 1);
+      const tContact = clamp((y - (cStart - span * 0.5)) / span, 0, 1);
+
+      const w0 = 1 - tWork;
+      const w1 = tWork * (1 - tAbout);
+      const w2 = tAbout * (1 - tContact);
+      const w3 = tContact;
+      const sum = Math.max(0.0001, w0 + w1 + w2 + w3);
+      outVec.set(w0 / sum, w1 / sum, w2 / sum, w3 / sum);
+    }
 
     return {
       resize(w, h) {
@@ -586,6 +789,7 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        bgUniforms.uViewportAspect.value = w / Math.max(1, h);
         fboUniforms.uAspect.value = w / Math.max(1, h);
         worldGroup.position.x = isMob ? 0 : 2.6;
         worldGroup.position.y = isMob ? 0.35 : -0.1;
@@ -610,7 +814,8 @@
         targetGlow.set(st.glow);
         targetAccent.set(st.accent);
 
-        const blend = 0.075;
+        computeEnvWeights(targetEnvWeights);
+        const blend = 0.08;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
         const scrollNorm = clamp(smoothScrollY / maxScroll, 0, 1);
 
@@ -620,6 +825,7 @@
         bgUniforms.uDispStrength.value = hoverUniformState.uDispStrength;
         bgUniforms.uHoverProgress.value = hoverUniformState.uHoverProgress;
         bgUniforms.uVelocity.value = vel;
+        bgUniforms.uEnvWeights.value.lerp(targetEnvWeights, 0.08);
         bgUniforms.uColorTop.value.lerp(targetTop, blend);
         bgUniforms.uColorMid.value.lerp(targetMid, blend);
         bgUniforms.uColorBot.value.lerp(targetBot, blend);
@@ -641,16 +847,30 @@
 
         accentLight.color.lerp(targetAccent, blend);
         accentLight.intensity = lerp(accentLight.intensity, 1.05 + hoverAmt * 0.75, 0.08);
-        pMat.color.lerp(targetAccent, blend);
+
+        // Update 2-layer atmospheric particles
+        dustLayer.mat.uniforms.uTime.value = tSec;
+        dustLayer.mat.uniforms.uPointer.value.set(px, py);
+        dustLayer.mat.uniforms.uColor.value.lerp(targetGlow, blend);
+        dustLayer.pts.rotation.y = tSec * 0.018 + scrollCamState.rotY * 0.22;
+
+        starLayer.mat.uniforms.uTime.value = tSec * 0.65;
+        starLayer.mat.uniforms.uPointer.value.set(px * 0.35, py * 0.35);
+        starLayer.pts.rotation.y = -tSec * 0.008 + scrollCamState.rotY * 0.12;
+
+        // Animate 3D translucent silk ribbons
+        for (let i = 0; i < ribbons.length; i++) {
+          const r = ribbons[i];
+          r.mesh.position.y = Math.sin(tSec * r.spec.freq + i * 1.2) * 0.22 - py * 0.25;
+          r.mesh.rotation.z = Math.sin(tSec * 0.24 + i) * 0.035 + px * 0.06;
+          r.mat.opacity = r.baseOp * (1 + hoverAmt * 0.35);
+        }
 
         // Smooth camera depth + pointer parallax
         camera.position.z = scrollCamState.z - hoverAmt * 0.45;
         camera.position.y = scrollCamState.y - py * 0.45;
         camera.position.x = px * 0.65;
         camera.lookAt(0, 0, -1.2);
-
-        particles.rotation.y = tSec * 0.025 + scrollCamState.rotY * 0.25;
-        particles.rotation.x = py * 0.08;
 
         const speedMult = 1 + hoverAmt * 0.65;
         Object.keys(motifs).forEach((key) => {
@@ -955,6 +1175,14 @@
 
     if (threeWorld) {
       threeWorld.render(tSec, activeMotif, smoothPointerX, smoothPointerY, hoverBoost, pointerUvX, pointerUvY, pointerVel);
+    } else {
+      document.documentElement.classList.add('env-no-webgl');
+    }
+
+    if (envCursor && envCursorActive && !reducedMotion.matches) {
+      envCursorX = lerp(envCursorX, envCursorTargetX, 0.18);
+      envCursorY = lerp(envCursorY, envCursorTargetY, 0.18);
+      envCursor.style.transform = `translate3d(${envCursorX.toFixed(1)}px, ${envCursorY.toFixed(1)}px, 0)`;
     }
 
     if (heroStage && !mobile && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
@@ -1130,14 +1358,60 @@
     });
   });
 
+  // Custom Immersive-G Context-Aware Cursor (desktop fine-pointer only)
+  let envCursor = null;
+  let envCursorDot = null;
+  let envCursorX = -100;
+  let envCursorY = -100;
+  let envCursorTargetX = -100;
+  let envCursorTargetY = -100;
+  let envCursorActive = false;
+
+  if (finePointer.matches && !reducedMotion.matches) {
+    envCursor = document.createElement('div');
+    envCursor.className = 'ig-env-cursor';
+    envCursor.setAttribute('aria-hidden', 'true');
+    envCursorDot = document.createElement('span');
+    envCursorDot.className = 'ig-env-cursor-label';
+    envCursor.appendChild(envCursorDot);
+    document.body.appendChild(envCursor);
+  }
+
+  function updateEnvCursorState(target) {
+    if (!envCursor) return;
+    const projEl = target && target.closest ? target.closest('.ig-media-tile, .orbital-card') : null;
+    const linkEl = target && target.closest ? target.closest('a, button, [role="button"], input, .ig-underlined-link') : null;
+    envCursor.classList.toggle('is-project', Boolean(projEl));
+    envCursor.classList.toggle('is-link', !projEl && Boolean(linkEl));
+    if (envCursorDot) envCursorDot.textContent = projEl ? 'VIEW' : '';
+  }
+
   window.addEventListener('pointermove', (e) => {
     if (reducedMotion.matches) return;
     pointerUvX = clamp(e.clientX / Math.max(1, width), 0, 1);
     pointerUvY = clamp(1 - e.clientY / Math.max(1, height), 0, 1);
+    if (envCursor && e.pointerType === 'mouse') {
+      envCursorTargetX = e.clientX;
+      envCursorTargetY = e.clientY;
+      if (!envCursorActive) {
+        envCursorActive = true;
+        envCursorX = e.clientX;
+        envCursorY = e.clientY;
+        envCursor.classList.add('is-visible');
+      }
+      updateEnvCursorState(e.target);
+    }
     if (window.innerWidth < 960) return;
     pointerX = e.clientX / Math.max(1, width) - 0.5;
     pointerY = e.clientY / Math.max(1, height) - 0.5;
   }, { passive: true });
+
+  document.addEventListener('pointerleave', () => {
+    if (envCursor) {
+      envCursorActive = false;
+      envCursor.classList.remove('is-visible', 'is-link', 'is-project');
+    }
+  });
 
   window.addEventListener('resize', resize, { passive: true });
   envCanvas.addEventListener('webglcontextlost', (e) => {
