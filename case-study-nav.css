@@ -5,27 +5,257 @@
 body.case-study-page {
   --cs-accent: var(--accent-sage, #4B604F);
   --cs-accent-soft: var(--accent-sage-soft, #E5ECE2);
+  --cs-bg-top: #F2F4F0;
+  --cs-bg-mid: #ECEEE8;
+  --cs-bg-bot: #F3F3F1;
+  --cs-glow-1: rgba(75, 96, 79, 0.14);
+  --cs-glow-2: rgba(217, 119, 6, 0.08);
+  --cs-border: rgba(75, 96, 79, 0.18);
+  --cs-topbar-bg: rgba(242, 244, 240, 0.88);
 }
 
 body.case-study-page[data-project="aheadguard"] {
   --cs-accent: var(--env-aheadguard-accent, #2D5A47);
   --cs-accent-soft: #DCE9E2;
+  --cs-bg-top: #EBF1EE;
+  --cs-bg-mid: #DFEBE5;
+  --cs-bg-bot: #EEF3F0;
+  --cs-glow-1: rgba(45, 90, 71, 0.18);
+  --cs-glow-2: rgba(15, 81, 50, 0.10);
+  --cs-border: rgba(45, 90, 71, 0.22);
+  --cs-topbar-bg: rgba(235, 241, 238, 0.88);
 }
 body.case-study-page[data-project="valtora"] {
   --cs-accent: var(--env-valtora-accent, #8C6B43);
   --cs-accent-soft: #EFE6D8;
+  --cs-bg-top: #F4EFE7;
+  --cs-bg-mid: #EFE4D4;
+  --cs-bg-bot: #F5F1EA;
+  --cs-glow-1: rgba(140, 107, 67, 0.18);
+  --cs-glow-2: rgba(180, 130, 65, 0.12);
+  --cs-border: rgba(140, 107, 67, 0.22);
+  --cs-topbar-bg: rgba(244, 239, 231, 0.88);
 }
 body.case-study-page[data-project="lifehub"] {
   --cs-accent: var(--env-lifehub-accent, #4B604F);
   --cs-accent-soft: #E5ECE2;
+  --cs-bg-top: #EDF2EC;
+  --cs-bg-mid: #E0EAE0;
+  --cs-bg-bot: #F1F4F0;
+  --cs-glow-1: rgba(75, 96, 79, 0.18);
+  --cs-glow-2: rgba(102, 132, 107, 0.12);
+  --cs-border: rgba(75, 96, 79, 0.22);
+  --cs-topbar-bg: rgba(237, 242, 236, 0.88);
 }
 body.case-study-page[data-project="teluguva"] {
   --cs-accent: var(--env-teluguva-accent, #9B5B3E);
   --cs-accent-soft: #F2E4DC;
+  --cs-bg-top: #F5ECE7;
+  --cs-bg-mid: #EFE0D7;
+  --cs-bg-bot: #F6F0EC;
+  --cs-glow-1: rgba(155, 91, 62, 0.18);
+  --cs-glow-2: rgba(190, 110, 74, 0.11);
+  --cs-border: rgba(155, 91, 62, 0.22);
+  --cs-topbar-bg: rgba(245, 236, 231, 0.88);
 }
 body.case-study-page[data-project="devyatra"] {
   --cs-accent: var(--env-devyatra-accent, #7D633A);
   --cs-accent-soft: #EFE6D5;
+  --cs-bg-top: #F4EEE3;
+  --cs-bg-mid: #ECE2CE;
+  --cs-bg-bot: #F5F1E9;
+  --cs-glow-1: rgba(125, 99, 58, 0.18);
+  --cs-glow-2: rgba(164, 128, 70, 0.12);
+  --cs-border: rgba(125, 99, 58, 0.22);
+  --cs-topbar-bg: rgba(244, 238, 227, 0.88);
+}
+
+/* Ambient Project-Themed Backdrop Layer */
+.cs-theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--cs-bg-top) 0%, var(--cs-bg-mid) 48%, var(--cs-bg-bot) 100%);
+}
+
+.cs-theme-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  will-change: transform;
+  transition: transform 180ms linear;
+}
+
+.cs-theme-orb-a {
+  width: min(62vw, 720px);
+  height: min(62vw, 720px);
+  top: -12%;
+  right: -10%;
+  background: radial-gradient(circle, var(--cs-glow-1) 0%, transparent 70%);
+  transform: translate3d(calc(var(--cs-scroll, 0) * -48px), calc(var(--cs-scroll, 0) * 90px), 0);
+}
+
+.cs-theme-orb-b {
+  width: min(56vw, 640px);
+  height: min(56vw, 640px);
+  bottom: -14%;
+  left: -10%;
+  background: radial-gradient(circle, var(--cs-glow-2) 0%, transparent 72%);
+  transform: translate3d(calc(var(--cs-scroll, 0) * 56px), calc(var(--cs-scroll, 0) * -85px), 0);
+}
+
+.cs-theme-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.36;
+  background-image:
+    linear-gradient(to right, var(--cs-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cs-border) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
+}
+
+/* Keep Case Study Content Above Backdrop & Transparent to Project Atmosphere */
+body.case-study-page .cs-main,
+body.case-study-page .cs-container,
+body.case-study-page .cs-hero,
+body.case-study-page .cs-section,
+body.case-study-page .cs-meta-grid,
+body.case-study-page .cs-footer-nav {
+  background-color: transparent !important;
+  background-image: none !important;
+  position: relative;
+  z-index: 2;
+}
+
+body.case-study-page .cs-topbar {
+  background: var(--cs-topbar-bg) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--cs-border) !important;
+  z-index: 80;
+}
+
+body.case-study-page .cs-kicker,
+body.case-study-page .cs-num {
+  color: var(--cs-accent) !important;
+}
+
+body.case-study-page .cs-sec-head {
+  border-bottom: 1px solid var(--cs-border);
+  padding-bottom: 14px;
+}
+
+body.case-study-page .m-val,
+body.case-study-page .m-val.green {
+  color: var(--cs-accent) !important;
+}
+
+body.case-study-page .cs-card,
+body.case-study-page .cs-card-panel,
+body.case-study-page .cs-arch-card,
+body.case-study-page .cs-decision-card,
+body.case-study-page .cs-node,
+body.case-study-page .cs-meta-item,
+body.case-study-page .cs-gallery-card,
+body.case-study-page .cs-callout,
+body.case-study-page .cs-pipeline-node,
+body.case-study-page .cs-flow-node,
+body.case-study-page .risk-tier-card,
+body.case-study-page .tier-card,
+body.case-study-page .cs-screenshot-frame {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--cs-border) !important;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 260ms ease;
+}
+
+body.case-study-page .cs-card:hover,
+body.case-study-page .cs-card-panel:hover,
+body.case-study-page .cs-arch-card:hover,
+body.case-study-page .cs-decision-card:hover,
+body.case-study-page .cs-node:hover,
+body.case-study-page .cs-meta-item:hover,
+body.case-study-page .cs-gallery-card:hover,
+body.case-study-page .cs-callout:hover,
+body.case-study-page .cs-pipeline-node:hover,
+body.case-study-page .cs-flow-node:hover {
+  transform: translateY(-4px);
+  border-color: var(--cs-accent) !important;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.08);
+}
+
+body.case-study-page .cs-flow-node.highlight,
+body.case-study-page .cs-flow-node.active,
+body.case-study-page .cs-callout {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), var(--cs-accent-soft)) !important;
+}
+
+body.case-study-page .cs-action-btn:hover,
+body.case-study-page .cs-action-btn:focus-visible {
+  background: var(--cs-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cs-accent) !important;
+}
+
+/* Scroll-Triggered Section & Staggered Card Animations */
+.cs-anim-ready .cs-hero-animate {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--cs-stagger, 0ms);
+}
+
+.cs-anim-ready .cs-hero-animate.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.cs-anim-ready .cs-reveal-section {
+  opacity: 0.02;
+  transform: translate3d(0, 32px, 0) scale(0.99);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-anim-ready .cs-reveal-section.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cs-anim-ready .cs-reveal-item {
+  opacity: 0.02;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 260ms ease;
+  transition-delay: var(--cs-stagger, 0ms);
+}
+
+.cs-anim-ready .cs-reveal-section.is-revealed .cs-reveal-item,
+.cs-anim-ready .cs-reveal-item.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-anim-ready .cs-hero-animate,
+  .cs-anim-ready .cs-reveal-section,
+  .cs-anim-ready .cs-reveal-item,
+  .cs-theme-orb {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .cs-section {

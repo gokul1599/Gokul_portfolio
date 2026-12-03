@@ -22,6 +22,18 @@
       if (match) document.body.dataset.project = match[1];
     }
 
+    // 0. Project-Themed Ambient Backdrop Layer
+    if (!document.querySelector('.cs-theme-backdrop')) {
+      const backdropTheme = document.createElement('div');
+      backdropTheme.className = 'cs-theme-backdrop';
+      backdropTheme.setAttribute('aria-hidden', 'true');
+      backdropTheme.innerHTML =
+        '<div class="cs-theme-orb cs-theme-orb-a"></div>' +
+        '<div class="cs-theme-orb cs-theme-orb-b"></div>' +
+        '<div class="cs-theme-grid"></div>';
+      document.body.insertBefore(backdropTheme, document.body.firstChild);
+    }
+
     const usedIds = new Set();
     const sections = rawSections.map((sec, idx) => {
       const h2 = sec.querySelector('.cs-sec-head h2, h2');
@@ -353,12 +365,74 @@
       window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
     }
 
+    // 6. Scroll-Triggered Section & Staggered Card Animations
+    const itemSelector = [
+      '.cs-card',
+      '.cs-card-panel',
+      '.cs-arch-card',
+      '.cs-decision-card',
+      '.cs-node',
+      '.cs-meta-item',
+      '.cs-gallery-card',
+      '.cs-callout',
+      '.cs-pipeline-node',
+      '.cs-flow-node',
+      '.risk-tier-card',
+      '.tier-card',
+      '.cs-screenshot-frame',
+      '.cs-prose'
+    ].join(',');
+
+    if (!reduced.matches && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('cs-anim-ready');
+
+      const heroChildren = Array.from(hero.children);
+      heroChildren.forEach((child, idx) => {
+        child.classList.add('cs-hero-animate');
+        child.style.setProperty('--cs-stagger', `${Math.min(idx * 75, 360)}ms`);
+      });
+      requestAnimationFrame(() => {
+        heroChildren.forEach((child) => child.classList.add('is-revealed'));
+      });
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -48px 0px', threshold: 0.06 }
+      );
+
+      sections.forEach((s) => {
+        s.el.classList.add('cs-reveal-section');
+        const items = Array.from(s.el.querySelectorAll(itemSelector));
+        items.forEach((item, idx) => {
+          item.classList.add('cs-reveal-item');
+          item.style.setProperty('--cs-stagger', `${Math.min(idx * 65, 390)}ms`);
+        });
+        const rect = s.el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92) {
+          s.el.classList.add('is-revealed');
+        } else {
+          revealObserver.observe(s.el);
+        }
+      });
+
+      window.addEventListener('pagehide', () => revealObserver.disconnect(), { once: true });
+    }
+
     function updateProgress() {
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100)));
+      const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+      const pct = Math.round(ratio * 100);
       progressFill.style.width = `${pct}%`;
       metaPct.textContent = `${pct}%`;
+      doc.style.setProperty('--cs-scroll', ratio.toFixed(4));
     }
     window.addEventListener('scroll', updateProgress, { passive: true });
     updateProgress();
