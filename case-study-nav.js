@@ -28,6 +28,7 @@
       backdropTheme.className = 'cs-theme-backdrop';
       backdropTheme.setAttribute('aria-hidden', 'true');
       backdropTheme.innerHTML =
+        '<div class="cs-theme-world-img"></div>' +
         '<div class="cs-theme-orb cs-theme-orb-a"></div>' +
         '<div class="cs-theme-orb cs-theme-orb-b"></div>' +
         '<div class="cs-theme-grid"></div>';

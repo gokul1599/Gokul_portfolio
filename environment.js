@@ -565,44 +565,52 @@
 
           vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + waterWave + ribbonDrift;
 
-          vec3 c0 = texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb;
-          vec3 c2 = texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb;
-          vec3 c3 = texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb;
+          vec3 img = vec3(0.0);
+          if (uEnvWeights.x > 0.002) {
+            img += texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb * uEnvWeights.x;
+          }
+          if (uEnvWeights.z > 0.002) {
+            img += texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb * uEnvWeights.z;
+          }
+          if (uEnvWeights.w > 0.002) {
+            img += texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb * uEnvWeights.w;
+          }
+          if (uEnvWeights.y > 0.002) {
+            vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
+            vec3 cProj = pNext;
+            if (uProjMaskProgress < 3.15) {
+              vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
+              float nt = t * 0.055;
+              vec2 nCentered = uv - 0.5;
+              float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
+              vec2 rotA = mat2(cR1, -sR1, sR1, cR1) * (nCentered * 1.35 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
+              float cR2 = cos(-0.48 - nt * 0.12), sR2 = sin(-0.48 - nt * 0.12);
+              vec2 rotB = mat2(cR2, -sR2, sR2, cR2) * (nCentered * 2.25 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
+              vec2 nWarp = vec2(sin(uv.y * 5.2 + nt * 1.4), cos(uv.x * 4.8 - nt * 1.2)) * 0.045;
+              float nMacro = texture2D(uNoiseTex, rotA + nWarp).r;
+              float nRidge = texture2D(uNoiseTex, rotB - nWarp * 1.35).g;
+              float nDetail = texture2D(uNoiseTex, uv * 3.4 - nt * 0.08).b;
+              float maskNoise = clamp(mix(nMacro, nRidge, 0.45) + (nDetail - 0.5) * 0.10, 0.0, 1.0);
 
-          // Dedicated 5-Project World with Immersive-G Organic Noise-Masked Reveal
-          vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
-          vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
+              float cornerDist = length((uv - vec2(1.0)) * vec2(uViewportAspect, 1.0));
+              float effectiveRadius = max(0.0, uProjMaskProgress - 0.35);
+              float score = effectiveRadius - cornerDist + (maskNoise * 0.34 - 0.36);
+              float fullLock = smoothstep(2.92, 3.16, uProjMaskProgress);
+              float nextMask = clamp(max(smoothstep(-0.015, 0.02, score), fullLock), 0.0, 1.0);
+              float edgeActivity = smoothstep(0.35, 0.37, uProjMaskProgress) * (1.0 - fullLock);
 
-          float nt = t * 0.055;
-          vec2 nCentered = uv - 0.5;
-          float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
-          vec2 rotA = mat2(cR1, -sR1, sR1, cR1) * (nCentered * 1.35 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
-          float cR2 = cos(-0.48 - nt * 0.12), sR2 = sin(-0.48 - nt * 0.12);
-          vec2 rotB = mat2(cR2, -sR2, sR2, cR2) * (nCentered * 2.25 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
-          vec2 nWarp = vec2(sin(uv.y * 5.2 + nt * 1.4), cos(uv.x * 4.8 - nt * 1.2)) * 0.045;
-          float nMacro = texture2D(uNoiseTex, rotA + nWarp).r;
-          float nRidge = texture2D(uNoiseTex, rotB - nWarp * 1.35).g;
-          float nDetail = texture2D(uNoiseTex, uv * 3.4 - nt * 0.08).b;
-          float maskNoise = clamp(mix(nMacro, nRidge, 0.45) + (nDetail - 0.5) * 0.10, 0.0, 1.0);
-
-          float cornerDist = length((uv - vec2(1.0)) * vec2(uViewportAspect, 1.0));
-          float effectiveRadius = max(0.0, uProjMaskProgress - 0.35);
-          float score = effectiveRadius - cornerDist + (maskNoise * 0.34 - 0.36);
-          float fullLock = smoothstep(2.92, 3.16, uProjMaskProgress);
-          float nextMask = clamp(max(smoothstep(-0.015, 0.02, score), fullLock), 0.0, 1.0);
-          float edgeActivity = smoothstep(0.35, 0.37, uProjMaskProgress) * (1.0 - fullLock);
-
-          vec3 cProj = mix(pCurr, pNext, nextMask);
-          float bandBorder = (smoothstep(-0.088, -0.056, score) - smoothstep(-0.056, -0.024, score)) * edgeActivity;
-          float band1 = (smoothstep(-0.056, -0.024, score) - smoothstep(-0.024, 0.004, score)) * edgeActivity;
-          float band2 = (smoothstep(-0.024, 0.004, score) - smoothstep(0.004, 0.034, score)) * edgeActivity;
-          float band3 = (smoothstep(0.004, 0.034, score) - smoothstep(0.034, 0.072, score)) * edgeActivity;
-          cProj = mix(cProj, uProjEdgeDark, bandBorder * 0.62);
-          cProj = mix(cProj, uProjEdgeHi, band1 * 0.85);
-          cProj = mix(cProj, uProjEdgeMid, band2 * 0.80);
-          cProj = mix(cProj, uProjEdgeDark, band3 * 0.72);
-
-          vec3 img = c0 * uEnvWeights.x + cProj * uEnvWeights.y + c2 * uEnvWeights.z + c3 * uEnvWeights.w;
+              cProj = mix(pCurr, pNext, nextMask);
+              float bandBorder = (smoothstep(-0.088, -0.056, score) - smoothstep(-0.056, -0.024, score)) * edgeActivity;
+              float band1 = (smoothstep(-0.056, -0.024, score) - smoothstep(-0.024, 0.004, score)) * edgeActivity;
+              float band2 = (smoothstep(-0.024, 0.004, score) - smoothstep(0.004, 0.034, score)) * edgeActivity;
+              float band3 = (smoothstep(0.004, 0.034, score) - smoothstep(0.034, 0.072, score)) * edgeActivity;
+              cProj = mix(cProj, uProjEdgeDark, bandBorder * 0.62);
+              cProj = mix(cProj, uProjEdgeHi, band1 * 0.85);
+              cProj = mix(cProj, uProjEdgeMid, band2 * 0.80);
+              cProj = mix(cProj, uProjEdgeDark, band3 * 0.72);
+            }
+            img += cProj * uEnvWeights.y;
+          }
 
           // Subtle luminous ribbon & water shimmer modulation
           float luma = dot(img, vec3(0.299, 0.587, 0.114));
