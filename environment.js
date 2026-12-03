@@ -75,6 +75,13 @@
   let pointerY = 0;
   let smoothPointerX = 0;
   let smoothPointerY = 0;
+  let pointerUvX = 0.5;
+  let pointerUvY = 0.5;
+  let prevUvX = 0.5;
+  let prevUvY = 0.5;
+  let pointerVel = 0;
+  let hoveredDomProject = null;
+  const hoverUniformState = { uHoverProgress: 0, uDispStrength: 0.045 };
 
   const motifWeights = {
     hero: 1,
@@ -219,11 +226,82 @@
 
     const disposables = [];
 
-    // 1. Custom GLSL Continuous Sculptural Atmosphere Shader (Plaster/Marble Veins + Volumetric Glow)
+    // 1. FBO Ping-Pong Fluid / Ripple Simulation + UV Displacement & Chromatic Aberration Shader
+    const fboSize = mobile ? 128 : 256;
+    const fboOpts = {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      depthBuffer: false,
+      stencilBuffer: false
+    };
+    let fboA = new THREE.WebGLRenderTarget(fboSize, fboSize, fboOpts);
+    let fboB = new THREE.WebGLRenderTarget(fboSize, fboSize, fboOpts);
+    disposables.push(fboA, fboB);
+
+    const fboScene = new THREE.Scene();
+    const fboCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const fboUniforms = {
+      uPrevTex: { value: fboB.texture },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uVelocity: { value: 0 },
+      uAspect: { value: width / height },
+      uTexel: { value: new THREE.Vector2(1 / fboSize, 1 / fboSize) },
+      uDecay: { value: 0.955 }
+    };
+    const fboGeo = new THREE.PlaneGeometry(2, 2);
+    const fboMat = new THREE.ShaderMaterial({
+      depthWrite: false,
+      depthTest: false,
+      uniforms: fboUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uPrevTex;
+        uniform vec2 uMouse;
+        uniform float uVelocity;
+        uniform float uAspect;
+        uniform vec2 uTexel;
+        uniform float uDecay;
+        varying vec2 vUv;
+
+        void main() {
+          vec4 c = texture2D(uPrevTex, vUv);
+          vec4 n1 = texture2D(uPrevTex, vUv + vec2(uTexel.x, 0.0));
+          vec4 n2 = texture2D(uPrevTex, vUv - vec2(uTexel.x, 0.0));
+          vec4 n3 = texture2D(uPrevTex, vUv + vec2(0.0, uTexel.y));
+          vec4 n4 = texture2D(uPrevTex, vUv - vec2(0.0, uTexel.y));
+          float blurred = (c.r * 2.0 + n1.r + n2.r + n3.r + n4.r) / 6.0;
+
+          vec2 diff = vUv - uMouse;
+          diff.x *= uAspect;
+          float d = length(diff);
+          float brush = smoothstep(0.14, 0.0, d) * clamp(uVelocity, 0.0, 1.0) * 0.65;
+
+          float nextVal = clamp(blurred * uDecay + brush, 0.0, 1.0);
+          gl_FragColor = vec4(nextVal, nextVal, nextVal, 1.0);
+        }
+      `
+    });
+    const fboQuad = new THREE.Mesh(fboGeo, fboMat);
+    fboScene.add(fboQuad);
+    disposables.push(fboGeo, fboMat);
+
     const bgUniforms = {
       uTime: { value: 0 },
       uScroll: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
+      uRippleTex: { value: fboB.texture },
+      uTexel: { value: new THREE.Vector2(1 / fboSize, 1 / fboSize) },
+      uDispStrength: { value: 0.045 },
+      uHoverProgress: { value: 0 },
+      uVelocity: { value: 0 },
       uColorTop: { value: new THREE.Color(ENV_STATES.hero.top) },
       uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
       uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
@@ -247,6 +325,11 @@
         uniform float uTime;
         uniform float uScroll;
         uniform vec2 uPointer;
+        uniform sampler2D uRippleTex;
+        uniform vec2 uTexel;
+        uniform float uDispStrength;
+        uniform float uHoverProgress;
+        uniform float uVelocity;
         uniform vec3 uColorTop;
         uniform vec3 uColorMid;
         uniform vec3 uColorBot;
@@ -254,22 +337,47 @@
         uniform float uGlowIntensity;
         varying vec2 vUv;
 
-        void main() {
-          float y = vUv.y;
+        vec3 sampleAtmosphere(vec2 uv) {
+          float y = clamp(uv.y, 0.0, 1.0);
           vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, y));
           col = mix(col, uColorTop, smoothstep(0.48, 1.0, y));
 
-          // Tactile sculptural plaster/marble wave contours
-          float p1 = sin(vUv.x * 5.2 + vUv.y * 3.1 + uTime * 0.22 + uScroll * 4.5);
-          float p2 = cos(vUv.x * 3.4 - vUv.y * 4.8 - uTime * 0.16 + uScroll * 3.2);
+          float p1 = sin(uv.x * 5.2 + uv.y * 3.1 + uTime * 0.22 + uScroll * 4.5);
+          float p2 = cos(uv.x * 3.4 - uv.y * 4.8 - uTime * 0.16 + uScroll * 3.2);
           float relief = smoothstep(-0.6, 0.85, (p1 + p2) * 0.5);
-          col = mix(col, uGlowColor, relief * 0.22);
+          col = mix(col, uGlowColor, relief * (0.22 + uHoverProgress * 0.10));
 
-          // Sunlit radial diffusion responding to scroll & pointer
           vec2 glowCenter = vec2(0.72 + uPointer.x * 0.12 - sin(uScroll * 3.14) * 0.18, 0.68 - uPointer.y * 0.08);
-          float dist = distance(vUv, glowCenter);
+          float dist = distance(uv, glowCenter);
           float glow = smoothstep(0.85, 0.0, dist) * uGlowIntensity;
-          col = mix(col, uGlowColor, glow);
+          return mix(col, uGlowColor, glow);
+        }
+
+        float filmGrain(vec2 uv, float t) {
+          return fract(sin(dot(uv * 128.0 + t * 0.7, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        }
+
+        void main() {
+          // Sample FBO ripple heightmap & compute surface normal gradient
+          float hC = texture2D(uRippleTex, vUv).r;
+          float hR = texture2D(uRippleTex, vUv + vec2(uTexel.x * 2.0, 0.0)).r;
+          float hL = texture2D(uRippleTex, vUv - vec2(uTexel.x * 2.0, 0.0)).r;
+          float hU = texture2D(uRippleTex, vUv + vec2(0.0, uTexel.y * 2.0)).r;
+          float hD = texture2D(uRippleTex, vUv - vec2(0.0, uTexel.y * 2.0)).r;
+          vec2 grad = vec2(hR - hL, hU - hD);
+
+          // Liquid-glass UV warping + Chromatic Aberration (RGB Split)
+          float warp = uDispStrength * (1.0 + uHoverProgress * 0.85);
+          vec2 baseUv = vUv - grad * warp;
+          float chroma = (0.014 + uVelocity * 0.02 + uHoverProgress * 0.015);
+          vec3 colR = sampleAtmosphere(baseUv + grad * chroma);
+          vec3 colG = sampleAtmosphere(baseUv);
+          vec3 colB = sampleAtmosphere(baseUv - grad * chroma);
+          vec3 col = vec3(colR.r, colG.g, colB.b);
+
+          // Subtle iridescent ripple rim + organic film grain
+          col = mix(col, uGlowColor, hC * 0.18);
+          col += filmGrain(vUv, uTime) * 0.016;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -470,10 +578,23 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        fboUniforms.uAspect.value = w / Math.max(1, h);
         worldGroup.position.x = isMob ? 0 : 2.6;
         worldGroup.position.y = isMob ? 0.35 : -0.1;
       },
-      render(tSec, activeStateKey, px, py, hoverAmt) {
+      render(tSec, activeStateKey, px, py, hoverAmt, uvX, uvY, vel) {
+        // Step FBO Ping-Pong Fluid Ripple Simulation
+        fboUniforms.uPrevTex.value = fboB.texture;
+        fboUniforms.uMouse.value.set(uvX, uvY);
+        fboUniforms.uVelocity.value = vel;
+        renderer.setRenderTarget(fboA);
+        renderer.render(fboScene, fboCamera);
+        renderer.setRenderTarget(null);
+        const tmp = fboA;
+        fboA = fboB;
+        fboB = tmp;
+        bgUniforms.uRippleTex.value = fboB.texture;
+
         const st = ENV_STATES[activeStateKey] || ENV_STATES.hero;
         targetTop.set(st.top);
         targetMid.set(st.mid);
@@ -488,6 +609,9 @@
         bgUniforms.uTime.value = tSec;
         bgUniforms.uScroll.value = scrollNorm;
         bgUniforms.uPointer.value.set(px, py);
+        bgUniforms.uDispStrength.value = hoverUniformState.uDispStrength;
+        bgUniforms.uHoverProgress.value = hoverUniformState.uHoverProgress;
+        bgUniforms.uVelocity.value = vel;
         bgUniforms.uColorTop.value.lerp(targetTop, blend);
         bgUniforms.uColorMid.value.lerp(targetMid, blend);
         bgUniforms.uColorBot.value.lerp(targetBot, blend);
@@ -803,17 +927,25 @@
 
   function renderFrame(tSec) {
     const mobile = width < 768;
-    const activeMotif = computeActiveChapter();
+    const activeMotif = (hoveredDomProject && ENV_STATES[hoveredDomProject]) ? hoveredDomProject : computeActiveChapter();
 
     Object.keys(motifWeights).forEach((key) => {
       const target = key === activeMotif ? 1 : 0;
       motifWeights[key] = lerp(motifWeights[key], target, 0.08);
     });
 
-    hoverBoost = lerp(hoverBoost, hoveredPanelIdx >= 0 ? 1 : 0, 0.1);
+    const du = pointerUvX - prevUvX;
+    const dv = pointerUvY - prevUvY;
+    prevUvX = pointerUvX;
+    prevUvY = pointerUvY;
+    const instVel = clamp(Math.hypot(du, dv) * 22, 0, 1);
+    pointerVel = lerp(pointerVel, instVel, 0.28);
+
+    const anyHover = hoveredPanelIdx >= 0 || Boolean(hoveredDomProject);
+    hoverBoost = lerp(hoverBoost, anyHover ? 1 : 0, 0.1);
 
     if (threeWorld) {
-      threeWorld.render(tSec, activeMotif, smoothPointerX, smoothPointerY, hoverBoost);
+      threeWorld.render(tSec, activeMotif, smoothPointerX, smoothPointerY, hoverBoost, pointerUvX, pointerUvY, pointerVel);
     }
 
     if (heroStage && !mobile && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
@@ -955,8 +1087,42 @@
     }
   }, { passive: true });
 
+  // DOM-to-WebGL Sync: GSAP uniform tweening on project hover
+  function setDomProjectHover(projectKey) {
+    hoveredDomProject = projectKey || null;
+    if (typeof window.gsap !== 'undefined' && !reducedMotion.matches) {
+      window.gsap.to(hoverUniformState, {
+        uHoverProgress: hoveredDomProject ? 1 : 0,
+        uDispStrength: hoveredDomProject ? 0.085 : 0.045,
+        duration: 0.65,
+        ease: 'power3.out',
+        overwrite: 'auto'
+      });
+    } else {
+      hoverUniformState.uHoverProgress = hoveredDomProject ? 1 : 0;
+      hoverUniformState.uDispStrength = hoveredDomProject ? 0.085 : 0.045;
+    }
+  }
+
+  document.querySelectorAll('.ig-project-block[data-project]').forEach((block) => {
+    const key = block.dataset.project;
+    const targets = block.querySelectorAll('.ig-media-tile, .ig-underlined-link');
+    targets.forEach((el) => {
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || reducedMotion.matches) return;
+        setDomProjectHover(key);
+      });
+      el.addEventListener('pointerleave', () => {
+        if (hoveredDomProject === key) setDomProjectHover(null);
+      });
+    });
+  });
+
   window.addEventListener('pointermove', (e) => {
-    if (window.innerWidth < 960 || reducedMotion.matches) return;
+    if (reducedMotion.matches) return;
+    pointerUvX = clamp(e.clientX / Math.max(1, width), 0, 1);
+    pointerUvY = clamp(1 - e.clientY / Math.max(1, height), 0, 1);
+    if (window.innerWidth < 960) return;
     pointerX = e.clientX / Math.max(1, width) - 0.5;
     pointerY = e.clientY / Math.max(1, height) - 0.5;
   }, { passive: true });
