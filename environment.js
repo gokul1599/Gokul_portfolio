@@ -658,9 +658,10 @@
 
           // Dark editorial color grade & vignette to guarantee crisp foreground ivory readability
           vec3 gradeBase = mix(uColorBot, uColorTop, smoothstep(0.0, 1.0, vUv.y));
-          float vignette = smoothstep(0.25, 1.15, distance(vUv, vec2(0.5, 0.48)));
-          col = mix(col, gradeBase, 0.26 + vignette * 0.28);
-          col *= (1.0 - vignette * 0.18);
+          float vignette = smoothstep(0.20, 1.12, distance(vUv, vec2(0.5, 0.48)));
+          float bottomBand = smoothstep(0.34, 0.0, vUv.y) * 0.26;
+          col = mix(col, gradeBase, 0.34 + vignette * 0.30 + bottomBand);
+          col *= (1.0 - vignette * 0.20);
           col += filmGrain(vUv, uTime) * 0.015;
 
           gl_FragColor = vec4(col, 1.0);

@@ -437,6 +437,310 @@
     }
     window.addEventListener('scroll', updateProgress, { passive: true });
     updateProgress();
+
+    // 7. Case Study WebGL FBO Fluid Ripple + Hover Distortion + Custom Cursor
+    initCaseStudyEffects(document.body.dataset.project || 'aheadguard', reduced);
+  }
+
+  function initCaseStudyEffects(projectKey, reduced) {
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const backdropEl = document.querySelector('.cs-theme-backdrop');
+    if (!backdropEl || reduced.matches) return;
+
+    const PROJECT_IMGS = {
+      aheadguard: '../../assets/backgrounds/projects/aheadguard_ai_bg_1796286036527.jpg',
+      valtora: '../../assets/backgrounds/projects/valtora_universe_bg_1796286036937.jpg',
+      lifehub: '../../assets/backgrounds/projects/lifehub_ecosystem_bg_1796286037564.jpg',
+      teluguva: '../../assets/backgrounds/projects/teluguva_heritage_bg_1796286039045.jpg',
+      devyatra: '../../assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg'
+    };
+    const imgUrl = PROJECT_IMGS[projectKey] || PROJECT_IMGS.aheadguard;
+
+    // Context-aware cursor (desktop fine pointer only)
+    let csCursor = null;
+    let cX = -100, cY = -100, cTX = -100, cTY = -100, cVis = false;
+    if (finePointer.matches) {
+      csCursor = document.createElement('div');
+      csCursor.className = 'cs-env-cursor';
+      csCursor.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(csCursor);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cs-webgl-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    backdropEl.insertBefore(canvas, backdropEl.firstChild);
+
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+      return sh;
+    }
+
+    function link(vsSrc, fsSrc) {
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+      return prog;
+    }
+
+    const quadVs = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const fboFs = `
+      precision highp float;
+      uniform sampler2D uPrev;
+      uniform vec2 uMouse;
+      uniform float uVel;
+      uniform float uAspect;
+      uniform vec2 uTexel;
+      varying vec2 vUv;
+      void main() {
+        float c = texture2D(uPrev, vUv).r;
+        float n1 = texture2D(uPrev, vUv + vec2(uTexel.x, 0.0)).r;
+        float n2 = texture2D(uPrev, vUv - vec2(uTexel.x, 0.0)).r;
+        float n3 = texture2D(uPrev, vUv + vec2(0.0, uTexel.y)).r;
+        float n4 = texture2D(uPrev, vUv - vec2(0.0, uTexel.y)).r;
+        float blur = (c * 2.0 + n1 + n2 + n3 + n4) / 6.0;
+        vec2 d = vUv - uMouse;
+        d.x *= uAspect;
+        float active = uVel > 0.004 ? clamp(uVel * 1.45 + 0.25, 0.0, 1.0) : 0.0;
+        float brush = smoothstep(0.095, 0.0, length(d)) * active * 0.85;
+        float nextV = clamp(blur * 0.968 + brush, 0.0, 1.0);
+        gl_FragColor = vec4(nextV, nextV, nextV, 1.0);
+      }
+    `;
+
+    const mainFs = `
+      precision highp float;
+      uniform sampler2D uTex;
+      uniform sampler2D uRipple;
+      uniform vec2 uTexel;
+      uniform float uTime;
+      uniform vec2 uPointer;
+      uniform float uHover;
+      uniform float uVel;
+      uniform float uViewAspect;
+      uniform float uImgAspect;
+      uniform float uHasTex;
+      varying vec2 vUv;
+
+      vec2 coverUv(vec2 uv, float va, float ia) {
+        vec2 r = uv;
+        if (va > ia) {
+          r.y = (uv.y - 0.5) * (ia / max(0.001, va)) + 0.5;
+        } else {
+          r.x = (uv.x - 0.5) * (va / max(0.001, ia)) + 0.5;
+        }
+        return clamp((r - 0.5) * 0.94 + 0.5, 0.002, 0.998);
+      }
+
+      void main() {
+        if (uHasTex < 0.5) {
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+          return;
+        }
+        float hC = texture2D(uRipple, vUv).r;
+        float hR = texture2D(uRipple, vUv + vec2(uTexel.x * 4.0, 0.0)).r;
+        float hL = texture2D(uRipple, vUv - vec2(uTexel.x * 4.0, 0.0)).r;
+        float hU = texture2D(uRipple, vUv + vec2(0.0, uTexel.y * 4.0)).r;
+        float hD = texture2D(uRipple, vUv - vec2(0.0, uTexel.y * 4.0)).r;
+        vec2 grad = vec2(hR - hL, hU - hD);
+
+        float waterMask = smoothstep(0.32, 0.03, vUv.y);
+        vec2 waterWave = vec2(sin(vUv.y * 58.0 - uTime * 1.3 + vUv.x * 8.0) * 0.0024, 0.0) * waterMask;
+        vec2 parallax = vec2(-uPointer.x, uPointer.y) * 0.018;
+
+        float warp = 0.095 * (1.0 + uHover * 0.95);
+        vec2 baseUv = vUv - grad * warp + parallax + waterWave;
+        float chroma = 0.045 + uVel * 0.08 + uHover * 0.06;
+
+        vec3 colR = texture2D(uTex, coverUv(baseUv + grad * chroma, uViewAspect, uImgAspect)).rgb;
+        vec3 colG = texture2D(uTex, coverUv(baseUv, uViewAspect, uImgAspect)).rgb;
+        vec3 colB = texture2D(uTex, coverUv(baseUv - grad * chroma, uViewAspect, uImgAspect)).rgb;
+        vec3 col = vec3(colR.r, colG.g, colB.b);
+
+        col += vec3(0.08, 0.10, 0.09) * hC * 0.35;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const fboProg = link(quadVs, fboFs);
+    const mainProg = link(quadVs, mainFs);
+    if (!fboProg || !mainProg) return;
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const fboSize = 192;
+    function makeTarget() {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fboSize, fboSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { tex, fb };
+    }
+    let rtA = makeTarget();
+    let rtB = makeTarget();
+
+    const bgTex = gl.createTexture();
+    let hasTex = 0;
+    let imgAspect = 16 / 9;
+    const img = new Image();
+    img.onload = () => {
+      imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+      gl.bindTexture(gl.TEXTURE_2D, bgTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      hasTex = 1;
+    };
+    img.src = imgUrl;
+
+    let w = window.innerWidth, h = window.innerHeight;
+    function resizeCanvas() {
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.25 : 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    let uvX = 0.5, uvY = 0.5, prevUvX = 0.5, prevUvY = 0.5;
+    let pX = 0, pY = 0, sPX = 0, sPY = 0, vel = 0;
+    let targetHover = 0, smoothHover = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      uvX = Math.min(1, Math.max(0, e.clientX / Math.max(1, w)));
+      uvY = Math.min(1, Math.max(0, 1 - e.clientY / Math.max(1, h)));
+      pX = uvX - 0.5;
+      pY = (e.clientY / Math.max(1, h)) - 0.5;
+      if (csCursor && e.pointerType === 'mouse') {
+        cTX = e.clientX;
+        cTY = e.clientY;
+        if (!cVis) { cVis = true; cX = cTX; cY = cTY; csCursor.classList.add('is-visible'); }
+        const cardHit = e.target && e.target.closest ? e.target.closest('.cs-card,.cs-card-panel,.cs-arch-card,.cs-decision-card,.cs-node,.cs-gallery-card,.cs-screenshot-frame') : null;
+        const linkHit = e.target && e.target.closest ? e.target.closest('a,button,[role="button"]') : null;
+        csCursor.classList.toggle('is-card', Boolean(cardHit) && !linkHit);
+        csCursor.classList.toggle('is-link', Boolean(linkHit));
+        targetHover = (cardHit || linkHit) ? 1 : 0;
+        if (cardHit || linkHit) vel = Math.max(vel, 0.35);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      if (csCursor) { cVis = false; csCursor.classList.remove('is-visible', 'is-link', 'is-card'); }
+      targetHover = 0;
+    });
+
+    let raf = 0;
+    let start = 0;
+    function frame(ts) {
+      if (document.hidden) { raf = 0; return; }
+      if (!start) start = ts;
+      const t = (ts - start) / 1000;
+
+      const instV = Math.min(1, Math.hypot(uvX - prevUvX, uvY - prevUvY) * 22);
+      prevUvX = uvX; prevUvY = uvY;
+      vel += (instV - vel) * 0.25;
+      sPX += (pX - sPX) * 0.08;
+      sPY += (pY - sPY) * 0.08;
+      smoothHover += (targetHover - smoothHover) * 0.1;
+
+      if (csCursor && cVis) {
+        cX += (cTX - cX) * 0.18;
+        cY += (cTY - cY) * 0.18;
+        csCursor.style.transform = `translate3d(${cX.toFixed(1)}px, ${cY.toFixed(1)}px, 0)`;
+      }
+
+      // FBO pass
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rtA.fb);
+      gl.viewport(0, 0, fboSize, fboSize);
+      gl.useProgram(fboProg);
+      const aPos1 = gl.getAttribLocation(fboProg, 'aPos');
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.enableVertexAttribArray(aPos1);
+      gl.vertexAttribPointer(aPos1, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, rtB.tex);
+      gl.uniform1i(gl.getUniformLocation(fboProg, 'uPrev'), 0);
+      gl.uniform2f(gl.getUniformLocation(fboProg, 'uMouse'), uvX, uvY);
+      gl.uniform1f(gl.getUniformLocation(fboProg, 'uVel'), vel);
+      gl.uniform1f(gl.getUniformLocation(fboProg, 'uAspect'), w / Math.max(1, h));
+      gl.uniform2f(gl.getUniformLocation(fboProg, 'uTexel'), 1 / fboSize, 1 / fboSize);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      const tmp = rtA; rtA = rtB; rtB = tmp;
+
+      // Main pass
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(mainProg);
+      const aPos2 = gl.getAttribLocation(mainProg, 'aPos');
+      gl.enableVertexAttribArray(aPos2);
+      gl.vertexAttribPointer(aPos2, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, bgTex);
+      gl.uniform1i(gl.getUniformLocation(mainProg, 'uTex'), 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, rtB.tex);
+      gl.uniform1i(gl.getUniformLocation(mainProg, 'uRipple'), 1);
+      gl.uniform2f(gl.getUniformLocation(mainProg, 'uTexel'), 1 / fboSize, 1 / fboSize);
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uTime'), t);
+      gl.uniform2f(gl.getUniformLocation(mainProg, 'uPointer'), sPX, sPY);
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uHover'), smoothHover);
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uVel'), vel);
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uViewAspect'), w / Math.max(1, h));
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uImgAspect'), imgAspect);
+      gl.uniform1f(gl.getUniformLocation(mainProg, 'uHasTex'), hasTex);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !raf) raf = window.requestAnimationFrame(frame);
+    });
+    window.addEventListener('pagehide', () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      gl.deleteTexture(bgTex);
+      gl.deleteTexture(rtA.tex);
+      gl.deleteTexture(rtB.tex);
+      gl.deleteFramebuffer(rtA.fb);
+      gl.deleteFramebuffer(rtB.fb);
+      gl.deleteBuffer(vbo);
+    }, { once: true });
+
+    raf = window.requestAnimationFrame(frame);
   }
 
   document.addEventListener('DOMContentLoaded', initCaseStudyNav);
