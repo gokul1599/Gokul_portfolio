@@ -45,59 +45,59 @@
   --underline-ink: #111111;
 
   /* Three.js & Case Study Project-Specific Color States */
-  --env-hero-top: #F3F3F1;
-  --env-hero-mid: #EAECE7;
-  --env-hero-bot: #EFE3D1;
-  --env-hero-glow: #F7E7CE;
+  --env-hero-top: #ECEEE8;
+  --env-hero-mid: #E2E6DC;
+  --env-hero-bot: #EED9BC;
+  --env-hero-glow: #FFF3DF;
   --env-hero-accent: #4B604F;
 
-  --env-aheadguard-top: #EAF0EC;
-  --env-aheadguard-mid: #DAE6DF;
-  --env-aheadguard-bot: #CADAD1;
-  --env-aheadguard-glow: #DDF2E8;
+  --env-aheadguard-top: #DCE8E2;
+  --env-aheadguard-mid: #C6DBD1;
+  --env-aheadguard-bot: #B5CFC3;
+  --env-aheadguard-glow: #E4F7EE;
   --env-aheadguard-accent: #2D5A47;
 
-  --env-valtora-top: #F2EDE5;
-  --env-valtora-mid: #E8DFD2;
-  --env-valtora-bot: #DFCBB2;
-  --env-valtora-glow: #F5E0C2;
+  --env-valtora-top: #EFE4D4;
+  --env-valtora-mid: #E5D2BA;
+  --env-valtora-bot: #D9BD9B;
+  --env-valtora-glow: #FFF0D4;
   --env-valtora-accent: #6F5331;
 
-  --env-lifehub-top: #EEF3EE;
-  --env-lifehub-mid: #E0EAE0;
-  --env-lifehub-bot: #D5E3D6;
-  --env-lifehub-glow: #E6F4E7;
-  --env-lifehub-accent: #4B604F;
+  --env-lifehub-top: #E3EFE4;
+  --env-lifehub-mid: #CEE3D1;
+  --env-lifehub-bot: #BED8C2;
+  --env-lifehub-glow: #EFFBF0;
+  --env-lifehub-accent: #355C40;
 
-  --env-teluguva-top: #F5EEE8;
-  --env-teluguva-mid: #EDE1D5;
-  --env-teluguva-bot: #E6CEBA;
-  --env-teluguva-glow: #F7DEC9;
+  --env-teluguva-top: #F3E4DB;
+  --env-teluguva-mid: #EBD2C3;
+  --env-teluguva-bot: #E2BFA9;
+  --env-teluguva-glow: #FFF0E6;
   --env-teluguva-accent: #7E472E;
 
-  --env-devyatra-top: #F3EDE3;
-  --env-devyatra-mid: #EAE0CD;
-  --env-devyatra-bot: #E0CBA7;
-  --env-devyatra-glow: #F6E4BE;
-  --env-devyatra-accent: #7D633A;
+  --env-devyatra-top: #F0E6D2;
+  --env-devyatra-mid: #E4D2B2;
+  --env-devyatra-bot: #D8BE92;
+  --env-devyatra-glow: #FFF3D6;
+  --env-devyatra-accent: #6E5225;
 
-  --env-about-top: #F1F2EE;
-  --env-about-mid: #E7E9E2;
-  --env-about-bot: #E5DFD2;
-  --env-about-glow: #EFE8D8;
+  --env-about-top: #EAECE7;
+  --env-about-mid: #DFE3DA;
+  --env-about-bot: #D6DDD0;
+  --env-about-glow: #F4F5EF;
   --env-about-accent: #4B604F;
 
-  --env-learn-top: #EDF1EC;
-  --env-learn-mid: #E2E7DF;
-  --env-learn-bot: #E3DCCE;
-  --env-learn-glow: #ECE5D3;
-  --env-learn-accent: #4B604F;
+  --env-learn-top: #E2E8EC;
+  --env-learn-mid: #D3DFE6;
+  --env-learn-bot: #C5D5DF;
+  --env-learn-glow: #EEF6FA;
+  --env-learn-accent: #3B5B6D;
 
-  --env-contact-top: #E1E6DF;
-  --env-contact-mid: #D5DDD3;
-  --env-contact-bot: #CED6CC;
-  --env-contact-glow: #E2E8DF;
-  --env-contact-accent: #3D5241;
+  --env-contact-top: #161B18;
+  --env-contact-mid: #1B221E;
+  --env-contact-bot: #111513;
+  --env-contact-glow: #2A382F;
+  --env-contact-accent: #9FB3A2;
 
   /* Geometry, Elevation & Unified Motion */
   --radius-stage: 20px;

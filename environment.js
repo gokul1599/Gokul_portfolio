@@ -219,15 +219,16 @@
 
     const disposables = [];
 
-    // 1. Custom GLSL Continuous Atmospheric Backdrop Shader
+    // 1. Custom GLSL Continuous Sculptural Atmosphere Shader (Plaster/Marble Veins + Volumetric Glow)
     const bgUniforms = {
       uTime: { value: 0 },
+      uScroll: { value: 0 },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uColorTop: { value: new THREE.Color(ENV_STATES.hero.top) },
       uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
       uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
       uGlowColor: { value: new THREE.Color(ENV_STATES.hero.glow) },
-      uGlowIntensity: { value: 0.48 }
+      uGlowIntensity: { value: 0.62 }
     };
 
     const bgGeo = new THREE.PlaneGeometry(2, 2);
@@ -244,6 +245,7 @@
       `,
       fragmentShader: `
         uniform float uTime;
+        uniform float uScroll;
         uniform vec2 uPointer;
         uniform vec3 uColorTop;
         uniform vec3 uColorMid;
@@ -257,10 +259,16 @@
           vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, y));
           col = mix(col, uColorTop, smoothstep(0.48, 1.0, y));
 
-          vec2 glowCenter = vec2(0.74 + uPointer.x * 0.08, 0.72 - uPointer.y * 0.06);
-          float wave = sin(vUv.x * 3.1 + uTime * 0.18) * 0.02 + cos(vUv.y * 2.4 - uTime * 0.14) * 0.02;
-          float dist = distance(vUv + vec2(wave), glowCenter);
-          float glow = smoothstep(0.75, 0.0, dist) * uGlowIntensity;
+          // Tactile sculptural plaster/marble wave contours
+          float p1 = sin(vUv.x * 5.2 + vUv.y * 3.1 + uTime * 0.22 + uScroll * 4.5);
+          float p2 = cos(vUv.x * 3.4 - vUv.y * 4.8 - uTime * 0.16 + uScroll * 3.2);
+          float relief = smoothstep(-0.6, 0.85, (p1 + p2) * 0.5);
+          col = mix(col, uGlowColor, relief * 0.22);
+
+          // Sunlit radial diffusion responding to scroll & pointer
+          vec2 glowCenter = vec2(0.72 + uPointer.x * 0.12 - sin(uScroll * 3.14) * 0.18, 0.68 - uPointer.y * 0.08);
+          float dist = distance(vUv, glowCenter);
+          float glow = smoothstep(0.85, 0.0, dist) * uGlowIntensity;
           col = mix(col, uGlowColor, glow);
 
           gl_FragColor = vec4(col, 1.0);
@@ -305,12 +313,65 @@
     scene.add(particles);
     disposables.push(pGeo, pMat);
 
-    // 4. Shared 3D World Group with Project-Specific Architectural Sculptures
+    // 3B. Sculpted 3D Undulating Bas-Relief Surface (Immersive Garden tactile depth)
+    const reliefSegX = mobile ? 20 : 38;
+    const reliefSegY = mobile ? 12 : 22;
+    const reliefGeo = new THREE.PlaneGeometry(26, 15, reliefSegX, reliefSegY);
+    const reliefMat = new THREE.MeshStandardMaterial({
+      color: 0xe8ece6,
+      roughness: 0.78,
+      metalness: 0.06,
+      transparent: true,
+      opacity: 0.36
+    });
+    const reliefMesh = new THREE.Mesh(reliefGeo, reliefMat);
+    reliefMesh.position.set(0, -1.2, -5.2);
+    reliefMesh.rotation.x = -0.32;
+    scene.add(reliefMesh);
+    const reliefBaseZ = new Float32Array(reliefGeo.attributes.position.count);
+    for (let i = 0; i < reliefBaseZ.length; i++) {
+      reliefBaseZ[i] = reliefGeo.attributes.position.getZ(i);
+    }
+    disposables.push(reliefGeo, reliefMat);
+
+    // 4. Shared 3D World Group with Section & Project-Specific Architectural Sculptures
     const worldGroup = new THREE.Group();
     worldGroup.position.set(mobile ? 0 : 2.6, mobile ? 0.35 : -0.1, -1.8);
     scene.add(worldGroup);
 
     const motifs = {};
+
+    // 00: Hero — Architectural Torus-Knot & Sage Halo
+    const heroGroup = new THREE.Group();
+    const heroKnotGeo = new THREE.TorusKnotGeometry(1.35, 0.04, mobile ? 48 : 88, 12);
+    const heroKnotMat = new THREE.MeshStandardMaterial({ color: 0x4b604f, roughness: 0.35, metalness: 0.35, transparent: true, opacity: 0 });
+    heroGroup.add(new THREE.Mesh(heroKnotGeo, heroKnotMat));
+    worldGroup.add(heroGroup);
+    motifs.hero = { group: heroGroup, mats: [heroKnotMat], baseOp: [0.32] };
+    disposables.push(heroKnotGeo, heroKnotMat);
+
+    // About — Calm Floating Geodesic Lattice
+    const abGroup = new THREE.Group();
+    const abGeo = new THREE.IcosahedronGeometry(1.65, 1);
+    const abWire = new THREE.WireframeGeometry(abGeo);
+    const abMat = new THREE.LineBasicMaterial({ color: 0x4b604f, transparent: true, opacity: 0 });
+    abGroup.add(new THREE.LineSegments(abWire, abMat));
+    worldGroup.add(abGroup);
+    motifs.about = { group: abGroup, mats: [abMat], baseOp: [0.34] };
+    disposables.push(abGeo, abWire, abMat);
+
+    // Learn — Mineral Architectural Grid Rings
+    const lrGroup = new THREE.Group();
+    const lrGeo = new THREE.TorusGeometry(1.75, 0.025, 10, mobile ? 44 : 76);
+    const lrMat = new THREE.MeshStandardMaterial({ color: 0x3b5b6d, roughness: 0.35, metalness: 0.4, transparent: true, opacity: 0 });
+    const lrM1 = new THREE.Mesh(lrGeo, lrMat);
+    const lrM2 = new THREE.Mesh(lrGeo, lrMat);
+    lrM2.rotation.y = Math.PI * 0.45;
+    lrM2.rotation.x = 0.5;
+    lrGroup.add(lrM1, lrM2);
+    worldGroup.add(lrGroup);
+    motifs.learn = { group: lrGroup, mats: [lrMat], baseOp: [0.42] };
+    disposables.push(lrGeo, lrMat);
 
     // 01: AheadGuard AI — Geodesic Defense Shield + Hexagonal Rings
     const agGroup = new THREE.Group();
@@ -420,17 +481,33 @@
         targetGlow.set(st.glow);
         targetAccent.set(st.accent);
 
-        const blend = 0.055;
+        const blend = 0.075;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
+        const scrollNorm = clamp(smoothScrollY / maxScroll, 0, 1);
+
         bgUniforms.uTime.value = tSec;
+        bgUniforms.uScroll.value = scrollNorm;
         bgUniforms.uPointer.value.set(px, py);
         bgUniforms.uColorTop.value.lerp(targetTop, blend);
         bgUniforms.uColorMid.value.lerp(targetMid, blend);
         bgUniforms.uColorBot.value.lerp(targetBot, blend);
         bgUniforms.uGlowColor.value.lerp(targetGlow, blend);
-        bgUniforms.uGlowIntensity.value = lerp(bgUniforms.uGlowIntensity.value, 0.48 + hoverAmt * 0.2, 0.08);
+        bgUniforms.uGlowIntensity.value = lerp(bgUniforms.uGlowIntensity.value, 0.62 + hoverAmt * 0.22, 0.08);
+
+        reliefMat.color.lerp(targetMid, blend);
+        const rPos = reliefGeo.attributes.position;
+        for (let i = 0; i < rPos.count; i++) {
+          const rx = rPos.getX(i);
+          const ry = rPos.getY(i);
+          const wave = Math.sin(rx * 0.42 + tSec * 0.45 + scrollNorm * 6.0) * 0.45 +
+                       Math.cos(ry * 0.55 - tSec * 0.35) * 0.32;
+          rPos.setZ(i, reliefBaseZ[i] + wave);
+        }
+        rPos.needsUpdate = true;
+        reliefGeo.computeVertexNormals();
 
         accentLight.color.lerp(targetAccent, blend);
-        accentLight.intensity = lerp(accentLight.intensity, 0.85 + hoverAmt * 0.7, 0.08);
+        accentLight.intensity = lerp(accentLight.intensity, 1.05 + hoverAmt * 0.75, 0.08);
         pMat.color.lerp(targetAccent, blend);
 
         // Smooth camera depth + pointer parallax
@@ -534,6 +611,19 @@
     }
 
     if (best.id === 'work') {
+      const blocks = document.querySelectorAll('.ig-project-block[data-project]');
+      let bestProj = null;
+      let bestProjDist = Infinity;
+      for (let i = 0; i < blocks.length; i++) {
+        const r = blocks[i].getBoundingClientRect();
+        const c = r.top + r.height * 0.5;
+        const d = Math.abs(c - viewCenter);
+        if (r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15 && d < bestProjDist) {
+          bestProjDist = d;
+          bestProj = blocks[i].dataset.project;
+        }
+      }
+      if (bestProj && ENV_STATES[bestProj]) return bestProj;
       const activeProj = GALLERY_PROJECTS[activeGalleryIdx];
       return activeProj ? activeProj.motif : 'aheadguard';
     }
