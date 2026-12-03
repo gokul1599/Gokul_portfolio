@@ -156,6 +156,133 @@
     <div class="intro-ambient" aria-hidden="true"></div>
     <canvas id="intro-3d-canvas" class="intro-3d-canvas" aria-hidden="true"></canvas>
 
+    <!-- Restored Original Theatre Curtains, Pulley, Rope & Articulated Character Stage (b61e8b9) -->
+    <svg id="intro-theatre-svg" class="intro-theatre-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="curtainGradL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#19201B"/>
+          <stop offset="55%" stop-color="#242E27"/>
+          <stop offset="100%" stop-color="#1D2520"/>
+        </linearGradient>
+        <linearGradient id="curtainGradR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1D2520"/>
+          <stop offset="45%" stop-color="#242E27"/>
+          <stop offset="100%" stop-color="#19201B"/>
+        </linearGradient>
+        <linearGradient id="stageBeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#151A17"/>
+          <stop offset="100%" stop-color="#222B25"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Left & Right Charcoal-Sage Theatre Curtains -->
+      <g id="intro-curtain-left" class="intro-curtain intro-curtain-left">
+        <rect x="0" y="0" width="606" height="720" fill="url(#curtainGradL)"/>
+        <rect x="65" y="0" width="38" height="720" fill="#161C18" opacity="0.55"/>
+        <rect x="175" y="0" width="44" height="720" fill="#2E3A32" opacity="0.45"/>
+        <rect x="305" y="0" width="36" height="720" fill="#161C18" opacity="0.5"/>
+        <rect x="430" y="0" width="42" height="720" fill="#2E3A32" opacity="0.4"/>
+        <rect x="545" y="0" width="28" height="720" fill="#161C18" opacity="0.45"/>
+        <line x1="603" y1="0" x2="603" y2="720" stroke="#8DA38F" stroke-width="2.5" opacity="0.65"/>
+      </g>
+
+      <g id="intro-curtain-right" class="intro-curtain intro-curtain-right">
+        <rect x="594" y="0" width="606" height="720" fill="url(#curtainGradR)"/>
+        <rect x="630" y="0" width="28" height="720" fill="#161C18" opacity="0.45"/>
+        <rect x="730" y="0" width="42" height="720" fill="#2E3A32" opacity="0.4"/>
+        <rect x="860" y="0" width="36" height="720" fill="#161C18" opacity="0.5"/>
+        <rect x="980" y="0" width="44" height="720" fill="#2E3A32" opacity="0.45"/>
+        <rect x="1095" y="0" width="38" height="720" fill="#161C18" opacity="0.55"/>
+        <line x1="597" y1="0" x2="597" y2="720" stroke="#8DA38F" stroke-width="2.5" opacity="0.65"/>
+      </g>
+
+      <!-- Top Architectural Header Beam -->
+      <rect x="0" y="0" width="1200" height="22" fill="url(#stageBeam)"/>
+      <line x1="0" y1="22" x2="1200" y2="22" stroke="#8DA38F" stroke-width="1" opacity="0.45"/>
+    </svg>
+
+    <!-- Dedicated Meet-Scaled Foreground Rig: Pulley, Rope & Articulated Boy -->
+    <svg id="intro-rig-svg" class="intro-rig-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g id="intro-theatre-rig">
+        <!-- Floor Shadow Track -->
+        <line x1="80" y1="608" x2="1120" y2="608" stroke="rgba(17, 17, 17, 0.08)" stroke-width="1"/>
+
+        <!-- Hanging Pulley & Braided Rope on Right Side (x = 955) -->
+        <g id="intro-pulley-group">
+          <rect x="945" y="18" width="20" height="16" rx="2" fill="#4B604F"/>
+          <g id="intro-pulley-wheel" style="transform-origin: 955px 40px;">
+            <circle cx="955" cy="40" r="14" fill="#1D211F" stroke="#8DA38F" stroke-width="2.5"/>
+            <line x1="943" y1="40" x2="967" y2="40" stroke="#8DA38F" stroke-width="1.5"/>
+            <line x1="955" y1="28" x2="955" y2="52" stroke="#8DA38F" stroke-width="1.5"/>
+            <circle cx="955" cy="40" r="3.5" fill="#EAE6DC"/>
+          </g>
+          <path id="intro-rope-path" d="M 955 54 Q 964 242 955 426" fill="none" stroke="#C8B89E" stroke-width="4" stroke-linecap="round"/>
+          <path id="intro-rope-highlight" d="M 954 54 Q 963 242 954 426" fill="none" stroke="#EAE2D3" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>
+          <g id="intro-rope-knot">
+            <rect x="950" y="422" width="10" height="14" rx="4" fill="#8DA38F" stroke="#1D211F" stroke-width="1.2"/>
+            <path d="M 952 436 L 950 452 M 955 436 L 955 454 M 958 436 L 960 452" stroke="#C8B89E" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Articulated 2D Editorial Boy Character -->
+        <g id="boy-root" transform="translate(-90, 0)">
+          <ellipse id="boy-shadow" cx="0" cy="607" rx="28" ry="5" fill="rgba(17, 17, 17, 0.16)"/>
+          <g id="boy-body-group">
+            <!-- Back Arm -->
+            <g id="boy-arm-l" style="transform-origin: -2px 462px;">
+              <path d="M -2 462 L -6 494" stroke="#2D3630" stroke-width="10" stroke-linecap="round"/>
+              <g id="boy-forearm-l" style="transform-origin: -6px 494px;">
+                <path d="M -6 494 L -2 522" stroke="#2D3630" stroke-width="8.5" stroke-linecap="round"/>
+                <circle cx="-2" cy="524" r="4.5" fill="#E4C8B0"/>
+              </g>
+            </g>
+
+            <!-- Back Leg -->
+            <g id="boy-leg-l" style="transform-origin: -4px 524px;">
+              <path d="M -4 524 L -6 566" stroke="#B7AEA0" stroke-width="12" stroke-linecap="round"/>
+              <g id="boy-shin-l" style="transform-origin: -6px 566px;">
+                <path d="M -6 566 L -8 601" stroke="#B7AEA0" stroke-width="10.5" stroke-linecap="round"/>
+                <path d="M -11 601 L 5 601 Q 8 606 3 606 L -12 606 Z" fill="#1D211F"/>
+              </g>
+            </g>
+
+            <!-- Front Leg -->
+            <g id="boy-leg-r" style="transform-origin: 4px 524px;">
+              <path d="M 4 524 L 6 566" stroke="#D2C9BA" stroke-width="12" stroke-linecap="round"/>
+              <g id="boy-shin-r" style="transform-origin: 6px 566px;">
+                <path d="M 6 566 L 6 601" stroke="#D2C9BA" stroke-width="10.5" stroke-linecap="round"/>
+                <path d="M 2 601 L 19 601 Q 22 606 17 606 L 1 606 Z" fill="#1D211F"/>
+              </g>
+            </g>
+
+            <!-- Torso, Sage Collar & Head -->
+            <g id="boy-torso" style="transform-origin: 0px 522px;">
+              <path d="M -13 458 Q 0 452 14 458 L 12 524 L -12 524 Z" fill="#1D211F"/>
+              <!-- Sage editorial collar accent -->
+              <path d="M -8 456 Q 2 465 11 457 L 8 467 Q 1 471 -7 466 Z" fill="#4B604F"/>
+              <!-- Neck & Head -->
+              <g id="boy-head" style="transform-origin: 2px 452px;">
+                <rect x="-3" y="444" width="10" height="12" rx="4" fill="#E4C8B0"/>
+                <circle cx="3" cy="428" r="16" fill="#E4C8B0"/>
+                <!-- Editorial hair silhouette -->
+                <path d="M -13 426 Q -14 409 4 409 Q 19 410 18 424 Q 10 417 -4 420 Q -10 422 -13 426 Z" fill="#1D211F"/>
+                <circle cx="10" cy="427" r="1.4" fill="#1D211F"/>
+              </g>
+
+              <!-- Front Arm (reaches & grips rope at x=955, y=418) -->
+              <g id="boy-arm-r" style="transform-origin: 6px 462px;">
+                <path d="M 6 462 L 8 494" stroke="#252D28" stroke-width="10.5" stroke-linecap="round"/>
+                <g id="boy-forearm-r" style="transform-origin: 8px 494px;">
+                  <path d="M 8 494 L 10 524" stroke="#252D28" stroke-width="9" stroke-linecap="round"/>
+                  <circle id="boy-hand-r" cx="10" cy="527" r="5" fill="#E4C8B0"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+
     <!-- Central Typography Stage -->
     <div class="intro-stage">
       <div class="intro-stage-glow" aria-hidden="true"></div>
@@ -371,103 +498,17 @@
          SECTION 01: HERO — THE LIVING DIGITAL ARCHITECTURE
          ============================================================ -->
     <section class="section-hero" id="hero" aria-label="Introduction">
-      <!-- Top Band: Warm Atmospheric Hero Stage -->
-      <div class="avi-hero-stage hero-sculptural-stage" aria-label="Gokul Labs digital environment">
-        <div class="hero-stage-overlay" aria-hidden="true">
-          <div class="hero-stage-meta-top">
-            <span class="hero-stage-kicker">GOKUL LABS · CREATIVE TECHNOLOGY STUDIO</span>
-            <span class="hero-stage-coords">AI DEVELOPER &amp; PRODUCT BUILDER</span>
-          </div>
-          <div class="hero-stage-philosophy">
-            <span>BUILD</span>
-            <span class="hero-phil-sep" aria-hidden="true">→</span>
-            <span>LEARN</span>
-            <span class="hero-phil-sep" aria-hidden="true">→</span>
-            <span class="hero-phil-accent">REPEAT</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Band: Oversized Editorial Statement + 3 Factual KPI Columns -->
-      <div class="hero-editorial-footer">
-        <div class="hero-statement-row">
-          <div class="hero-text-pane">
-            <h1 class="hero-headline reveal">
-              I build <a href="#work" class="ed-u u-blue">intelligent<sup>01</sup></a> experiences, <a href="#work" class="ed-u u-red">AI systems<sup>02</sup></a> and <a href="#learn" class="ed-u u-amber">real-world products<sup>03</sup></a>.
-            </h1>
-          </div>
-
-          <div class="hero-kpi-strip" aria-label="Portfolio highlights">
-            <div class="hero-kpi-item">
-              <div class="hero-kpi-val">05</div>
-              <div class="hero-kpi-lbl">LIVE PRODUCTS</div>
-            </div>
-            <div class="hero-kpi-item">
-              <div class="hero-kpi-val">02</div>
-              <div class="hero-kpi-lbl">CS PROGRAMS</div>
-            </div>
-            <div class="hero-kpi-item">
-              <div class="hero-kpi-val">2026</div>
-              <div class="hero-kpi-lbl">SHIPPED</div>
-            </div>
-          </div>
+      <!-- Top Band: Warm Atmospheric Hero Stage with Continuous 3D Rotating Projects -->
+      <div class="avi-hero-stage hero-sculptural-stage" aria-label="Gokul Labs interactive 3D project stage">
+        <div class="hero-stage-meta-top">
+          <span class="hero-stage-kicker">GOKUL LABS · CREATIVE TECHNOLOGY STUDIO</span>
+          <span class="hero-stage-coords">AI DEVELOPER &amp; PRODUCT BUILDER</span>
         </div>
 
-        <div class="hero-sub-bar reveal">
-          <p class="hero-subtext">
-            <strong>Gokul Karpurapu</strong> — Exploring the intersection of AI, engineering, and product design to turn real problems into thoughtful digital experiences.
-          </p>
-          <div class="hero-cta-group">
-            <a href="#work" class="hero-link-cta is-primary">VIEW WORK <sup>01</sup></a>
-            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="hero-link-cta is-featured">VIEW RESUME <sup>02</sup></a>
-            <button type="button" class="hero-link-cta" id="hero-terminal-btn" aria-label="Open Developer Terminal (Press ` or ~)">TERMINAL <sup>03</sup></button>
-            <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="hero-link-cta">GITHUB <sup>04</sup></a>
-            <a href="#contact" class="hero-link-cta">CONTACT ↓</a>
-          </div>
-        </div>
-        <div class="hero-scroll-cue" id="hero-scroll-cue" aria-hidden="true">
-          <span class="hero-scroll-cue-line"></span>
-          <span>SCROLL TO EXPLORE</span>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         SECTION 02: SELECTED WORK (CINEMATIC PROJECT SEQUENCE)
-         ============================================================ -->
-    <nav class="selected-index" aria-label="Selected project index">
-      <div class="index-intro"><span>INDEPENDENTLY BUILT</span><strong>Five ideas. Out in the world.</strong></div>
-      <a href="#project-aheadguard"><span>01 / DIGITAL TRUST</span><strong>AheadGuard AI <span aria-hidden="true">↗</span></strong></a>
-      <a href="#project-valtora"><span>02 / AI STRATEGY</span><strong>Valtora <span aria-hidden="true">↗</span></strong></a>
-      <a href="#project-lifehub"><span>03 / PRODUCTIVITY</span><strong>LifeHub <span aria-hidden="true">↗</span></strong></a>
-      <a href="#project-teluguva"><span>04 / ACCESSIBILITY</span><strong>Teluguva <span aria-hidden="true">↗</span></strong></a>
-      <a href="#project-devyatra"><span>05 / EXPLORATION</span><strong>DevYatra <span aria-hidden="true">↗</span></strong></a>
-    </nav>
-
-    <section class="section-wrapper" id="work" aria-label="Selected Projects">
-      <div class="section-container">
-        <div class="work-editorial-header reveal">
-          <div>
-            <div class="section-header-meta">
-              <span class="section-number">01</span>
-              <span class="section-tag">BUILD / SELECTED WORK</span>
-              <span class="section-line"></span>
-            </div>
-            <h2 class="section-heading">Selected work.<br><span class="heading-italic">Built with purpose.</span></h2>
-          </div>
-          <p class="work-editorial-intro">
-            Five independently engineered products across digital trust, AI venture strategy, personal productivity, language accessibility, and geospatial heritage.
-          </p>
-        </div>
-
-        <!-- Continuous 3D Rotating Project Gallery (Pinned Scroll + Hover + Curved Cylindrical Orbit) -->
-        <div class="gallery-pin-runway" id="gallery-pin-runway">
-          <div class="gallery-pin-sticky" id="gallery-pin-sticky">
-            <div class="gallery-3d-shell" id="immersive-3d-gallery" role="region" aria-label="Continuous 3D rotating project gallery">
-              <div class="gallery-3d-viewport" id="gallery-3d-viewport" tabindex="0" aria-roledescription="3D rotating gallery" aria-label="Use left and right arrow keys or drag to rotate projects">
-                <div class="gallery-cursor" id="gallery-cursor" aria-hidden="true">EXPLORE ↗</div>
-                <div class="gallery-3d-stage">
+        <div class="gallery-3d-shell" id="immersive-3d-gallery" role="region" aria-label="Continuous 3D rotating project gallery">
+          <div class="gallery-3d-viewport" id="gallery-3d-viewport" tabindex="0" aria-roledescription="3D rotating gallery" aria-label="Use left and right arrow keys or drag to rotate projects">
+            <div class="gallery-cursor" id="gallery-cursor" aria-hidden="true">EXPLORE ↗</div>
+            <div class="gallery-3d-stage">
               <div class="gallery-3d-track" id="gallery-3d-track">
 
                 <!-- 01: AheadGuard AI -->
@@ -548,6 +589,89 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="hero-stage-philosophy">
+          <span>BUILD</span>
+          <span class="hero-phil-sep" aria-hidden="true">→</span>
+          <span>LEARN</span>
+          <span class="hero-phil-sep" aria-hidden="true">→</span>
+          <span class="hero-phil-accent">REPEAT</span>
+        </div>
+      </div>
+
+      <!-- Bottom Band: Oversized Editorial Statement + 3 Factual KPI Columns -->
+      <div class="hero-editorial-footer">
+        <div class="hero-statement-row">
+          <div class="hero-text-pane">
+            <h1 class="hero-headline reveal">
+              I build <a href="#work" class="ed-u u-blue">intelligent<sup>01</sup></a> experiences, <a href="#work" class="ed-u u-red">AI systems<sup>02</sup></a> and <a href="#learn" class="ed-u u-amber">real-world products<sup>03</sup></a>.
+            </h1>
+          </div>
+
+          <div class="hero-kpi-strip" aria-label="Portfolio highlights">
+            <div class="hero-kpi-item">
+              <div class="hero-kpi-val">05</div>
+              <div class="hero-kpi-lbl">LIVE PRODUCTS</div>
+            </div>
+            <div class="hero-kpi-item">
+              <div class="hero-kpi-val">02</div>
+              <div class="hero-kpi-lbl">CS PROGRAMS</div>
+            </div>
+            <div class="hero-kpi-item">
+              <div class="hero-kpi-val">2026</div>
+              <div class="hero-kpi-lbl">SHIPPED</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-sub-bar reveal">
+          <p class="hero-subtext">
+            <strong>Gokul Karpurapu</strong> — Exploring the intersection of AI, engineering, and product design to turn real problems into thoughtful digital experiences.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#work" class="hero-link-cta is-primary">VIEW WORK <sup>01</sup></a>
+            <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="hero-link-cta is-featured">VIEW RESUME <sup>02</sup></a>
+            <button type="button" class="hero-link-cta" id="hero-terminal-btn" aria-label="Open Developer Terminal (Press ` or ~)">TERMINAL <sup>03</sup></button>
+            <a href="https://github.com/gokul1599" target="_blank" rel="noopener noreferrer" class="hero-link-cta">GITHUB <sup>04</sup></a>
+            <a href="#contact" class="hero-link-cta">CONTACT ↓</a>
+          </div>
+        </div>
+        <div class="hero-scroll-cue" id="hero-scroll-cue" aria-hidden="true">
+          <span class="hero-scroll-cue-line"></span>
+          <span>SCROLL TO EXPLORE</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SECTION 02: SELECTED WORK (CINEMATIC PROJECT SEQUENCE)
+         ============================================================ -->
+    <nav class="selected-index" aria-label="Selected project index">
+      <div class="index-intro"><span>INDEPENDENTLY BUILT</span><strong>Five ideas. Out in the world.</strong></div>
+      <a href="#project-aheadguard"><span>01 / DIGITAL TRUST</span><strong>AheadGuard AI <span aria-hidden="true">↗</span></strong></a>
+      <a href="#project-valtora"><span>02 / AI STRATEGY</span><strong>Valtora <span aria-hidden="true">↗</span></strong></a>
+      <a href="#project-lifehub"><span>03 / PRODUCTIVITY</span><strong>LifeHub <span aria-hidden="true">↗</span></strong></a>
+      <a href="#project-teluguva"><span>04 / ACCESSIBILITY</span><strong>Teluguva <span aria-hidden="true">↗</span></strong></a>
+      <a href="#project-devyatra"><span>05 / EXPLORATION</span><strong>DevYatra <span aria-hidden="true">↗</span></strong></a>
+    </nav>
+
+    <section class="section-wrapper" id="work" aria-label="Selected Projects">
+      <div class="section-container">
+        <div class="work-editorial-header reveal">
+          <div>
+            <div class="section-header-meta">
+              <span class="section-number">01</span>
+              <span class="section-tag">BUILD / SELECTED WORK</span>
+              <span class="section-line"></span>
+            </div>
+            <h2 class="section-heading">Selected work.<br><span class="heading-italic">Built with purpose.</span></h2>
+          </div>
+          <p class="work-editorial-intro">
+            Five independently engineered products across digital trust, AI venture strategy, personal productivity, language accessibility, and geospatial heritage.
+          </p>
+        </div>
 
           <!-- Coordinated Editorial Project Info Stage -->
           <div class="gallery-active-info" id="gallery-active-info" aria-live="polite">
@@ -586,11 +710,143 @@
               </div>
             </div>
           </div>
+
+          <!-- Immersive-G Inspired 12-Column Asymmetric Project Reel (All 5 Projects) -->
+          <div class="ig-projects-reel" aria-label="All five projects editorial showcase">
+
+            <!-- 01: AheadGuard AI (Media Left 1..7, Copy Right 9..12) -->
+            <article class="ig-project-block ig-layout-left" data-project="aheadguard">
+              <a href="work/aheadguard/index.html" class="ig-media-tile" aria-label="Explore AheadGuard AI case study">
+                <picture><source srcset="assets/projects/aheadguard/aheadguard-evidence-ledger.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-evidence-ledger.png" alt="AheadGuard AI pre-action digital trust evidence ledger" width="1418" height="862" loading="lazy" decoding="async"></picture>
+                <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
+              </a>
+              <div class="ig-project-copy">
+                <span class="ig-project-eyebrow">01 / DIGITAL TRUST · CYBERSECURITY</span>
+                <h3 class="ig-project-title">
+                  <a href="work/aheadguard/index.html" class="ig-underlined-link">
+                    <span class="ig-u-text">AheadGuard AI</span>
+                    <span class="ig-u-line" aria-hidden="true"></span>
+                  </a>
+                </h3>
+                <p class="ig-project-desc">
+                  Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests before users commit.
+                </p>
+                <p class="ig-project-stack">Next.js 15 · React 19 · TypeScript · Neon PostgreSQL · TinyFish</p>
+                <div class="ig-project-actions">
+                  <a href="work/aheadguard/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                  <a href="https://github.com/gokul1599/AheadGuard-Ai" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02: VALTORA (Copy Left 1..4, Media Right 6..12) -->
+            <article class="ig-project-block ig-layout-right" data-project="valtora">
+              <div class="ig-project-copy">
+                <span class="ig-project-eyebrow">02 / AI CO-FOUNDER · VENTURE STRATEGY</span>
+                <h3 class="ig-project-title">
+                  <a href="work/valtora/index.html" class="ig-underlined-link">
+                    <span class="ig-u-text">VALTORA</span>
+                    <span class="ig-u-line" aria-hidden="true"></span>
+                  </a>
+                </h3>
+                <p class="ig-project-desc">
+                  Analytical AI co-founder transforming raw startup ideas into structured 12-module venture blueprints covering validation, market sizing, and 90-day execution.
+                </p>
+                <p class="ig-project-stack">Next.js 16 · React 19 · Groq · Prisma 7 · Three.js</p>
+                <div class="ig-project-actions">
+                  <a href="work/valtora/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://valtora-swart.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                  <a href="https://github.com/gokul1599/valtora" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                </div>
+              </div>
+              <a href="work/valtora/index.html" class="ig-media-tile" aria-label="Explore VALTORA case study">
+                <picture><source srcset="assets/projects/valtora/valtora-cover.webp" type="image/webp"><img src="assets/projects/valtora/valtora-cover.png" alt="VALTORA AI Co-Founder startup strategy workspace" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
+              </a>
+            </article>
+
+            <!-- 03: LifeHub (Media Center-Left 2..8, Copy Right 9..12) -->
+            <article class="ig-project-block ig-layout-offset-left" data-project="lifehub">
+              <a href="work/lifehub/index.html" class="ig-media-tile" aria-label="Explore LifeHub case study">
+                <picture><source srcset="assets/projects/lifehub/lifehub-cover.webp" type="image/webp"><img src="assets/projects/lifehub/lifehub-cover.png" alt="LifeHub personal productivity operating system" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
+              </a>
+              <div class="ig-project-copy">
+                <span class="ig-project-eyebrow">03 / PERSONAL OS · CLOUD SYNC</span>
+                <h3 class="ig-project-title">
+                  <a href="work/lifehub/index.html" class="ig-underlined-link">
+                    <span class="ig-u-text">LifeHub</span>
+                    <span class="ig-u-line" aria-hidden="true"></span>
+                  </a>
+                </h3>
+                <p class="ig-project-desc">
+                  Unified personal operating system consolidating habits, focus timers, tasks, and daily planning into one calm workspace.
+                </p>
+                <p class="ig-project-stack">React 19 · Vite · Appwrite · Tailwind CSS</p>
+                <div class="ig-project-actions">
+                  <a href="work/lifehub/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://lifehub-sage.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                  <a href="https://github.com/gokul1599/lifehub" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- 04: Teluguva (Copy Left 1..4, Media Center-Right 5..11) -->
+            <article class="ig-project-block ig-layout-offset-right" data-project="teluguva">
+              <div class="ig-project-copy">
+                <span class="ig-project-eyebrow">04 / LANGUAGE AI · OCR · VOICE</span>
+                <h3 class="ig-project-title">
+                  <a href="work/teluguva/index.html" class="ig-underlined-link">
+                    <span class="ig-u-text">Teluguva</span>
+                    <span class="ig-u-line" aria-hidden="true"></span>
+                  </a>
+                </h3>
+                <p class="ig-project-desc">
+                  Bilingual English-to-Telugu translation, document OCR, and natural voice playback designed for parents and Telugu families.
+                </p>
+                <p class="ig-project-stack">Next.js · Tesseract OCR · Groq · Web Speech</p>
+                <div class="ig-project-actions">
+                  <a href="work/teluguva/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://teluguva.vercel.app" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                  <a href="https://github.com/gokul1599/teluguva" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                </div>
+              </div>
+              <a href="work/teluguva/index.html" class="ig-media-tile" aria-label="Explore Teluguva case study">
+                <picture><source srcset="assets/projects/teluguva/teluguva-cover.webp" type="image/webp"><img src="assets/projects/teluguva/teluguva-cover.png" alt="Teluguva bilingual English-to-Telugu OCR and voice assistant" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
+              </a>
+            </article>
+
+            <!-- 05: DevYatra / Templeora (Media Left 1..7, Copy Right 9..12) -->
+            <article class="ig-project-block ig-layout-left" data-project="devyatra">
+              <a href="work/devyatra/index.html" class="ig-media-tile" aria-label="Explore DevYatra / Templeora case study">
+                <picture><source srcset="assets/projects/devyatra/devyatra-cover.webp" type="image/webp"><img src="assets/projects/devyatra/devyatra-cover.png" alt="DevYatra / Templeora Indian sacred heritage atlas" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
+              </a>
+              <div class="ig-project-copy">
+                <span class="ig-project-eyebrow">05 / GEOSPATIAL · HERITAGE ATLAS</span>
+                <h3 class="ig-project-title">
+                  <a href="work/devyatra/index.html" class="ig-underlined-link">
+                    <span class="ig-u-text">DevYatra / Templeora</span>
+                    <span class="ig-u-line" aria-hidden="true"></span>
+                  </a>
+                </h3>
+                <p class="ig-project-desc">
+                  Interactive geospatial atlas mapping Indian temples across 36 states &amp; UTs with historical context and pilgrimage route planning.
+                </p>
+                <p class="ig-project-stack">Next.js 16 · MapLibre GL · TypeScript · Tailwind</p>
+                <div class="ig-project-actions">
+                  <a href="work/devyatra/index.html" class="work-action-primary">Explore Case Study →</a>
+                  <a href="https://templeora.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-action-link">Live App ↗</a>
+                  <a href="https://github.com/gokul1599/DEVYATRA" target="_blank" rel="noopener noreferrer" class="work-action-link">GitHub ↗</a>
+                </div>
+              </div>
+            </article>
+
           </div>
         </div>
-        </div>
-      </div>
-    </section>
+      </section>
 
 
     <!-- ============================================================

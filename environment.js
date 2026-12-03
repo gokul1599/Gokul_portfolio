@@ -622,10 +622,14 @@
     const mobile = width < 768;
 
     let scrollProg = 0;
-    if (!staticMode && galleryRunway) {
-      const r = galleryRunway.getBoundingClientRect();
-      const span = Math.max(1, r.height - height);
-      scrollProg = clamp(-r.top / span, 0, 1);
+    if (!staticMode) {
+      if (galleryRunway) {
+        const r = galleryRunway.getBoundingClientRect();
+        const span = Math.max(1, r.height - height);
+        scrollProg = clamp(-r.top / span, 0, 1);
+      } else {
+        scrollProg = clamp(smoothScrollY / Math.max(420, height * 0.9), 0, 1);
+      }
       scrollAngleTarget = -scrollProg * 288;
       smoothScrollAngle = galleryVisible ? lerp(smoothScrollAngle, scrollAngleTarget, 0.16) : scrollAngleTarget;
     } else if (staticMode) {
@@ -846,8 +850,8 @@
     link.addEventListener('click', (e) => {
       e.preventDefault();
       stepGalleryToIndex(idx);
-      const workSec = document.getElementById('work');
-      if (workSec) workSec.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      const heroSec = document.getElementById('hero');
+      if (heroSec) heroSec.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     });
   });
 

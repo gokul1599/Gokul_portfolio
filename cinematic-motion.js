@@ -42,7 +42,7 @@
     const ScrollTrigger = window.ScrollTrigger;
 
     const revealTargets = document.querySelectorAll(
-      '.selected-index, .work-editorial-header, .gallery-active-info, .about-editorial-grid, .now-col, .learn-header, .stack-index-row, .contact-editorial-top, .ai-discovery-card, .built-with-card'
+      '.selected-index, .work-editorial-header, .gallery-active-info, .ig-project-block, .about-editorial-grid, .now-col, .learn-header, .stack-index-row, .contact-editorial-top, .ai-discovery-card, .built-with-card'
     );
 
     revealTargets.forEach((el, idx) => {
@@ -78,6 +78,27 @@
         }
       });
       if (bridge.scrollTrigger) createdTriggers.push(bridge.scrollTrigger);
+    }
+
+    // Subtle vertical parallax on Immersive-G 12-column project tiles
+    if (!isMobile) {
+      document.querySelectorAll('.ig-media-tile img').forEach((img) => {
+        const px = gsap.fromTo(
+          img,
+          { yPercent: -3 },
+          {
+            yPercent: 3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img.closest('.ig-project-block') || img,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6
+            }
+          }
+        );
+        if (px.scrollTrigger) createdTriggers.push(px.scrollTrigger);
+      });
     }
 
     ScrollTrigger.refresh();
