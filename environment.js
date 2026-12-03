@@ -248,7 +248,7 @@
       uVelocity: { value: 0 },
       uAspect: { value: width / height },
       uTexel: { value: new THREE.Vector2(1 / fboSize, 1 / fboSize) },
-      uDecay: { value: 0.955 }
+      uDecay: { value: 0.972 }
     };
     const fboGeo = new THREE.PlaneGeometry(2, 2);
     const fboMat = new THREE.ShaderMaterial({
@@ -282,7 +282,8 @@
           vec2 diff = vUv - uMouse;
           diff.x *= uAspect;
           float d = length(diff);
-          float brush = smoothstep(0.14, 0.0, d) * clamp(uVelocity, 0.0, 1.0) * 0.65;
+          float activeBrush = uVelocity > 0.004 ? clamp(uVelocity * 1.45 + 0.28, 0.0, 1.0) : 0.0;
+          float brush = smoothstep(0.09, 0.0, d) * activeBrush * 0.88;
 
           float nextVal = clamp(blurred * uDecay + brush, 0.0, 1.0);
           gl_FragColor = vec4(nextVal, nextVal, nextVal, 1.0);
@@ -306,6 +307,7 @@
       uColorMid: { value: new THREE.Color(ENV_STATES.hero.mid) },
       uColorBot: { value: new THREE.Color(ENV_STATES.hero.bot) },
       uGlowColor: { value: new THREE.Color(ENV_STATES.hero.glow) },
+      uAccentColor: { value: new THREE.Color(ENV_STATES.hero.accent) },
       uGlowIntensity: { value: 0.62 }
     };
 
@@ -334,6 +336,7 @@
         uniform vec3 uColorMid;
         uniform vec3 uColorBot;
         uniform vec3 uGlowColor;
+        uniform vec3 uAccentColor;
         uniform float uGlowIntensity;
         varying vec2 vUv;
 
@@ -342,10 +345,14 @@
           vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, y));
           col = mix(col, uColorTop, smoothstep(0.48, 1.0, y));
 
-          float p1 = sin(uv.x * 5.2 + uv.y * 3.1 + uTime * 0.22 + uScroll * 4.5);
-          float p2 = cos(uv.x * 3.4 - uv.y * 4.8 - uTime * 0.16 + uScroll * 3.2);
-          float relief = smoothstep(-0.6, 0.85, (p1 + p2) * 0.5);
-          col = mix(col, uGlowColor, relief * (0.22 + uHoverProgress * 0.10));
+          float p1 = sin(uv.x * 6.5 + uv.y * 3.8 + uTime * 0.25 + uScroll * 5.0);
+          float p2 = cos(uv.x * 4.2 - uv.y * 5.4 - uTime * 0.18 + uScroll * 3.6);
+          float relief = smoothstep(-0.4, 0.85, (p1 + p2) * 0.5);
+          col = mix(col, uGlowColor, relief * (0.38 + uHoverProgress * 0.22));
+
+          // Fine sculptural contour lines that visibly refract under FBO ripples
+          float contour = smoothstep(0.84, 0.985, abs(sin((uv.y * 12.0 + p1 * 0.55 + uScroll * 2.5) * 3.14159)));
+          col = mix(col, uAccentColor, contour * (0.16 + uHoverProgress * 0.12));
 
           vec2 glowCenter = vec2(0.72 + uPointer.x * 0.12 - sin(uScroll * 3.14) * 0.18, 0.68 - uPointer.y * 0.08);
           float dist = distance(uv, glowCenter);
@@ -358,26 +365,27 @@
         }
 
         void main() {
-          // Sample FBO ripple heightmap & compute surface normal gradient
           float hC = texture2D(uRippleTex, vUv).r;
-          float hR = texture2D(uRippleTex, vUv + vec2(uTexel.x * 2.0, 0.0)).r;
-          float hL = texture2D(uRippleTex, vUv - vec2(uTexel.x * 2.0, 0.0)).r;
-          float hU = texture2D(uRippleTex, vUv + vec2(0.0, uTexel.y * 2.0)).r;
-          float hD = texture2D(uRippleTex, vUv - vec2(0.0, uTexel.y * 2.0)).r;
+          float hR = texture2D(uRippleTex, vUv + vec2(uTexel.x * 4.0, 0.0)).r;
+          float hL = texture2D(uRippleTex, vUv - vec2(uTexel.x * 4.0, 0.0)).r;
+          float hU = texture2D(uRippleTex, vUv + vec2(0.0, uTexel.y * 4.0)).r;
+          float hD = texture2D(uRippleTex, vUv - vec2(0.0, uTexel.y * 4.0)).r;
           vec2 grad = vec2(hR - hL, hU - hD);
 
-          // Liquid-glass UV warping + Chromatic Aberration (RGB Split)
-          float warp = uDispStrength * (1.0 + uHoverProgress * 0.85);
+          // Strong liquid-glass UV warping + iridescent RGB Split
+          float warp = (uDispStrength * 3.6) * (1.0 + uHoverProgress * 1.15);
           vec2 baseUv = vUv - grad * warp;
-          float chroma = (0.014 + uVelocity * 0.02 + uHoverProgress * 0.015);
+          float chroma = (0.14 + uVelocity * 0.18 + uHoverProgress * 0.12);
           vec3 colR = sampleAtmosphere(baseUv + grad * chroma);
           vec3 colG = sampleAtmosphere(baseUv);
           vec3 colB = sampleAtmosphere(baseUv - grad * chroma);
           vec3 col = vec3(colR.r, colG.g, colB.b);
 
-          // Subtle iridescent ripple rim + organic film grain
-          col = mix(col, uGlowColor, hC * 0.18);
-          col += filmGrain(vUv, uTime) * 0.016;
+          // Tactile ripple crest highlight + subtle accent rim
+          float rim = clamp(length(grad) * 6.0, 0.0, 1.0);
+          col = mix(col, uAccentColor, rim * 0.28);
+          col = mix(col, uGlowColor, hC * 0.34);
+          col += filmGrain(vUv, uTime) * 0.018;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -616,6 +624,7 @@
         bgUniforms.uColorMid.value.lerp(targetMid, blend);
         bgUniforms.uColorBot.value.lerp(targetBot, blend);
         bgUniforms.uGlowColor.value.lerp(targetGlow, blend);
+        bgUniforms.uAccentColor.value.lerp(targetAccent, blend);
         bgUniforms.uGlowIntensity.value = lerp(bgUniforms.uGlowIntensity.value, 0.62 + hoverAmt * 0.22, 0.08);
 
         reliefMat.color.lerp(targetMid, blend);
@@ -1090,17 +1099,20 @@
   // DOM-to-WebGL Sync: GSAP uniform tweening on project hover
   function setDomProjectHover(projectKey) {
     hoveredDomProject = projectKey || null;
+    if (hoveredDomProject) {
+      pointerVel = Math.max(pointerVel, 0.75);
+    }
     if (typeof window.gsap !== 'undefined' && !reducedMotion.matches) {
       window.gsap.to(hoverUniformState, {
         uHoverProgress: hoveredDomProject ? 1 : 0,
-        uDispStrength: hoveredDomProject ? 0.085 : 0.045,
-        duration: 0.65,
+        uDispStrength: hoveredDomProject ? 0.12 : 0.055,
+        duration: 0.6,
         ease: 'power3.out',
         overwrite: 'auto'
       });
     } else {
       hoverUniformState.uHoverProgress = hoveredDomProject ? 1 : 0;
-      hoverUniformState.uDispStrength = hoveredDomProject ? 0.085 : 0.045;
+      hoverUniformState.uDispStrength = hoveredDomProject ? 0.12 : 0.055;
     }
   }
 

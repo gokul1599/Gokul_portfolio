@@ -47,6 +47,7 @@ body {
   background-color: var(--bg-paper, #F3F3F1);
 }
 
+#main-content,
 .section-hero,
 .section-wrapper,
 #work,
