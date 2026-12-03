@@ -609,150 +609,6 @@
       return { mesh, mat, baseOp: spec.op, spec };
     });
 
-    // 3C. Subtle Dark Undulating Bas-Relief Depth Layer
-    const reliefSegX = mobile ? 18 : 34;
-    const reliefSegY = mobile ? 10 : 20;
-    const reliefGeo = new THREE.PlaneGeometry(26, 15, reliefSegX, reliefSegY);
-    const reliefMat = new THREE.MeshStandardMaterial({
-      color: 0x101815,
-      roughness: 0.82,
-      metalness: 0.08,
-      transparent: true,
-      opacity: 0.16
-    });
-    const reliefMesh = new THREE.Mesh(reliefGeo, reliefMat);
-    reliefMesh.position.set(0, -1.2, -5.2);
-    reliefMesh.rotation.x = -0.32;
-    scene.add(reliefMesh);
-    const reliefBaseZ = new Float32Array(reliefGeo.attributes.position.count);
-    for (let i = 0; i < reliefBaseZ.length; i++) {
-      reliefBaseZ[i] = reliefGeo.attributes.position.getZ(i);
-    }
-    disposables.push(reliefGeo, reliefMat);
-
-    // 4. Shared 3D World Group with Section & Project-Specific Architectural Sculptures
-    const worldGroup = new THREE.Group();
-    worldGroup.position.set(mobile ? 0 : 2.6, mobile ? 0.35 : -0.1, -1.8);
-    scene.add(worldGroup);
-
-    const motifs = {};
-
-    // 00: Hero — Architectural Torus-Knot & Sage Halo
-    const heroGroup = new THREE.Group();
-    const heroKnotGeo = new THREE.TorusKnotGeometry(1.35, 0.04, mobile ? 48 : 88, 12);
-    const heroKnotMat = new THREE.MeshStandardMaterial({ color: 0x4b604f, roughness: 0.35, metalness: 0.35, transparent: true, opacity: 0 });
-    heroGroup.add(new THREE.Mesh(heroKnotGeo, heroKnotMat));
-    worldGroup.add(heroGroup);
-    motifs.hero = { group: heroGroup, mats: [heroKnotMat], baseOp: [0.32] };
-    disposables.push(heroKnotGeo, heroKnotMat);
-
-    // About — Calm Floating Geodesic Lattice
-    const abGroup = new THREE.Group();
-    const abGeo = new THREE.IcosahedronGeometry(1.65, 1);
-    const abWire = new THREE.WireframeGeometry(abGeo);
-    const abMat = new THREE.LineBasicMaterial({ color: 0x4b604f, transparent: true, opacity: 0 });
-    abGroup.add(new THREE.LineSegments(abWire, abMat));
-    worldGroup.add(abGroup);
-    motifs.about = { group: abGroup, mats: [abMat], baseOp: [0.34] };
-    disposables.push(abGeo, abWire, abMat);
-
-    // Learn — Mineral Architectural Grid Rings
-    const lrGroup = new THREE.Group();
-    const lrGeo = new THREE.TorusGeometry(1.75, 0.025, 10, mobile ? 44 : 76);
-    const lrMat = new THREE.MeshStandardMaterial({ color: 0x3b5b6d, roughness: 0.35, metalness: 0.4, transparent: true, opacity: 0 });
-    const lrM1 = new THREE.Mesh(lrGeo, lrMat);
-    const lrM2 = new THREE.Mesh(lrGeo, lrMat);
-    lrM2.rotation.y = Math.PI * 0.45;
-    lrM2.rotation.x = 0.5;
-    lrGroup.add(lrM1, lrM2);
-    worldGroup.add(lrGroup);
-    motifs.learn = { group: lrGroup, mats: [lrMat], baseOp: [0.42] };
-    disposables.push(lrGeo, lrMat);
-
-    // 01: AheadGuard AI — Geodesic Defense Shield + Hexagonal Rings
-    const agGroup = new THREE.Group();
-    const agIco = new THREE.IcosahedronGeometry(1.55, 1);
-    const agWire = new THREE.WireframeGeometry(agIco);
-    const agWireMat = new THREE.LineBasicMaterial({ color: 0x2d5a47, transparent: true, opacity: 0 });
-    agGroup.add(new THREE.LineSegments(agWire, agWireMat));
-    const agRingGeo = new THREE.TorusGeometry(2.1, 0.022, 8, 6);
-    const agRingMat = new THREE.MeshStandardMaterial({ color: 0x2d5a47, roughness: 0.35, metalness: 0.4, transparent: true, opacity: 0 });
-    const agRing = new THREE.Mesh(agRingGeo, agRingMat);
-    agRing.rotation.x = Math.PI * 0.34;
-    agGroup.add(agRing);
-    worldGroup.add(agGroup);
-    motifs.aheadguard = { group: agGroup, mats: [agWireMat, agRingMat], baseOp: [0.34, 0.48] };
-    disposables.push(agIco, agWire, agWireMat, agRingGeo, agRingMat);
-
-    // 02: VALTORA — Venture Strategy Polyhedron + Bronze Orbital Ring
-    const valGroup = new THREE.Group();
-    const valOct = new THREE.OctahedronGeometry(1.45, 0);
-    const valWire = new THREE.WireframeGeometry(valOct);
-    const valWireMat = new THREE.LineBasicMaterial({ color: 0x8c6b43, transparent: true, opacity: 0 });
-    valGroup.add(new THREE.LineSegments(valWire, valWireMat));
-    const valRingGeo = new THREE.TorusGeometry(2.15, 0.025, 12, mobile ? 48 : 84);
-    const valRingMat = new THREE.MeshStandardMaterial({ color: 0x8c6b43, roughness: 0.3, metalness: 0.55, transparent: true, opacity: 0 });
-    const valRing = new THREE.Mesh(valRingGeo, valRingMat);
-    valRing.rotation.y = Math.PI * 0.25;
-    valGroup.add(valRing);
-    worldGroup.add(valGroup);
-    motifs.valtora = { group: valGroup, mats: [valWireMat, valRingMat], baseOp: [0.38, 0.5] };
-    disposables.push(valOct, valWire, valWireMat, valRingGeo, valRingMat);
-
-    // 03: LifeHub — Harmonic Concentric Orbital Rings + Calm Core
-    const lhGroup = new THREE.Group();
-    const lhMats = [];
-    const lhRadii = [1.15, 1.65, 2.15];
-    for (let i = 0; i < lhRadii.length; i++) {
-      const rGeo = new THREE.TorusGeometry(lhRadii[i], 0.02, 12, mobile ? 48 : 80);
-      const rMat = new THREE.MeshStandardMaterial({ color: 0x4b604f, roughness: 0.4, metalness: 0.3, transparent: true, opacity: 0 });
-      const mesh = new THREE.Mesh(rGeo, rMat);
-      mesh.rotation.x = 0.45 + i * 0.35;
-      mesh.rotation.y = i * 0.5;
-      lhGroup.add(mesh);
-      lhMats.push(rMat);
-      disposables.push(rGeo, rMat);
-    }
-    worldGroup.add(lhGroup);
-    motifs.lifehub = { group: lhGroup, mats: lhMats, baseOp: [0.46, 0.38, 0.3] };
-
-    // 04: Teluguva — Dual Bilingual Acoustic Mesh Planes
-    const tvGroup = new THREE.Group();
-    const tvGeo = new THREE.PlaneGeometry(3.2, 2.2, 16, 12);
-    const tvMat1 = new THREE.MeshBasicMaterial({ color: 0x9b5b3e, wireframe: true, transparent: true, opacity: 0 });
-    const tvMat2 = new THREE.MeshBasicMaterial({ color: 0x4b604f, wireframe: true, transparent: true, opacity: 0 });
-    const tvPlane1 = new THREE.Mesh(tvGeo, tvMat1);
-    const tvPlane2 = new THREE.Mesh(tvGeo, tvMat2);
-    tvPlane2.position.set(0.35, -0.25, -0.45);
-    tvGroup.add(tvPlane1, tvPlane2);
-    worldGroup.add(tvGroup);
-    motifs.teluguva = { group: tvGroup, mats: [tvMat1, tvMat2], baseOp: [0.28, 0.24] };
-    disposables.push(tvGeo, tvMat1, tvMat2);
-
-    // 05: DevYatra / Templeora — Stepped Sacred Mandala Rings + Prism
-    const dyGroup = new THREE.Group();
-    const dyMats = [];
-    for (let i = 0; i < 3; i++) {
-      const tGeo = new THREE.TorusGeometry(0.95 + i * 0.55, 0.018, 10, mobile ? 40 : 72);
-      const tMat = new THREE.MeshStandardMaterial({ color: 0x7d633a, roughness: 0.45, metalness: 0.35, transparent: true, opacity: 0 });
-      const tMesh = new THREE.Mesh(tGeo, tMat);
-      tMesh.rotation.x = Math.PI * 0.42;
-      tMesh.position.y = -0.35 + i * 0.25;
-      dyGroup.add(tMesh);
-      dyMats.push(tMat);
-      disposables.push(tGeo, tMat);
-    }
-    const dyPrismGeo = new THREE.ConeGeometry(0.65, 1.4, 4);
-    const dyPrismWire = new THREE.WireframeGeometry(dyPrismGeo);
-    const dyPrismMat = new THREE.LineBasicMaterial({ color: 0x7d633a, transparent: true, opacity: 0 });
-    const dyPrism = new THREE.LineSegments(dyPrismWire, dyPrismMat);
-    dyPrism.position.y = 0.45;
-    dyGroup.add(dyPrism);
-    dyMats.push(dyPrismMat);
-    worldGroup.add(dyGroup);
-    motifs.devyatra = { group: dyGroup, mats: dyMats, baseOp: [0.42, 0.34, 0.26, 0.44] };
-    disposables.push(dyPrismGeo, dyPrismWire, dyPrismMat);
-
     const targetTop = new THREE.Color();
     const targetMid = new THREE.Color();
     const targetBot = new THREE.Color();
@@ -791,8 +647,6 @@
         camera.updateProjectionMatrix();
         bgUniforms.uViewportAspect.value = w / Math.max(1, h);
         fboUniforms.uAspect.value = w / Math.max(1, h);
-        worldGroup.position.x = isMob ? 0 : 2.6;
-        worldGroup.position.y = isMob ? 0.35 : -0.1;
       },
       render(tSec, activeStateKey, px, py, hoverAmt, uvX, uvY, vel) {
         // Step FBO Ping-Pong Fluid Ripple Simulation
@@ -833,18 +687,6 @@
         bgUniforms.uAccentColor.value.lerp(targetAccent, blend);
         bgUniforms.uGlowIntensity.value = lerp(bgUniforms.uGlowIntensity.value, 0.62 + hoverAmt * 0.22, 0.08);
 
-        reliefMat.color.lerp(targetMid, blend);
-        const rPos = reliefGeo.attributes.position;
-        for (let i = 0; i < rPos.count; i++) {
-          const rx = rPos.getX(i);
-          const ry = rPos.getY(i);
-          const wave = Math.sin(rx * 0.42 + tSec * 0.45 + scrollNorm * 6.0) * 0.45 +
-                       Math.cos(ry * 0.55 - tSec * 0.35) * 0.32;
-          rPos.setZ(i, reliefBaseZ[i] + wave);
-        }
-        rPos.needsUpdate = true;
-        reliefGeo.computeVertexNormals();
-
         accentLight.color.lerp(targetAccent, blend);
         accentLight.intensity = lerp(accentLight.intensity, 1.05 + hoverAmt * 0.75, 0.08);
 
@@ -871,22 +713,6 @@
         camera.position.y = scrollCamState.y - py * 0.45;
         camera.position.x = px * 0.65;
         camera.lookAt(0, 0, -1.2);
-
-        const speedMult = 1 + hoverAmt * 0.65;
-        Object.keys(motifs).forEach((key) => {
-          const m = motifs[key];
-          const w = motifWeights[key] || 0;
-          const visible = w > 0.015;
-          m.group.visible = visible;
-          if (!visible) return;
-          const s = 0.72 + w * 0.28 + hoverAmt * 0.06;
-          m.group.scale.setScalar(s);
-          m.group.rotation.y = tSec * 0.18 * speedMult + px * 0.35 + scrollCamState.rotY * 0.4;
-          m.group.rotation.x = Math.sin(tSec * 0.28) * 0.14 - py * 0.25;
-          for (let i = 0; i < m.mats.length; i++) {
-            m.mats[i].opacity = m.baseOp[i] * w * (1 + hoverAmt * 0.32);
-          }
-        });
 
         renderer.render(scene, camera);
       },
