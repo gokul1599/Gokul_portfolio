@@ -832,6 +832,7 @@
       { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.check, curated: true, title: "LifeHub", desc: "Personal productivity OS for habits, focus & daily planning", keywords: "lifehub dashboard habits productivity finance calendar appwrite case study", action: () => { closePalette(); openCaseStudy("lifehub"); } },
       { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.globe, curated: true, title: "Teluguva", desc: "Bilingual English-to-Telugu OCR & voice accessibility tool", keywords: "teluguva telugu ocr tesseract translation audio speech accessibility case study", action: () => { closePalette(); openCaseStudy("teluguva"); } },
       { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.map, curated: true, title: "DevYatra / Templeora", desc: "Geospatial Indian heritage atlas & pilgrimage route planner", keywords: "devyatra templeora temple temples sacred atlas maps gis route planner case study", action: () => { closePalette(); openCaseStudy("devyatra"); } },
+      { group: "02 — PROJECTS", tag: "Case Study", icon: ICONS.code, curated: true, title: "LaunchLens", desc: "Website quality intelligence platform across 6 audit engines", keywords: "launchlens website quality audit playwright lighthouse axe seo security mobile ci github action case study", action: () => { closePalette(); openCaseStudy("launchlens"); } },
 
       // 03 — INTERACTIVE TOOLS
       { group: "03 — INTERACTIVE TOOLS", tag: "CLI + AI", icon: ICONS.terminal, curated: true, title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI portfolio assistant", keywords: "terminal cli shell console command grounded ai assistant prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(lastTriggerEl); } },
@@ -928,7 +929,7 @@
         cmdResults.innerHTML = `
           <div class="cmd-empty">
             <strong>No matching commands or projects</strong>
-            Try searching for AheadGuard, VALTORA, LifeHub, Teluguva, DevYatra, Résumé, or Terminal.
+            Try searching for AheadGuard, VALTORA, LifeHub, Teluguva, DevYatra, LaunchLens, Résumé, or Terminal.
           </div>
         `;
         return;

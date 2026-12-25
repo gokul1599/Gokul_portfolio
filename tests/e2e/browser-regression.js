@@ -24,7 +24,8 @@ const routes = [
   '/work/valtora/index.html',
   '/work/lifehub/index.html',
   '/work/teluguva/index.html',
-  '/work/devyatra/index.html'
+  '/work/devyatra/index.html',
+  '/work/launchlens/index.html'
 ];
 
 const mimeTypes = {
@@ -320,7 +321,7 @@ server.listen(0, async () => {
           && !document.querySelector('.mode-chip')
           && !window.gokulArtifactInstallation;
         const captionRemoved = !document.querySelector('.artifact-caption') && !document.body.innerText.includes('FIG. 01 / INTELLIGENCE, IN FORM');
-        const previewsOk = ['aheadguard-preview-frame', 'valtora-preview-frame', 'lifehub-preview-frame', 'teluguva-preview-frame', 'devyatra-preview-frame']
+        const previewsOk = ['aheadguard-preview-frame', 'valtora-preview-frame', 'lifehub-preview-frame', 'teluguva-preview-frame', 'devyatra-preview-frame', 'launchlens-preview-frame']
           .every(c => Boolean(document.querySelector('.' + c)));
         return { opened, closed, crystalRemoved, captionRemoved, previewsOk };
       })()`
@@ -331,7 +332,7 @@ server.listen(0, async () => {
     const galleryStructureCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
-        const ids = ['project-aheadguard', 'project-valtora', 'project-lifehub', 'project-teluguva', 'project-devyatra'];
+        const ids = ['project-aheadguard', 'project-valtora', 'project-lifehub', 'project-teluguva', 'project-devyatra', 'project-launchlens'];
         const els = ids.map((id) => document.getElementById(id));
         const track = document.getElementById('gallery-3d-track');
         const shell = document.getElementById('immersive-3d-gallery');
@@ -433,14 +434,14 @@ server.listen(0, async () => {
     await new Promise((r) => setTimeout(r, 320));
     const offscreen2 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
 
-    // Verify all 5 projects can reach front position via ring controls
+    // Verify all 6 projects can reach front position via ring controls
     const visitedFrontTitles = [];
-    for (let idx = 0; idx < 5; idx++) {
+    for (let idx = 0; idx < 6; idx++) {
       await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="${idx}"]')?.click();` });
       await new Promise((r) => setTimeout(r, 420));
       visitedFrontTitles.push((await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-active-title')?.textContent || ''` })).result.value);
     }
-    const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora'].every((t) => visitedFrontTitles.includes(t));
+    const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora', 'LaunchLens'].every((t) => visitedFrontTitles.includes(t));
 
     // Scroll back to gallery & test Read Mode pause
     await send('Runtime.evaluate', { expression: `document.getElementById('immersive-3d-gallery').scrollIntoView({ behavior: 'instant', block: 'center' });` });
@@ -461,7 +462,7 @@ server.listen(0, async () => {
     const reducedMotionOk = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => ({
-        panelsVisible: document.querySelectorAll('.gallery-3d-panel').length === 5,
+        panelsVisible: document.querySelectorAll('.gallery-3d-panel').length === 6,
         pillHidden: getComputedStyle(document.getElementById('scroll-chapter-pill')).display === 'none',
         rotationStopped: (document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || '') === '${red1}'
       }))()`
@@ -500,7 +501,7 @@ server.listen(0, async () => {
       scrollPinOk;
 
     const gs = galleryStructureCheck.result.value;
-    const galleryPassed = gs.count === 5 && gs.hasGallery && gs.attachedToTrack && gs.noCarousel && gs.noSideBySideGrid && gs.noSplitGrid && gs.hasSculpturalHero && gs.linksOk && rotationOk && reducedMotionOk.panelsVisible && reducedMotionOk.pillHidden;
+    const galleryPassed = gs.count === 6 && gs.hasGallery && gs.attachedToTrack && gs.noCarousel && gs.noSideBySideGrid && gs.noSplitGrid && gs.hasSculpturalHero && gs.linksOk && rotationOk && reducedMotionOk.panelsVisible && reducedMotionOk.pillHidden;
     if (!galleryPassed) process.exitCode = 1;
 
     results.interactions.gallery3d = {

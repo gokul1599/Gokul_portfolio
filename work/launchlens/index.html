@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaunchLens Case Study — Gokul Labs</title>
+  <meta name="description" content="Technical Case Study for LaunchLens — Open-source Website Quality Intelligence Platform engineered by Gokul Karpurapu.">
+  <link rel="canonical" href="https://gokul-labs.vercel.app/work/launchlens/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://gokul-labs.vercel.app/work/launchlens/">
+  <meta property="og:title" content="LaunchLens Case Study — Gokul Labs">
+  <meta property="og:description" content="Technical Case Study for LaunchLens — Open-source Website Quality Intelligence Platform scanning performance, accessibility, SEO, broken links, mobile, and security.">
+  <meta property="og:site_name" content="GOKUL LABS">
+  <meta property="og:image" content="https://gokul-labs.vercel.app/assets/projects/launchlens/launchlens-cover.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="900">
+  <meta property="og:image:alt" content="LaunchLens website quality intelligence platform interface">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@gokul_k_12">
+  <meta name="twitter:creator" content="@gokul_k_12">
+  <meta name="twitter:title" content="LaunchLens Case Study — Gokul Labs">
+  <meta name="twitter:description" content="Don't just launch your website. Know it's ready. Six deterministic audit engines built with Next.js 15, Playwright, Lighthouse, axe-core, Neon, and Drizzle ORM.">
+  <meta name="twitter:image" content="https://gokul-labs.vercel.app/assets/projects/launchlens/launchlens-cover.png">
+  <meta name="twitter:image:alt" content="LaunchLens website quality intelligence platform interface">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../premium.css">
+  <link rel="stylesheet" href="../../cinematic.css">
+  <link rel="stylesheet" href="../../tokens.css">
+  <link rel="stylesheet" href="../../redesign.css">
+  <link rel="stylesheet" href="../../case-study-nav.css">
+  <meta name="theme-color" content="#080B09">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    .cs-hero { border-bottom: 1px solid rgba(56, 189, 248, 0.24); }
+    .cs-badge.cyan { background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-color: rgba(56, 189, 248, 0.42); }
+    .cs-action-btn.primary.cyan { background: #38BDF8; color: #061018; font-weight: 700; }
+    .cs-action-btn.primary.cyan:hover { background: #7DD3FC; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35); }
+    .cs-screenshot-frame {
+      margin: 36px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: #061018;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .cs-screenshot-frame img { width: 100%; height: auto; display: block; }
+    .cs-screenshot-caption {
+      padding: 14px 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cs-screenshot-caption .tag { color: #38BDF8; font-weight: 600; letter-spacing: 0.06em; }
+    .cs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+    .cs-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0; }
+    @media (max-width: 960px) { .cs-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .cs-grid-2, .cs-grid-3 { grid-template-columns: 1fr; } }
+    .cs-card-panel { border-radius: 10px; padding: 22px; }
+    .cs-card-panel h3, .cs-card-panel h4 { font-family: var(--font-sans); font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .cs-card-panel p, .cs-card-panel li { font-size: 14px; line-height: 1.65; }
+    .cs-list { margin: 14px 0 18px 20px; line-height: 1.75; }
+    .cs-engine-meta { font-family: var(--font-mono); font-size: 11px; color: #38BDF8; margin-bottom: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .cs-engine-label { font-family: var(--font-mono); font-size: 11px; color: #9CC4A6; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; display: block; }
+    .cs-flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0; }
+    .cs-flow-node { padding: 10px 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; }
+    .cs-flow-arr { font-family: var(--font-mono); font-size: 14px; color: #38BDF8; }
+    .cs-code-box {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: rgba(6, 16, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: #E2F4FD;
+      overflow-x: auto;
+      margin: 18px 0;
+    }
+    .btn-primary.cyan-btn { background: #38BDF8 !important; color: #061018 !important; border-color: #38BDF8 !important; }
+    .btn-primary.cyan-btn span { color: #061018 !important; }
+  </style>
+</head>
+<body class="case-study-page" data-project="launchlens">
+  <header class="cs-topbar">
+    <div class="cs-topbar-inner">
+      <a href="../../#work" class="cs-back-btn">
+        <span class="arr">←</span>
+        <span>GOKUL LABS / SELECTED WORK</span>
+      </a>
+      <div class="cs-topbar-title">
+        <span class="cs-badge cyan">PROJECT 06</span>
+        <span class="cs-name">LAUNCHLENS</span>
+      </div>
+      <div class="cs-topbar-actions">
+        <a href="https://github.com/gokul1599/launchlens" target="_blank" rel="noopener noreferrer" class="cs-action-btn">GITHUB ↗</a>
+        <a href="https://launchlens-web.vercel.app/" target="_blank" rel="noopener noreferrer" class="cs-action-btn primary cyan">LIVE PRODUCT ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cs-container">
+    <!-- 01: CINEMATIC PROJECT HERO -->
+    <section class="cs-hero" id="hero-overview">
+      <div class="cs-hero-meta">
+        <span class="cs-kicker">06 // CASE STUDY</span>
+        <span class="cs-category">DEVELOPER TOOLS · WEB QUALITY · AI-ASSISTED ENGINEERING</span>
+      </div>
+      <h1 class="cs-headline">LAUNCHLENS</h1>
+      <p class="cs-tagline">“Don't just launch your website. Know it's ready.”</p>
+      <p class="cs-lead">
+        Website Quality Intelligence Platform — an open-source system that scans live rendered websites across performance, accessibility, SEO, broken links, mobile responsiveness, and security configuration, converting raw technical signals into clear, evidence-backed, and actionable findings.
+      </p>
+
+      <div class="cs-meta-grid">
+        <div class="cs-meta-item">
+          <span class="m-lbl">ROLE</span>
+          <span class="m-val">Creator · Full-Stack &amp; Systems Engineer</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="m-lbl">TIMELINE</span>
+          <span class="m-val">2026 // Production Shipped</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="m-lbl">CORE STACK</span>
+          <span class="m-val">Next.js 15 · React 19 · Playwright · Lighthouse · Neon · Drizzle</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="m-lbl">VERIFICATION</span>
+          <span class="m-val green">254/254 Tests · Live on Vercel</span>
+        </div>
+      </div>
+
+      <div class="cs-screenshot-frame">
+        <picture>
+          <source srcset="../../assets/projects/launchlens/launchlens-cover.webp" type="image/webp">
+          <img src="../../assets/projects/launchlens/launchlens-cover.png" alt="LaunchLens live web application hero with URL audit input and 5-step workflow" width="1440" height="900" decoding="async">
+        </picture>
+        <div class="cs-screenshot-caption">
+          <span>LAUNCHLENS — PRODUCTION WEB APPLICATION &amp; AUDIT INTAKE</span>
+          <span class="tag">LIVE INTERFACE · LAUNCHLENS-WEB.VERCEL.APP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: EXECUTIVE OVERVIEW -->
+    <section class="cs-section" id="executive-overview">
+      <div class="cs-sec-head">
+        <span class="cs-num">02</span>
+        <h2>EXECUTIVE OVERVIEW</h2>
+      </div>
+      <div class="cs-prose">
+        <p>
+          <strong>LaunchLens</strong> is an Apache-2.0 open-source website quality intelligence platform built for solo developers, frontend engineers, product teams, and CI/CD pipelines. Instead of juggling separate tabs for Lighthouse, link checkers, header scanners, and accessibility linters before a release, LaunchLens runs six coordinated audit engines against live browser-rendered pages.
+        </p>
+        <p>
+          Every scan produces deterministic category scores, severity-ranked findings (`Critical` to `Info`), exact DOM selectors or HTTP evidence, visitor-impact explanations, and copyable remediation code—accessible via the hosted web app, CLI, and standalone Node.js 24 GitHub Action.
+        </p>
+      </div>
+    </section>
+
+    <!-- 03: THE PROBLEM -->
+    <section class="cs-section" id="problem">
+      <div class="cs-sec-head">
+        <span class="cs-num">03</span>
+        <h2>THE PROBLEM: FRAGMENTED PRE-LAUNCH CHECKS</h2>
+      </div>
+      <div class="cs-grid-2">
+        <div class="cs-card-panel">
+          <h3>Disconnected Audit Silos</h3>
+          <p>Performance metrics live in Lighthouse, accessibility violations in browser extensions, broken links in crawler scripts, and security headers in ad-hoc curl checks. Engineers waste hours correlating outputs across unrelated tools.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Raw Telemetry Without Priority</h3>
+          <p>Conventional scanners dump hundreds of noisy warnings without explaining who is affected, which selector failed, or how to verify the fix—causing real regressions to ship to production.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: THE SOLUTION -->
+    <section class="cs-section" id="solution">
+      <div class="cs-sec-head">
+        <span class="cs-num">04</span>
+        <h2>THE SOLUTION: SIX-DIMENSIONAL AUDIT PIPELINE</h2>
+      </div>
+      <div class="cs-prose">
+        <p>
+          LaunchLens unifies pre-launch verification into a single deterministic pipeline: <strong>Target URL → Security Preflight → Browser Scanning → Six Audit Engines → Deterministic Scoring → Prioritized Findings → Actionable Reports → Verify</strong>.
+        </p>
+      </div>
+      <div class="cs-screenshot-frame">
+        <picture>
+          <source srcset="../../assets/projects/launchlens/launchlens-dashboard.webp" type="image/webp">
+          <img src="../../assets/projects/launchlens/launchlens-dashboard.png" alt="LaunchLens interactive sample report showing 78/100 overall score across 6 audit engines and severity-ranked findings" width="1440" height="900" loading="lazy" decoding="async">
+        </picture>
+        <div class="cs-screenshot-caption">
+          <span>INTERACTIVE SAMPLE REPORT — SIX CATEGORY SCORES, SEVERITY DISTRIBUTION &amp; ACTIONABLE FINDINGS</span>
+          <span class="tag">LIVE REPORT · DETERMINISTIC SCORING</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05: SIX AUDIT ENGINES -->
+    <section class="cs-section" id="six-audit-engines">
+      <div class="cs-sec-head">
+        <span class="cs-num">05</span>
+        <h2>SIX DETERMINISTIC AUDIT ENGINES</h2>
+      </div>
+      <div class="cs-grid-3">
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">01 // PERFORMANCE</div>
+          <h3>Laboratory Speed &amp; Stability</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>LCP, CLS, TBT, FCP, Speed Index, and overall performance score. Clearly distinguishes controlled laboratory measurements from real-user CrUX field data.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>Lighthouse + Chromium</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p>Largest Contentful Paint (LCP) exceeds target threshold due to unoptimized hero media.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Slow rendering and layout shifts directly degrade conversion and perceived reliability.</p>
+        </div>
+
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">02 // ACCESSIBILITY</div>
+          <h3>Automated WCAG 2.1 / 2.2 AA</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>Missing alt text, contrast failures, landmark structure, form labels, and ARIA semantics. Explicitly framed as complementing manual testing rather than certifying full WCAG conformance.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>axe-core + Playwright</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p><code>a11y-image-alt</code>: <code>&lt;img&gt;</code> elements lack alternative text.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Ensures screen-reader and keyboard users are not locked out at launch.</p>
+        </div>
+
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">03 // TECHNICAL SEO</div>
+          <h3>Indexability &amp; Metadata</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>Page title, meta description, canonical URL, robots directives, heading hierarchy, HTML <code>lang</code>, Open Graph, JSON-LD, image alt coverage, and internal linking.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>Playwright DOM + SEO Engine</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p>Missing canonical tag or duplicate H1 hierarchy across crawled routes.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Prevents silent search de-indexing and broken social link previews.</p>
+        </div>
+
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">04 // BROKEN LINKS</div>
+          <h3>Crawl &amp; Redirect Integrity</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>Internal/external HTTP statuses, redirect chains, redirect loops, destination validation, and SSRF re-validation across every redirect hop.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>SSRF-hardened Link Crawler</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p>Multi-hop redirect chain or 404 internal route discovered during crawl.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Dead links break user journeys and leak authority; unsafe redirects create SSRF exposure.</p>
+        </div>
+
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">05 // MOBILE RESPONSIVENESS</div>
+          <h3>Multi-Viewport Layout</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>Tested across <code>320×640</code>, <code>375×812</code>, <code>390×844</code>, <code>768×1024</code>, and <code>1440×900</code> for horizontal overflow, clipping, viewport meta config, and layout heuristics.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>Playwright Multi-Viewport</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p><code>scrollWidth &gt; innerWidth</code> horizontal overflow at <code>320×640</code>.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Catches clipped CTAs and broken mobile grids before real traffic arrives.</p>
+        </div>
+
+        <div class="cs-card-panel">
+          <div class="cs-engine-meta">06 // SECURITY CONFIGURATION</div>
+          <h3>Transport &amp; Header Hardening</h3>
+          <span class="cs-engine-label">Checks</span>
+          <p>HTTPS enforcement, HSTS, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and <code>Set-Cookie</code> security attributes.</p>
+          <span class="cs-engine-label">Tools</span>
+          <p>HTTP Response Inspector</p>
+          <span class="cs-engine-label">Example Finding</span>
+          <p>Missing <code>Content-Security-Policy</code> or <code>X-Content-Type-Options: nosniff</code>.</p>
+          <span class="cs-engine-label">Why It Matters</span>
+          <p>Hardens observable browser defenses against MIME sniffing and injection.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06: SYSTEM ARCHITECTURE -->
+    <section class="cs-section" id="system-architecture">
+      <div class="cs-sec-head">
+        <span class="cs-num">06</span>
+        <h2>SYSTEM ARCHITECTURE</h2>
+      </div>
+      <div class="cs-prose">
+        <p>
+          LaunchLens is structured as a TypeScript monorepo separating synchronous web APIs from isolated browser execution. In production on Vercel, <code>@launchlens/web</code> validates input, persists scan state, and executes scans inside an isolated <strong>Vercel Sandbox</strong> (<code>sandbox-runner.ts</code>). For self-hosted or queue-driven deployments, a separate <strong><code>@launchlens/worker</code></strong> service executes scans asynchronously using the same shared scanner and audit-engine packages.
+        </p>
+      </div>
+      <div class="cs-flow-row" aria-label="LaunchLens architecture flow">
+        <span class="cs-flow-node">USER INPUT / CLI / GITHUB ACTION</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">NEXT.JS WEB APPLICATION</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">SECURITY VALIDATION (SSRF)</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">SCAN ORCHESTRATION</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node highlight">ISOLATED SCANNING (VERCEL SANDBOX / WORKER)</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">SIX AUDIT ENGINES</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">SCORING &amp; RECOMMENDATIONS</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">NEON POSTGRESQL / RESULTS</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node highlight">JSON · HTML · PDF</span>
+      </div>
+    </section>
+
+    <!-- 07: TECHNOLOGY STACK -->
+    <section class="cs-section" id="technology-stack">
+      <div class="cs-sec-head">
+        <span class="cs-num">07</span>
+        <h2>TECHNOLOGY STACK</h2>
+      </div>
+      <div class="cs-grid-3">
+        <div class="cs-card-panel">
+          <h3>Frontend</h3>
+          <p>Next.js 15, React 19, TypeScript, Tailwind CSS v4</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Browser Intelligence</h3>
+          <p>Playwright, Lighthouse, axe-core</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Backend &amp; Data</h3>
+          <p>Node.js, PostgreSQL, Neon, Drizzle ORM, Zod</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>AI &amp; Recommendations</h3>
+          <p>Groq API (optional server-side executive summary), Deterministic Recommendation Engine</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Reports &amp; Developer Tooling</h3>
+          <p>PDFKit, JSON, HTML, CLI, Node.js 24 GitHub Action</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Infrastructure &amp; Operations</h3>
+          <p>Vercel, Vercel Sandbox, GitHub Actions, Sentry, Better Stack</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08: AI & DETERMINISTIC INTELLIGENCE -->
+    <section class="cs-section" id="deterministic-intelligence">
+      <div class="cs-sec-head">
+        <span class="cs-num">08</span>
+        <h2>AI &amp; DETERMINISTIC INTELLIGENCE</h2>
+      </div>
+      <div class="cs-callout">
+        <h3>Strict Separation of Scoring vs. Summarization</h3>
+        <p>
+          LaunchLens never allows an unconstrained LLM to invent or alter the six category scores. All numeric scores, severity tiers, and remediation rules are computed deterministically from verified browser and HTTP evidence. An optional server-side <strong>Groq API</strong> integration only synthesizes human-readable executive summaries from those grounded findings, with an automatic deterministic fallback whenever AI summarization is disabled or unavailable.
+        </p>
+      </div>
+    </section>
+
+    <!-- 09: SECURITY ARCHITECTURE -->
+    <section class="cs-section" id="security-architecture">
+      <div class="cs-sec-head">
+        <span class="cs-num">09</span>
+        <h2>SECURITY ARCHITECTURE</h2>
+      </div>
+      <div class="cs-grid-2">
+        <div class="cs-card-panel">
+          <h3>SSRF &amp; Redirect Defense</h3>
+          <ul class="cs-list">
+            <li>Protocol allowlisting (HTTP/HTTPS only) and Zod input validation.</li>
+            <li>DNS resolution checks blocking private, reserved, and loopback IP ranges.</li>
+            <li>Mandatory SSRF re-validation across every redirect hop.</li>
+          </ul>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Data &amp; Output Hardening</h3>
+          <ul class="cs-list">
+            <li>Token hashing and strict server-side secret handling.</li>
+            <li>XSS-safe HTML/PDF report generation escaping untrusted target page strings.</li>
+            <li>Safe error redaction preventing internal stack or infrastructure leakage.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10: DEVELOPER INTEGRATIONS -->
+    <section class="cs-section" id="developer-integrations">
+      <div class="cs-sec-head">
+        <span class="cs-num">10</span>
+        <h2>DEVELOPER INTEGRATIONS (CLI &amp; GITHUB ACTION)</h2>
+      </div>
+      <div class="cs-prose">
+        <p>
+          Beyond the hosted web UI, LaunchLens integrates directly into local workflows and pull-request pipelines via a hosted CLI, local CLI (`@launchlens/cli-local`), and a standalone <strong>Node.js 24 GitHub Action</strong> (`v1.1.2` and rolling major tag `v1`) with PR Intelligence, base-versus-preview comparison, configurable quality gates, and JSON/HTML/PDF build artifacts.
+        </p>
+      </div>
+      <div class="cs-code-box">- uses: gokul1599/launchlens@v1   # pinned release v1.1.2 (Node.js 24 standalone bundle)
+  with:
+    url: https://preview.example.com
+    base-url: https://production.example.com
+    fail-on-critical: true
+    upload-artifacts: true</div>
+    </section>
+
+    <!-- 11: PRODUCTION DEPLOYMENT ARCHITECTURE -->
+    <section class="cs-section" id="production-deployment">
+      <div class="cs-sec-head">
+        <span class="cs-num">11</span>
+        <h2>PRODUCTION DEPLOYMENT ARCHITECTURE</h2>
+      </div>
+      <div class="cs-flow-row">
+        <span class="cs-flow-node">GitHub Repository</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">GitHub Actions Verification</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">Protected Main Branch</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node highlight">Vercel Production (launchlens-web.vercel.app)</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">Neon PostgreSQL</span>
+        <span class="cs-flow-arr">→</span>
+        <span class="cs-flow-node">Sentry &amp; Better Stack</span>
+      </div>
+      <div class="cs-grid-3">
+        <div class="cs-card-panel">
+          <h3>Vercel</h3>
+          <p>Hosts the Next.js 15 production app, API endpoints, isolated Vercel Sandbox execution, and scheduled cleanup endpoints.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Neon PostgreSQL</h3>
+          <p>Provides managed serverless PostgreSQL persistence for scan jobs, structured audit findings, and cleanup queries.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>GitHub Actions</h3>
+          <p>Runs automated build, lint, typecheck, and test checks, protecting the <code>main</code> branch from unverified merges.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12: REAL ENGINEERING CHALLENGES -->
+    <section class="cs-section" id="engineering-challenges">
+      <div class="cs-sec-head">
+        <span class="cs-num">12</span>
+        <h2>REAL ENGINEERING CHALLENGE: PRODUCTION UUID-ARRAY FAILURE</h2>
+      </div>
+      <div class="cs-grid-2">
+        <div class="cs-card-panel">
+          <h3>The Production Bug</h3>
+          <p>
+            The original expired-scan cleanup query used PostgreSQL <code>ANY()</code> with a JavaScript UUID array inside a Drizzle raw SQL template. When expired scan jobs existed in production, the serialized query failed with <code>HTTP 500</code>.
+          </p>
+          <span class="cs-engine-label">Root-Cause Debugging</span>
+          <ol class="cs-list">
+            <li>Captured the production HTTP 500 response.</li>
+            <li>Inspected the failing PostgreSQL query and traced Drizzle UUID-array serialization.</li>
+            <li>Replaced raw SQL <code>ANY()</code> with Drizzle's parameterized <code>inArray(scanJobs.id, ids)</code> operator.</li>
+            <li>Extracted a focused deletion helper with lazy database initialization and added 5 regression tests.</li>
+          </ol>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Production Verification</h3>
+          <ul class="cs-list">
+            <li><strong>5/5</strong> focused UUID deletion regression tests passed.</li>
+            <li><strong>254/254</strong> unit and integration tests passed on the merged fix.</li>
+            <li>Build, lint, typecheck, and protected GitHub checks passed before merge.</li>
+            <li>Vercel production deployment succeeded.</li>
+            <li>Post-deployment manual cleanup smoke test returned <strong>HTTP 200</strong>, removing the expired record while preserving two unexpired records.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13: QUALITY VERIFICATION -->
+    <section class="cs-section" id="quality-verification">
+      <div class="cs-sec-head">
+        <span class="cs-num">13</span>
+        <h2>QUALITY VERIFICATION</h2>
+      </div>
+      <div class="cs-grid-3">
+        <div class="cs-card-panel">
+          <h3>254 / 254</h3>
+          <p>Unit and integration tests passed on the merged fix.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>5 / 5 &amp; 15 / 15</h3>
+          <p>5/5 focused UUID deletion regression tests and 15/15 earlier Playwright hardening tests passed.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>WCAG 2.2 AA &amp; CI</h3>
+          <p>Zero critical/serious axe-core violations across audited pages; typecheck, lint, build, protected GitHub checks, and HTTP 200 manual cleanup smoke test passed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14: LESSONS LEARNED -->
+    <section class="cs-section" id="lessons-learned">
+      <div class="cs-sec-head">
+        <span class="cs-num">14</span>
+        <h2>LESSONS LEARNED</h2>
+      </div>
+      <div class="cs-grid-2">
+        <div class="cs-card-panel">
+          <h3>ORM Serialization &amp; Production Debugging</h3>
+          <p>Empty-table happy paths mask SQL array serialization bugs; testing against populated records and preferring parameterized ORM operators (`inArray`) prevents runtime SQL failures.</p>
+        </div>
+        <div class="cs-card-panel">
+          <h3>Secure Automation &amp; CI Discipline</h3>
+          <p>Combining SSRF preflight across redirects, deterministic scoring, regression tests, protected GitHub branches, Sentry, and Better Stack turns a developer tool into reliable production infrastructure.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15: CLOSING SECTION -->
+    <section class="cs-footer-nav" id="closing">
+      <div class="cs-prose" style="margin-bottom: 24px;">
+        <h2 style="font-family: var(--font-serif); font-size: clamp(32px, 4vw, 48px); font-weight: 400; margin-bottom: 10px;">Know your website is ready.</h2>
+      </div>
+      <div class="cs-footer-actions">
+        <a href="https://launchlens-web.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-primary cyan-btn">
+          <span>LAUNCH LIVE APP ↗</span>
+        </a>
+        <a href="https://github.com/gokul1599/launchlens" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+          <span>EXPLORE GITHUB REPOSITORY ↗</span>
+        </a>
+        <a href="../../#work" class="btn-secondary">
+          <span>BACK TO GOKUL LABS ↑</span>
+        </a>
+      </div>
+
+      <div class="cs-next-bar">
+        <span class="next-lbl">NEXT PROJECT</span>
+        <a href="../aheadguard/index.html" class="next-link">
+          <span>01 — AHEADGUARD AI (Evidence-First Digital Trust)</span>
+          <span class="arr">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cs-site-footer">
+    <div class="cs-footer-inner">
+      <span>GOKUL LABS © 2026 · GOKUL KARPURAPU</span>
+      <a href="../../#work">RETURN TO SELECTED WORK ↑</a>
+    </div>
+  </footer>
+  <script src="../../case-study-nav.js"></script>
+  <script src="../../redesign.js"></script>
+</body>
+</html>

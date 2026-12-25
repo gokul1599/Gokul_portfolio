@@ -10,7 +10,8 @@ const sitemap = fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8');
 const htmlFiles = [
   'index.html', 'privacy.html', '404.html', 'assets/resume/resume.html',
   'work/aheadguard/index.html', 'work/valtora/index.html',
-  'work/lifehub/index.html', 'work/teluguva/index.html', 'work/devyatra/index.html'
+  'work/lifehub/index.html', 'work/teluguva/index.html', 'work/devyatra/index.html',
+  'work/launchlens/index.html'
 ];
 
 // 1. Internal links & assets
@@ -35,7 +36,8 @@ for (const file of htmlFiles) {
 const seoFiles = [
   'index.html', 'privacy.html',
   'work/aheadguard/index.html', 'work/valtora/index.html',
-  'work/lifehub/index.html', 'work/teluguva/index.html', 'work/devyatra/index.html'
+  'work/lifehub/index.html', 'work/teluguva/index.html', 'work/devyatra/index.html',
+  'work/launchlens/index.html'
 ];
 const seoFailures = [];
 for (const file of seoFiles) {

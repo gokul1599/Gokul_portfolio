@@ -58,6 +58,7 @@
     lifehub:    buildEnvState('lifehub', '#0A100C', '#111A14', '#18241C', '#CBE2CE', '#89B090'),
     teluguva:   buildEnvState('teluguva', '#120C0A', '#1C130F', '#261A14', '#F0C7B0', '#D48C6A'),
     devyatra:   buildEnvState('devyatra', '#110F0A', '#1B170F', '#241E14', '#EED3A1', '#C8A366'),
+    launchlens: buildEnvState('launchlens', '#061018', '#0A1926', '#0F2233', '#9BE2FC', '#38BDF8'),
     about:      buildEnvState('about', '#0A0E0C', '#111714', '#181F1A', '#DFD3B8', '#8AA992'),
     learn:      buildEnvState('learn', '#090D0C', '#101614', '#161E1B', '#D8CEB6', '#84A48D'),
     contact:    buildEnvState('contact', '#070A09', '#0D1310', '#141B16', '#F2D59B', '#9CC4A6')
@@ -90,6 +91,10 @@
     devyatra: {
       url: 'assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg',
       edgeHi: '#D8E7F5', edgeMid: '#42597A', edgeDark: '#070C17'
+    },
+    launchlens: {
+      url: 'assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png',
+      edgeHi: '#BCEBFD', edgeMid: '#0284C7', edgeDark: '#061018'
     }
   };
 
@@ -146,7 +151,7 @@
 
   const GALLERY_PROJECTS = [
     {
-      num: '01 / 05',
+      num: '01 / 06',
       motif: 'aheadguard',
       cat: 'AI · DIGITAL TRUST · CYBERSECURITY',
       title: 'AheadGuard AI',
@@ -157,7 +162,7 @@
       github: 'https://github.com/gokul1599/AheadGuard-Ai'
     },
     {
-      num: '02 / 05',
+      num: '02 / 06',
       motif: 'valtora',
       cat: 'AI CO-FOUNDER · VENTURE STRATEGY',
       title: 'VALTORA',
@@ -168,7 +173,7 @@
       github: 'https://github.com/gokul1599/valtora'
     },
     {
-      num: '03 / 05',
+      num: '03 / 06',
       motif: 'lifehub',
       cat: 'PERSONAL OS · CLOUD SYNC',
       title: 'LifeHub',
@@ -179,7 +184,7 @@
       github: 'https://github.com/gokul1599/lifehub'
     },
     {
-      num: '04 / 05',
+      num: '04 / 06',
       motif: 'teluguva',
       cat: 'LANGUAGE AI · OCR · VOICE',
       title: 'Teluguva',
@@ -190,7 +195,7 @@
       github: 'https://github.com/gokul1599/teluguva'
     },
     {
-      num: '05 / 05',
+      num: '05 / 06',
       motif: 'devyatra',
       cat: 'GEOSPATIAL · HERITAGE ATLAS',
       title: 'DevYatra / Templeora',
@@ -199,6 +204,17 @@
       study: 'work/devyatra/index.html',
       live: 'https://templeora.vercel.app/',
       github: 'https://github.com/gokul1599/DEVYATRA'
+    },
+    {
+      num: '06 / 06',
+      motif: 'launchlens',
+      cat: 'DEVELOPER TOOLS · WEB QUALITY',
+      title: 'LaunchLens',
+      desc: 'Open-source website quality intelligence platform scanning performance, accessibility, SEO, broken links, mobile responsiveness, and security configuration.',
+      pills: ['Next.js 15', 'Playwright', 'Lighthouse', 'Neon', 'Drizzle'],
+      study: 'work/launchlens/index.html',
+      live: 'https://launchlens-web.vercel.app/',
+      github: 'https://github.com/gokul1599/launchlens'
     }
   ];
 
@@ -1062,7 +1078,8 @@
   }
 
   function stepGalleryToIndex(idx) {
-    const targetBase = -idx * 72;
+    const stepDeg = 360 / Math.max(1, galleryPanels.length);
+    const targetBase = -idx * stepDeg;
     const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
     const currentMod = ((currentTotal % 360) + 360) % 360;
     const targetMod = ((targetBase % 360) + 360) % 360;
@@ -1107,7 +1124,8 @@
       } else {
         scrollProg = clamp(smoothScrollY / Math.max(420, height * 0.9), 0, 1);
       }
-      scrollAngleTarget = -scrollProg * 288;
+      const stepDeg = 360 / Math.max(1, galleryPanels.length);
+      scrollAngleTarget = -scrollProg * (360 - stepDeg);
       smoothScrollAngle = galleryVisible ? lerp(smoothScrollAngle, scrollAngleTarget, 0.16) : scrollAngleTarget;
     } else if (staticMode) {
       smoothScrollAngle = 0;
@@ -1145,8 +1163,9 @@
 
     let closestIdx = 0;
     let closestAbs = Infinity;
+    const stepDeg = 360 / Math.max(1, galleryPanels.length);
     for (let i = 0; i < galleryPanels.length; i++) {
-      const base = i * 72;
+      const base = i * stepDeg;
       const diff = ((((galleryAngle + base) % 360) + 540) % 360) - 180;
       const absDiff = Math.abs(diff);
       if (absDiff < closestAbs) {

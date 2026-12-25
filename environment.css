@@ -186,6 +186,7 @@ body.theme-editorial a.bw-repo-link span {
 .ig-project-block[data-project="lifehub"] .ig-project-eyebrow { color: #A3D1AA !important; }
 .ig-project-block[data-project="teluguva"] .ig-project-eyebrow { color: #F0A98A !important; }
 .ig-project-block[data-project="devyatra"] .ig-project-eyebrow { color: #E8C988 !important; }
+.ig-project-block[data-project="launchlens"] .ig-project-eyebrow { color: #7DD3FC !important; }
 
 /* Dark Frosted Command Palette */
 .cmd-dialog,
@@ -1034,6 +1035,7 @@ body.theme-editorial #cmd-input-kbd {
 .ig-project-block[data-project="lifehub"]    { --ig-accent: var(--env-lifehub-accent, #4B604F); }
 .ig-project-block[data-project="teluguva"]   { --ig-accent: var(--env-teluguva-accent, #7E472E); }
 .ig-project-block[data-project="devyatra"]   { --ig-accent: var(--env-devyatra-accent, #7D633A); }
+.ig-project-block[data-project="launchlens"] { --ig-accent: var(--env-launchlens-accent, #0284C7); }
 
 .ig-layout-left .ig-media-tile          { grid-column: 1 / span 7; }
 .ig-layout-left .ig-project-copy        { grid-column: 9 / span 4; }

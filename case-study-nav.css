@@ -69,6 +69,15 @@ body.case-study-page[data-project="devyatra"] {
   --cs-topbar-bg: rgba(5, 8, 17, 0.80);
   --cs-world-img: url("assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg");
 }
+body.case-study-page[data-project="launchlens"] {
+  --cs-accent: #38BDF8;
+  --cs-accent-soft: rgba(56, 189, 248, 0.14);
+  --cs-glow-1: rgba(56, 189, 248, 0.18);
+  --cs-glow-2: rgba(14, 165, 233, 0.12);
+  --cs-border: rgba(56, 189, 248, 0.24);
+  --cs-topbar-bg: rgba(6, 12, 20, 0.82);
+  --cs-world-img: url("assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png");
+}
 
 /* Ambient Project-Themed Backdrop Layer */
 .cs-theme-backdrop {

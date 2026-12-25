@@ -57,12 +57,20 @@ Studying Computer Science at **BITS Pilani** (B.Sc. Computer Science) and **Scal
 - **Case Study:** [`/work/devyatra/`](work/devyatra/index.html)
 - **Tech Stack:** Next.js 16, React 19, TypeScript, MapLibre GL, Prisma ORM, Neon PostgreSQL, Groq AI, Tailwind CSS
 
+### 6. [LaunchLens](https://launchlens-web.vercel.app/) — Website Quality Intelligence Platform
+- **Tagline:** *"Don't just launch your website. Know it's ready."*
+- **Description:** Open-source website quality intelligence platform scanning websites across performance, accessibility, SEO, broken links, mobile responsiveness, and security configuration, converting raw technical signals into evidence-backed findings.
+- **Live App:** [https://launchlens-web.vercel.app/](https://launchlens-web.vercel.app/)
+- **Repository:** [https://github.com/gokul1599/launchlens](https://github.com/gokul1599/launchlens)
+- **Case Study:** [`/work/launchlens/`](work/launchlens/index.html)
+- **Tech Stack:** Next.js 15, React 19, TypeScript, Tailwind CSS v4, Playwright, Lighthouse, axe-core, Neon PostgreSQL, Drizzle ORM, Zod, PDFKit, Groq API, Vercel Sandbox
+
 ---
 
 ## Studio Architecture & Platform Features
 
 - **Warm Editorial Design System:** `#F3F3F1` stone paper canvas, `#111111` ink, `Instrument Serif` + `DM Sans` + `DM Mono`, and a warm sage-to-champagne (`#D6DED3` → `#EED9BF`) Canvas 2D hero backdrop.
-- **Automatic 5-Project Perspective Carousel:** Auto-rotates through all five projects (`1.5s` initial delay, `5s` interval) with Play/Pause toggle, hover/focus/drag/touch pause, keyboard arrows, and horizontal scroll-snap on mobile.
+- **Automatic 6-Project Perspective Carousel:** Auto-rotates through all six projects (`1.5s` initial delay, `5s` interval) with Play/Pause toggle, hover/focus/drag/touch pause, keyboard arrows, and horizontal scroll-snap on mobile.
 - **Experience / Read Mode:** Toggles between full animated visual mode and a calm, low-motion Read Mode that pauses canvas animations and autoplay.
 - **Developer Terminal & Grounded AI Assistant (`ask <question>`):** Connects to `POST /api/assistant` (Vercel Serverless Function supporting OpenRouter and Groq) with a built-in local knowledge fallback (`handleGroundedQuery`), bounded conversation history, rate limiting, and XSS-safe rendering.
 - **Command Palette (`Cmd+K` / `Ctrl+K`) & Recruiter 30s Scan:** Fast keyboard navigation and executive summary modal.

@@ -81,6 +81,12 @@
   --env-devyatra-glow: #FFF3D6;
   --env-devyatra-accent: #6E5225;
 
+  --env-launchlens-top: #E8F1F6;
+  --env-launchlens-mid: #D7E7F0;
+  --env-launchlens-bot: #C6DCEB;
+  --env-launchlens-glow: #E2F4FD;
+  --env-launchlens-accent: #0284C7;
+
   --env-about-top: #EAECE7;
   --env-about-mid: #DFE3DA;
   --env-about-bot: #D6DDD0;

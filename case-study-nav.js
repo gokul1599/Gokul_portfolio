@@ -18,7 +18,7 @@
     // Infer project key for accent theming if data-project not set
     if (!document.body.dataset.project) {
       const path = window.location.pathname.toLowerCase();
-      const match = path.match(/\/work\/(aheadguard|valtora|lifehub|teluguva|devyatra)\b/);
+      const match = path.match(/\/work\/(aheadguard|valtora|lifehub|teluguva|devyatra|launchlens)\b/);
       if (match) document.body.dataset.project = match[1];
     }
 
@@ -452,7 +452,8 @@
       valtora: '../../assets/backgrounds/projects/valtora_universe_bg_1796286036937.jpg',
       lifehub: '../../assets/backgrounds/projects/lifehub_ecosystem_bg_1796286037564.jpg',
       teluguva: '../../assets/backgrounds/projects/teluguva_heritage_bg_1796286039045.jpg',
-      devyatra: '../../assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg'
+      devyatra: '../../assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg',
+      launchlens: '../../assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png'
     };
     const imgUrl = PROJECT_IMGS[projectKey] || PROJECT_IMGS.aheadguard;
 

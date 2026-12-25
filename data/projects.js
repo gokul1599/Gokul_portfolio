@@ -315,6 +315,89 @@ const PROJECTS = [
       stack: "Next.js 16, React 19, Tailwind CSS v4, MapLibre GL, Neon PostgreSQL, Prisma ORM, Groq AI, Vercel.",
       experience: "Interactive India geospatial explorer with instant category filtering, real coordinate pins, detailed destination drawers with verified sources, and a pilgrimage route planner generating structured travel itineraries."
     }
+  },
+  {
+    id: "launchlens",
+    number: "06",
+    name: "LAUNCHLENS",
+    subtitle: "WEBSITE QUALITY INTELLIGENCE PLATFORM",
+    category: "DEVELOPER TOOLS · WEB QUALITY · AI-ASSISTED ENGINEERING",
+    year: "2026",
+    tagline: "Don't just launch your website. Know it's ready.",
+    description: "An open-source website quality intelligence platform that scans websites across performance, accessibility, SEO, broken links, mobile responsiveness, and security configuration, converting raw technical signals into clear, evidence-backed and actionable recommendations.",
+    liveUrl: "https://launchlens-web.vercel.app/",
+    githubUrl: "https://github.com/gokul1599/launchlens",
+    caseStudyPath: "work/launchlens/index.html",
+    accentColor: "#38bdf8",
+    technologies: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS v4", "Playwright", "Lighthouse", "axe-core", "Neon PostgreSQL", "Drizzle ORM", "Zod", "PDFKit", "Groq API", "Vercel Sandbox"],
+    transformation: {
+      from: "FRAGMENTED WEBSITE AUDITS",
+      core: "AUDIT INTELLIGENCE",
+      to: "ACTIONABLE WEBSITE QUALITY"
+    },
+    workflow: ["TARGET URL", "SECURITY PREFLIGHT", "WEBSITE SCANNING", "SIX AUDIT ENGINES", "DETERMINISTIC SCORING", "PRIORITIZED FINDINGS", "ACTIONABLE REPORTS", "VERIFY"],
+    architecture: [
+      { step: "INPUT NORMALIZATION", role: "Accepts and validates target website URLs, crawl depth, and scan configuration via Zod schemas." },
+      { step: "SECURITY PREFLIGHT", role: "Validates URL protocols, DNS resolution, redirects, and private/loopback IP destinations to mitigate SSRF." },
+      { step: "SCAN ORCHESTRATION", role: "Creates and manages scan jobs through the Next.js web application and its isolated Vercel Sandbox execution path, alongside a dedicated @launchlens/worker architecture." },
+      { step: "BROWSER SCANNING", role: "Uses Playwright and Lighthouse to inspect browser-rendered website behavior, performance metrics, and multi-viewport responsive layouts." },
+      { step: "SIX AUDIT ENGINES", role: "Runs performance, accessibility, SEO, broken-link, mobile responsiveness, and security-configuration analysis." },
+      { step: "INTELLIGENCE & SCORING", role: "Combines scan evidence with deterministic scoring and structured recommendation rules (plus optional Groq executive summary)." },
+      { step: "REPORT GENERATION", role: "Produces JSON, HTML, and PDF reports with findings, evidence, visitor impact, and remediation guidance." },
+      { step: "DEVELOPER INTEGRATION", role: "Makes scans available through the web application, hosted/local CLI, and standalone Node.js 24 GitHub Action." }
+    ],
+    engineeringDecisions: [
+      {
+        topic: "Why Playwright for actual browser-based analysis?",
+        rationale: "Modern SPAs and hydration-heavy sites cannot be accurately audited via static HTML fetches alone; Playwright inspects real rendered DOM, computed styles, and multi-viewport layout behavior."
+      },
+      {
+        topic: "Why Lighthouse for laboratory performance measurements?",
+        rationale: "Provides standardized, reproducible laboratory measurements (LCP, CLS, TBT, FCP, Speed Index) clearly distinguished from real-user CrUX field data."
+      },
+      {
+        topic: "Why axe-core for automated accessibility checks?",
+        rationale: "Delivers industry-standard WCAG 2.1/2.2 AA rule evaluation inside Playwright while explicitly framing automated checks as a complement to manual accessibility testing."
+      },
+      {
+        topic: "Why deterministic scoring over LLM-invented scores?",
+        rationale: "Audit scores and severity prioritization must be reproducible and auditable; deterministic rules compute all six scores, while an optional Groq API layer only summarizes verified findings."
+      },
+      {
+        topic: "Why Neon PostgreSQL and Drizzle ORM?",
+        rationale: "Provides type-safe relational persistence for scan jobs, audit findings, and token-hashed records with serverless scaling."
+      },
+      {
+        topic: "Why background jobs and bounded cleanup?",
+        rationale: "Separates long-running browser scans from synchronous HTTP requests via Vercel Sandbox / worker execution and removes expired anonymous scans through bounded cleanup."
+      },
+      {
+        topic: "Why JSON, HTML, and PDF export formats?",
+        rationale: "Supports CI automation (JSON), shareable browser inspection (HTML), and stakeholder-ready launch sign-off (PDF via PDFKit)."
+      },
+      {
+        topic: "Why package the GitHub Action as a standalone Node.js 24 bundle?",
+        rationale: "Eliminates external runtime setup overhead in CI workflows and supports base-vs-preview comparison with configurable quality gates (v1.1.2 / rolling v1)."
+      },
+      {
+        topic: "Why apply SSRF validation before scanning user-supplied URLs?",
+        rationale: "Blocks private/loopback IP ranges, non-HTTP(S) protocols, and unsafe redirect destinations across every redirect hop before Playwright or fetch touches the target."
+      }
+    ],
+    challenges: {
+      problem: "The original production cleanup query used PostgreSQL ANY() with a JavaScript UUID array through a Drizzle raw SQL template, causing serialized queries to fail with HTTP 500 when expired scan jobs existed.",
+      solution: "Replaced the raw UUID-array construction with Drizzle's parameterized inArray(scanJobs.id, ids) operator, extracted a focused deletion helper with lazy database initialization, and added five regression tests.",
+      lesson: "Always verify ORM parameter serialization against real non-empty production states—254/254 tests passed, protected GitHub checks passed, and post-deployment manual cleanup returned HTTP 200 removing the expired record while preserving two unexpired records."
+    },
+    caseStudy: {
+      what: "LaunchLens is an open-source website quality intelligence platform that scans websites across six critical dimensions—performance, accessibility, SEO, broken links, mobile responsiveness, and security configuration.",
+      why: "Teams rely on fragmented tools (one for Lighthouse, one for links, one for headers) that output raw telemetry without clear visitor-impact explanations or prioritized engineering fixes.",
+      how: "Built a unified scan pipeline combining SSRF-validated URL preflight, isolated Playwright + Lighthouse + axe-core execution in Vercel Sandbox (and a separate @launchlens/worker), and deterministic scoring.",
+      intelligence: "Deterministic rule engine computes all six category scores and prioritized remediation steps, paired with an optional server-side Groq API executive summary with deterministic fallback.",
+      engineering: "Monorepo built with Next.js 15, React 19, TypeScript, Tailwind CSS v4, Playwright, Lighthouse, axe-core, Neon PostgreSQL, Drizzle ORM, Zod, PDFKit, and a standalone Node.js 24 GitHub Action.",
+      stack: "Next.js 15, React 19, TypeScript, Tailwind CSS v4, Playwright, Lighthouse, axe-core, Neon PostgreSQL, Drizzle ORM, Zod, PDFKit, Groq API, Vercel Sandbox, Sentry, Better Stack.",
+      experience: "Paste any public URL to launch an isolated multi-engine scan, inspect severity-ranked findings with evidence and copyable fixes, or run automated quality gates in CI via CLI and GitHub Action."
+    }
   }
 ];
 

@@ -30,7 +30,7 @@ function createMockReq({ method = 'POST', headers = {}, body = undefined, ip = '
   };
 }
 
-test('buildSystemPrompt includes all skill categories, education, and 5 projects without undefined', () => {
+test('buildSystemPrompt includes all skill categories, education, and 6 projects without undefined', () => {
   const prompt = buildSystemPrompt();
   assert.ok(prompt.length > 1000);
   assert.ok(!prompt.includes('undefined'));
@@ -41,7 +41,7 @@ test('buildSystemPrompt includes all skill categories, education, and 5 projects
   assert.ok(prompt.includes('Tools & DevOps:'));
   assert.ok(prompt.includes('BITS Pilani'));
   assert.ok(prompt.includes('Scaler School of Technology'));
-  for (const slug of ['aheadguard', 'valtora', 'lifehub', 'teluguva', 'devyatra']) {
+  for (const slug of ['aheadguard', 'valtora', 'lifehub', 'teluguva', 'devyatra', 'launchlens']) {
     assert.ok(prompt.includes(`Slug: "${slug}"`));
   }
 });
