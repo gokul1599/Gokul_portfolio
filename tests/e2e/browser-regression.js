@@ -943,7 +943,7 @@ server.listen(0, async () => {
       returnByValue: true,
       expression: `(() => {
         const text = document.getElementById('resume-container')?.innerText || '';
-        const hasAllFive = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra'].every((p) => text.includes(p));
+        const hasAllFive = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra', 'LaunchLens'].every((p) => text.includes(p));
         const atsBtn = document.querySelectorAll('.theme-btn')[1];
         if (atsBtn) atsBtn.click();
         const atsToggled = document.body.classList.contains('theme-ats');
