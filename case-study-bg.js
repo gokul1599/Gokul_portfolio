@@ -129,9 +129,9 @@
     disposables.push(stoneTex);
 
     const graphiteMat = new THREE.MeshStandardMaterial({
-      color: '#2A2F33',
-      roughness: 0.72,
-      metalness: 0.18,
+      color: '#889297',
+      roughness: 0.65,
+      metalness: 0.22,
       map: stoneTex
     });
     const concreteMat = new THREE.MeshStandardMaterial({
@@ -171,29 +171,29 @@
     group.add(floor);
     disposables.push(floorGeo);
 
-    // Monumental graphite portal monoliths framing the secure passage
+    // Monumental slate-concrete portal monoliths framing the secure passage on the right flank
     const pillarGeo = new THREE.BoxGeometry(0.95, 7.2, 1.3);
     const leftPillar = new THREE.Mesh(pillarGeo, graphiteMat);
-    leftPillar.position.set(1.6, 0.3, -1.5);
+    leftPillar.position.set(3.4, 0.3, -1.5);
     leftPillar.castShadow = true;
     leftPillar.receiveShadow = true;
 
     const rightPillar = new THREE.Mesh(pillarGeo, graphiteMat);
-    rightPillar.position.set(6.2, 0.3, -2.4);
+    rightPillar.position.set(7.6, 0.3, -2.4);
     rightPillar.castShadow = true;
     rightPillar.receiveShadow = true;
 
-    const lintelGeo = new THREE.BoxGeometry(6.2, 0.65, 1.5);
+    const lintelGeo = new THREE.BoxGeometry(5.8, 0.65, 1.5);
     const lintel = new THREE.Mesh(lintelGeo, graphiteMat);
-    lintel.position.set(3.9, 3.8, -1.95);
+    lintel.position.set(5.5, 3.8, -1.95);
     lintel.rotation.y = -0.14;
     lintel.castShadow = true;
     group.add(leftPillar, rightPillar, lintel);
     disposables.push(pillarGeo, lintelGeo);
 
     // Layered translucent glass security baffles receding in depth
-    const baffleGeo = new THREE.BoxGeometry(3.8, 5.2, 0.08);
-    const frameGeo = new THREE.BoxGeometry(3.92, 0.08, 0.14);
+    const baffleGeo = new THREE.BoxGeometry(3.6, 5.2, 0.08);
+    const frameGeo = new THREE.BoxGeometry(3.72, 0.08, 0.14);
     disposables.push(baffleGeo, frameGeo);
 
     const glassPanels = [];
@@ -205,7 +205,7 @@
       const botTrim = new THREE.Mesh(frameGeo, tealEdgeMat);
       botTrim.position.y = -2.6;
       panelGroup.add(glass, topTrim, botTrim);
-      panelGroup.position.set(3.6 + i * 0.55, 0.0 + i * 0.15, -0.4 - i * 1.75);
+      panelGroup.position.set(5.2 + i * 0.45, 0.0 + i * 0.15, -0.4 - i * 1.75);
       panelGroup.rotation.y = -0.22 - i * 0.04;
       group.add(panelGroup);
       glassPanels.push(panelGroup);
@@ -217,14 +217,14 @@
     disposables.push(markerGeo, pathGeo);
     for (let k = 0; k < 3; k++) {
       const m = new THREE.Mesh(markerGeo, mintMarkerMat);
-      m.position.set(2.25 + k * 1.55, -1.8 + k * 0.65, -0.8 - k * 1.75);
+      m.position.set(3.9 + k * 1.45, -1.8 + k * 0.65, -0.8 - k * 1.75);
       group.add(m);
     }
     const path1 = new THREE.Mesh(pathGeo, tealEdgeMat);
-    path1.position.set(3.2, -2.95, -3.2);
+    path1.position.set(4.8, -2.95, -3.2);
     path1.rotation.y = -0.14;
     const path2 = new THREE.Mesh(pathGeo, mintMarkerMat);
-    path2.position.set(3.6, -2.95, -3.2);
+    path2.position.set(5.2, -2.95, -3.2);
     path2.rotation.y = -0.14;
     group.add(path1, path2);
 
@@ -243,7 +243,7 @@
       update: (t, scroll) => {
         group.position.y = -scroll * 1.4;
         glassPanels.forEach((p, idx) => {
-          p.position.x = (3.6 + idx * 0.55) + Math.sin(t * 0.5 + idx * 0.9) * 0.06;
+          p.position.x = (5.2 + idx * 0.45) + Math.sin(t * 0.5 + idx * 0.9) * 0.06;
         });
       }
     };
@@ -625,8 +625,8 @@
       map: metalTex
     });
     const slateMat = new THREE.MeshStandardMaterial({
-      color: '#334155',
-      roughness: 0.52,
+      color: '#9AA5B1',
+      roughness: 0.46,
       metalness: 0.45
     });
     const cobaltGlassMat = new THREE.MeshPhysicalMaterial({
@@ -658,24 +658,24 @@
     disposables.push(railGeo, scaleGeo);
 
     const railL = new THREE.Mesh(railGeo, slateMat);
-    railL.position.set(2.3, 0.1, -1.5);
+    railL.position.set(3.7, 0.1, -1.5);
     railL.castShadow = true;
     const railR = new THREE.Mesh(railGeo, slateMat);
-    railR.position.set(5.4, 0.1, -2.2);
+    railR.position.set(6.5, 0.1, -2.2);
     railR.castShadow = true;
     const scaleBar = new THREE.Mesh(scaleGeo, scaleMat);
-    scaleBar.position.set(5.85, 0.1, -2.4);
+    scaleBar.position.set(6.95, 0.1, -2.4);
     scaleBar.rotation.y = -0.22;
     group.add(railL, railR, scaleBar);
 
     // Sculptural optical inspection carriage & layered glass condenser plates
     const carriageGroup = new THREE.Group();
-    const housingGeo = new THREE.BoxGeometry(3.4, 0.36, 1.4);
+    const housingGeo = new THREE.BoxGeometry(3.2, 0.36, 1.4);
     const housing = new THREE.Mesh(housingGeo, aluminumMat);
     housing.castShadow = true;
     carriageGroup.add(housing);
 
-    const glassPlateGeo = new THREE.BoxGeometry(2.8, 0.10, 1.8);
+    const glassPlateGeo = new THREE.BoxGeometry(2.6, 0.10, 1.8);
     const plate1 = new THREE.Mesh(glassPlateGeo, cobaltGlassMat);
     plate1.position.set(0, -0.55, 0.25);
     plate1.rotation.x = 0.18;
@@ -685,12 +685,12 @@
     carriageGroup.add(plate1, plate2);
 
     // Subtle cobalt calibration scanning light plane
-    const scanGeo = new THREE.PlaneGeometry(3.1, 0.06);
+    const scanGeo = new THREE.PlaneGeometry(2.9, 0.06);
     const scanLine = new THREE.Mesh(scanGeo, cobaltBeamMat);
     scanLine.position.set(0, -0.28, 0.72);
     carriageGroup.add(scanLine);
 
-    carriageGroup.position.set(3.85, 0.6, -1.85);
+    carriageGroup.position.set(5.1, 0.6, -1.85);
     carriageGroup.rotation.y = -0.22;
     group.add(carriageGroup);
     disposables.push(housingGeo, glassPlateGeo, scanGeo);
