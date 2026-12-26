@@ -1689,3 +1689,82 @@ html[data-mode="read"] .gallery-cursor {
     font-size: 0.78rem;
   }
 }
+
+/* ==========================================================================
+   MASTER HERO REDESIGN — IDENTITY FIRST + ANCHOR SCROLL MARGINS
+   ========================================================================== */
+#work,
+#about,
+#learn,
+#stack,
+#journey,
+#ai-assistant,
+#studio-architecture,
+#contact {
+  scroll-margin-top: 84px;
+}
+
+.hero-intro-band {
+  padding: clamp(18px, 3vw, 32px) 0 clamp(22px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero-identity-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.hero-identity-main {
+  flex: 1 1 560px;
+  min-width: 0;
+}
+
+.hero-identity-name {
+  margin: 0 0 6px;
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2.85rem, 5.4vw, 4.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: #111111;
+}
+
+.hero-role-title {
+  margin: 0 0 14px;
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: clamp(0.78rem, 1vw, 0.92rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2D5A47;
+  font-weight: 500;
+}
+
+.hero-intro-band .hero-headline {
+  margin: 0;
+  font-size: clamp(1.65rem, 2.55vw, 2.45rem) !important;
+  line-height: 1.18 !important;
+  max-width: 780px;
+}
+
+.avi-hero-stage.hero-sculptural-stage {
+  min-height: clamp(380px, 46vh, 490px);
+}
+
+@media (max-width: 767px) {
+  .hero-intro-band {
+    padding: 12px 0 18px;
+    gap: 14px;
+  }
+  .hero-identity-name {
+    font-size: clamp(2.25rem, 9.5vw, 3rem);
+  }
+  .avi-hero-stage.hero-sculptural-stage {
+    min-height: 360px;
+    padding: 14px 12px;
+  }
+}
