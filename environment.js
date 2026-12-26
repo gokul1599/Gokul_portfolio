@@ -346,74 +346,13 @@
     fallbackTex.needsUpdate = true;
     disposables.push(fallbackTex);
 
-    const texLoader = new THREE.TextureLoader();
     const envTextures = [fallbackTex, fallbackTex, fallbackTex, fallbackTex];
     const texAspects = new THREE.Vector4(16 / 9, 16 / 9, 16 / 9, 16 / 9);
-    const texLoaded = [false, false, false, false];
-
-    BG_IMAGE_URLS.forEach((url, idx) => {
-      texLoader.load(
-        url,
-        (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-          tex.wrapS = THREE.ClampToEdgeWrapping;
-          tex.wrapT = THREE.ClampToEdgeWrapping;
-          if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
-          else if ('sRGBEncoding' in THREE) tex.encoding = THREE.sRGBEncoding;
-          tex.needsUpdate = true;
-          envTextures[idx] = tex;
-          texLoaded[idx] = true;
-          if (tex.image && tex.image.width && tex.image.height) {
-            const asp = tex.image.width / Math.max(1, tex.image.height);
-            if (idx === 0) texAspects.x = asp;
-            else if (idx === 1) texAspects.y = asp;
-            else if (idx === 2) texAspects.z = asp;
-            else texAspects.w = asp;
-          }
-          bgUniforms[`uTex${idx}`].value = tex;
-          disposables.push(tex);
-        },
-        undefined,
-        () => {}
-      );
-    });
-
-    // Load 5 Project-Specific World Textures + Seamless Noise Texture for Organic Reveal
     const projTextures = {};
     const projAspects = {};
     Object.keys(PROJECT_WORLD_ASSETS).forEach((key) => {
       projTextures[key] = fallbackTex;
       projAspects[key] = 16 / 9;
-      texLoader.load(
-        PROJECT_WORLD_ASSETS[key].url,
-        (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-          tex.wrapS = THREE.ClampToEdgeWrapping;
-          tex.wrapT = THREE.ClampToEdgeWrapping;
-          if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
-          else if ('sRGBEncoding' in THREE) tex.encoding = THREE.sRGBEncoding;
-          tex.needsUpdate = true;
-          projTextures[key] = tex;
-          if (tex.image && tex.image.width && tex.image.height) {
-            projAspects[key] = tex.image.width / Math.max(1, tex.image.height);
-          }
-          if (currProjKey === key) {
-            bgUniforms.uProjCurrTex.value = tex;
-            bgUniforms.uProjCurrAspect.value = projAspects[key];
-          }
-          if (nextProjKey === key) {
-            bgUniforms.uProjNextTex.value = tex;
-            bgUniforms.uProjNextAspect.value = projAspects[key];
-          }
-          disposables.push(tex);
-        },
-        undefined,
-        () => {}
-      );
     });
 
     function createSeamlessNoiseTex(size, seed) {
@@ -567,68 +506,10 @@
         }
 
         vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t) {
-          // Subtle ribbon breathing drift in upper/mid atmosphere
-          float skyMask = smoothstep(0.22, 0.78, uv.y);
-          vec2 ribbonDrift = vec2(
-            sin(uv.y * 5.0 + t * 0.24) * 0.0032,
-            cos(uv.x * 4.0 - t * 0.18) * 0.0022
-          ) * skyMask;
-
-          vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + ribbonDrift;
-
-          vec3 img = vec3(0.0);
-          if (uEnvWeights.x > 0.002) {
-            img += texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb * uEnvWeights.x;
-          }
-          if (uEnvWeights.z > 0.002) {
-            img += texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb * uEnvWeights.z;
-          }
-          if (uEnvWeights.w > 0.002) {
-            img += texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb * uEnvWeights.w;
-          }
-          if (uEnvWeights.y > 0.002) {
-            vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
-            vec3 cProj = pNext;
-            if (uProjMaskProgress < 3.15) {
-              vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
-              float nt = t * 0.055;
-              vec2 nCentered = uv - 0.5;
-              float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
-              vec2 rotA = mat2(cR1, -sR1, sR1, cR1) * (nCentered * 1.35 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
-              float cR2 = cos(-0.48 - nt * 0.12), sR2 = sin(-0.48 - nt * 0.12);
-              vec2 rotB = mat2(cR2, -sR2, sR2, cR2) * (nCentered * 2.25 * vec2(uViewportAspect * 0.65, 0.65)) + 0.5;
-              vec2 nWarp = vec2(sin(uv.y * 5.2 + nt * 1.4), cos(uv.x * 4.8 - nt * 1.2)) * 0.045;
-              float nMacro = texture2D(uNoiseTex, rotA + nWarp).r;
-              float nRidge = texture2D(uNoiseTex, rotB - nWarp * 1.35).g;
-              float nDetail = texture2D(uNoiseTex, uv * 3.4 - nt * 0.08).b;
-              float maskNoise = clamp(mix(nMacro, nRidge, 0.45) + (nDetail - 0.5) * 0.10, 0.0, 1.0);
-
-              float cornerDist = length((uv - vec2(1.0)) * vec2(uViewportAspect, 1.0));
-              float effectiveRadius = max(0.0, uProjMaskProgress - 0.35);
-              float score = effectiveRadius - cornerDist + (maskNoise * 0.34 - 0.36);
-              float fullLock = smoothstep(2.92, 3.16, uProjMaskProgress);
-              float nextMask = clamp(max(smoothstep(-0.015, 0.02, score), fullLock), 0.0, 1.0);
-              float edgeActivity = smoothstep(0.35, 0.37, uProjMaskProgress) * (1.0 - fullLock);
-
-              cProj = mix(pCurr, pNext, nextMask);
-              float bandBorder = (smoothstep(-0.088, -0.056, score) - smoothstep(-0.056, -0.024, score)) * edgeActivity;
-              float band1 = (smoothstep(-0.056, -0.024, score) - smoothstep(-0.024, 0.004, score)) * edgeActivity;
-              float band2 = (smoothstep(-0.024, 0.004, score) - smoothstep(0.004, 0.034, score)) * edgeActivity;
-              float band3 = (smoothstep(0.004, 0.034, score) - smoothstep(0.034, 0.072, score)) * edgeActivity;
-              cProj = mix(cProj, uProjEdgeDark, bandBorder * 0.62);
-              cProj = mix(cProj, uProjEdgeHi, band1 * 0.85);
-              cProj = mix(cProj, uProjEdgeMid, band2 * 0.80);
-              cProj = mix(cProj, uProjEdgeDark, band3 * 0.72);
-            }
-            img += cProj * uEnvWeights.y;
-          }
-
-          // Subtle luminous ribbon modulation
-          float luma = dot(img, vec3(0.299, 0.587, 0.114));
-          float ribbonPulse = 0.92 + 0.14 * sin(t * 0.65 + uv.x * 5.2 - uv.y * 3.1);
-          img += img * smoothstep(0.34, 0.78, luma) * (0.14 * ribbonPulse + uHoverProgress * 0.10);
-
-          return img;
+          // Clean editorial paper gradient (no background photos)
+          vec3 grad = mix(uColorBot, mix(uColorMid, uColorTop, smoothstep(0.25, 0.85, uv.y)), smoothstep(0.0, 0.65, uv.y));
+          float drift = 0.5 + 0.5 * sin(uv.x * 3.2 + uv.y * 2.4 + t * 0.18 + pointerParallax.x * 2.0);
+          return mix(grad, uGlowColor, drift * 0.14);
         }
 
         float filmGrain(vec2 uv, float t) {
