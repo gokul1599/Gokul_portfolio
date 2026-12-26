@@ -406,7 +406,161 @@
       return nTex;
     }
 
+    function createTechReliefTexture() {
+      const S = 1024;
+      const c = document.createElement('canvas');
+      c.width = S;
+      c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, S, S);
+
+      function drawSoft(fn) {
+        ctx.save();
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#d8d8d8';
+        ctx.strokeStyle = '#e8e8e8';
+        fn();
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        fn();
+        ctx.restore();
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // 1. Sculpted AI Robot (top-left)
+      drawSoft(() => {
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Antenna
+        ctx.beginPath(); ctx.moveTo(220, 128); ctx.lineTo(220, 158); ctx.stroke();
+        ctx.beginPath(); ctx.arc(220, 118, 12, 0, Math.PI * 2); ctx.fill();
+        // Head
+        roundRect(148, 158, 144, 102, 26); ctx.stroke();
+        // Visor & Eyes
+        roundRect(172, 184, 96, 40, 14); ctx.fill();
+        // Ears
+        roundRect(128, 190, 18, 38, 6); ctx.fill();
+        roundRect(294, 190, 18, 38, 6); ctx.fill();
+        // Torso & Arms
+        roundRect(156, 274, 128, 96, 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(156, 294); ctx.lineTo(118, 344); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(284, 294); ctx.lineTo(322, 344); ctx.stroke();
+      });
+
+      // 2. Sculpted Computer / Laptop Workstation (top-right)
+      drawSoft(() => {
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Monitor / Screen
+        roundRect(620, 150, 236, 150, 16); ctx.stroke();
+        // Code lines inside screen
+        ctx.fillRect(648, 182, 84, 12);
+        ctx.fillRect(648, 208, 142, 10);
+        ctx.fillRect(648, 232, 112, 10);
+        ctx.fillRect(648, 256, 164, 10);
+        // Keyboard base
+        ctx.beginPath();
+        ctx.moveTo(596, 308);
+        ctx.lineTo(880, 308);
+        ctx.lineTo(906, 346);
+        ctx.lineTo(570, 346);
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      // 3. Sculpted 404 Error & Warning Symbol (center-left)
+      drawSoft(() => {
+        ctx.font = 'bold 112px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('404', 270, 540);
+        ctx.lineWidth = 9;
+        // Warning triangle
+        ctx.beginPath();
+        ctx.moveTo(430, 492);
+        ctx.lineTo(476, 572);
+        ctx.lineTo(384, 572);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillRect(425, 518, 10, 26);
+        ctx.fillRect(425, 552, 10, 10);
+      });
+
+      // 4. Sculpted Code Brackets & Terminal Prompt </>  >_  (center-right)
+      drawSoft(() => {
+        ctx.font = 'bold 96px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('</>', 760, 520);
+        ctx.font = 'bold 74px ui-monospace, Menlo, monospace';
+        ctx.fillText('>_', 540, 255);
+      });
+
+      // 5. Sculpted AI Microchip & PCB Circuit Traces (bottom-center / bottom-right)
+      drawSoft(() => {
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        roundRect(650, 700, 150, 150, 18); ctx.stroke();
+        roundRect(692, 742, 66, 66, 10); ctx.fill();
+        // IC Pins & 45-degree PCB traces
+        for (let i = 0; i < 4; i++) {
+          const offset = 676 + i * 32;
+          ctx.beginPath(); ctx.moveTo(offset, 700); ctx.lineTo(offset, 666); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(offset, 850); ctx.lineTo(offset, 886); ctx.stroke();
+          const yOff = 726 + i * 32;
+          ctx.beginPath(); ctx.moveTo(650, yOff); ctx.lineTo(614, yOff); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(800, yOff); ctx.lineTo(836, yOff); ctx.stroke();
+        }
+        // Long diagonal PCB traces
+        ctx.beginPath();
+        ctx.moveTo(614, 758); ctx.lineTo(540, 758); ctx.lineTo(486, 812); ctx.lineTo(390, 812);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(836, 790); ctx.lineTo(910, 790); ctx.lineTo(958, 742);
+        ctx.stroke();
+      });
+
+      // 6. Second Server / Code Terminal Window (bottom-left)
+      drawSoft(() => {
+        ctx.lineWidth = 9;
+        roundRect(140, 710, 200, 146, 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(140, 748); ctx.lineTo(340, 748); ctx.stroke();
+        ctx.font = 'bold 46px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('{ AI }', 172, 800);
+      });
+
+      const rTex = new THREE.CanvasTexture(c);
+      rTex.wrapS = THREE.RepeatWrapping;
+      rTex.wrapT = THREE.RepeatWrapping;
+      rTex.minFilter = THREE.LinearFilter;
+      rTex.magFilter = THREE.LinearFilter;
+      rTex.needsUpdate = true;
+      disposables.push(rTex);
+      return rTex;
+    }
+
     const noiseTex = createSeamlessNoiseTex(128, 1337);
+    const techReliefTex = createTechReliefTexture();
     let currProjKey = 'aheadguard';
     let nextProjKey = 'aheadguard';
     const projReveal = { progress: 3.2 };
@@ -417,6 +571,7 @@
       uPointer: { value: new THREE.Vector2(0, 0) },
       uSpotUv: { value: new THREE.Vector2(0.5, 0.5) },
       uRippleTex: { value: fboB.texture },
+      uReliefTex: { value: techReliefTex },
       uTexel: { value: new THREE.Vector2(1 / fboSize, 1 / fboSize) },
       uDispStrength: { value: 0.045 },
       uHoverProgress: { value: 0 },
@@ -479,6 +634,7 @@
         uniform float uProjCurrAspect;
         uniform float uProjNextAspect;
         uniform sampler2D uNoiseTex;
+        uniform sampler2D uReliefTex;
         uniform float uProjMaskProgress;
         uniform vec3 uProjEdgeHi;
         uniform vec3 uProjEdgeMid;
@@ -505,54 +661,11 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        float reliefRing(vec2 p, vec2 center, float radius, float thickness) {
-          float d = abs(length(p - center) - radius);
-          return smoothstep(thickness, 0.0, d);
-        }
-
-        float reliefNode(vec2 p, vec2 center, float radius, float sides, float rot) {
-          vec2 d = p - center;
-          float a = atan(d.y, d.x) + rot;
-          float r = length(d);
-          float poly = cos(floor(0.5 + a * sides / 6.2831853) * (6.2831853 / sides) - a) * r;
-          float outer = smoothstep(radius, radius * 0.45, poly);
-          float inner = smoothstep(radius * 0.34, 0.0, r) * 0.55;
-          float ring = reliefRing(p, center, radius * 1.25, 0.022) * 0.6;
-          return clamp(max(outer * 0.8 + inner, ring), 0.0, 1.0);
-        }
-
-        float reliefSegment(vec2 p, vec2 a, vec2 b, float thickness) {
-          vec2 pa = p - a, ba = b - a;
-          float h = clamp(dot(pa, ba) / max(0.0001, dot(ba, ba)), 0.0, 1.0);
-          return smoothstep(thickness, 0.0, length(pa - ba * h));
-        }
-
         float reliefHeight(vec2 p, float t) {
-          // Tile vertically so sculpted AI & architectural motifs scroll smoothly with the page
-          vec2 q = vec2(p.x, mod(p.y + 1.4, 2.8) - 1.4);
-
-          // Precision neural/orbital conduits connecting architectural nodes
-          float c1 = reliefSegment(q, vec2(-0.42, 0.55), vec2(0.02, 0.12), 0.024);
-          float c2 = reliefSegment(q, vec2(0.02, 0.12), vec2(0.42, -0.26), 0.024);
-          float c3 = reliefSegment(q, vec2(0.02, 0.12), vec2(-0.28, -0.68), 0.020);
-          float c4 = reliefSegment(q, vec2(0.32, 0.82), vec2(-0.42, 0.55), 0.018);
-          float conduits = max(max(c1, c2), max(c3, c4)) * 0.62;
-
-          // Sculpted hexagonal AI cores, octagonal nodes & concentric orbital rings
-          float n1 = reliefNode(q, vec2(-0.42, 0.55), 0.24, 6.0, t * 0.025);
-          float n2 = reliefNode(q, vec2(0.02, 0.12), 0.18, 8.0, -t * 0.02 + 0.4);
-          float n3 = reliefNode(q, vec2(0.42, -0.26), 0.26, 6.0, t * 0.02 + 0.9);
-          float n4 = reliefNode(q, vec2(-0.28, -0.68), 0.21, 4.0, -t * 0.025 + 0.78);
-          float n5 = reliefNode(q, vec2(0.32, 0.82), 0.16, 6.0, t * 0.018);
-
-          // Large architectural astrolabe arcs
-          float arc1 = reliefRing(q, vec2(0.0, 0.05), 0.62, 0.020) * 0.48;
-          float arc2 = reliefRing(q, vec2(-0.35, -0.45), 0.44, 0.016) * 0.42;
-
-          // Subtle architectural plaster grain
-          float n = texture2D(uNoiseTex, q * 0.55 + vec2(0.12, 0.08)).r * 0.18;
-          float nodes = max(max(max(n1, n2), max(n3, n4)), n5);
-          return clamp(max(nodes, max(conduits, max(arc1, arc2))) + n, 0.0, 1.25);
+          vec2 q = vec2(p.x * 0.58 + 0.5, fract(p.y * 0.52 + 0.5 + sin(t * 0.05) * 0.005));
+          float h = texture2D(uReliefTex, q).r;
+          float grain = texture2D(uNoiseTex, p * 0.65).r * 0.14;
+          return clamp(h + grain, 0.0, 1.15);
         }
 
         float filmGrain(vec2 uv, float t) {
