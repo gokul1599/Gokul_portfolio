@@ -505,11 +505,38 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t) {
-          // Clean editorial paper gradient (no background photos)
-          vec3 grad = mix(uColorBot, mix(uColorMid, uColorTop, smoothstep(0.25, 0.85, uv.y)), smoothstep(0.0, 0.65, uv.y));
-          float drift = 0.5 + 0.5 * sin(uv.x * 3.2 + uv.y * 2.4 + t * 0.18 + pointerParallax.x * 2.0);
-          return mix(grad, uGlowColor, drift * 0.14);
+        float reliefFlower(vec2 p, vec2 center, float radius, float petals, float phase) {
+          vec2 d = p - center;
+          float r = length(d);
+          float a = atan(d.y, d.x) + phase;
+          float lobe = 0.72 + 0.28 * cos(a * petals);
+          float rim = smoothstep(radius * lobe, radius * lobe * 0.35, r);
+          float core = smoothstep(radius * 0.22, 0.0, r) * 0.55;
+          float petalRidge = (0.5 + 0.5 * cos(a * petals)) * smoothstep(radius * 0.95, radius * 0.15, r) * 0.35;
+          return clamp(rim * 0.75 + core + petalRidge, 0.0, 1.0);
+        }
+
+        float reliefHeight(vec2 p, float t) {
+          // Tile vertically so sculpted botanical motifs scroll smoothly with the page
+          vec2 q = vec2(p.x, mod(p.y + 1.4, 2.8) - 1.4);
+
+          // Sweeping botanical stem curve
+          float stemX = sin(q.y * 2.1 + 0.4) * 0.28 - 0.18;
+          float stem = smoothstep(0.055, 0.0, abs(q.x - stemX)) * 0.65;
+
+          // Secondary curving stem on the right
+          float stemX2 = cos(q.y * 1.8 - 0.7) * 0.24 + 0.34;
+          float stem2 = smoothstep(0.045, 0.0, abs(q.x - stemX2)) * 0.55;
+
+          // Sculpted botanical blossoms & leaves
+          float f1 = reliefFlower(q, vec2(-0.34, 0.38), 0.34, 7.0, t * 0.03);
+          float f2 = reliefFlower(q, vec2(0.36, -0.22), 0.29, 6.0, -t * 0.025 + 0.8);
+          float f3 = reliefFlower(q, vec2(-0.08, -0.82), 0.26, 8.0, t * 0.02 + 1.5);
+          float f4 = reliefFlower(q, vec2(0.18, 0.92), 0.24, 5.0, -t * 0.02);
+
+          // Subtle organic plaster wave from procedural noise
+          float n = texture2D(uNoiseTex, q * 0.55 + vec2(0.12, 0.08)).r * 0.22;
+          return clamp(max(max(f1, f2), max(f3, f4)) + max(stem, stem2) * 0.6 + n, 0.0, 1.25);
         }
 
         float filmGrain(vec2 uv, float t) {
@@ -517,35 +544,50 @@
         }
 
         void main() {
-          vec2 pointerShift = vec2(-uPointer.x, uPointer.y);
-          vec3 col = sampleWorld(vUv, pointerShift, uTime);
+          // #E8E8E8 mottled plaster gallery wall
+          vec3 plasterBase = vec3(0.910, 0.910, 0.910);
+          float plasterTex = texture2D(uNoiseTex, vUv * 2.6).r;
+          vec3 col = plasterBase + (plasterTex - 0.5) * 0.034;
 
-          // Atmospheric volumetric pointer glow & mist separation
-          vec2 glowCenter = vec2(0.5 + uPointer.x * 0.24, 0.54 - uPointer.y * 0.18);
-          float glow = smoothstep(0.75, 0.0, distance(vUv, glowCenter)) * (0.09 + uHoverProgress * 0.07);
-          col += uGlowColor * glow;
+          // Scrolling 3D bas-relief heightfield + studio key lighting
+          vec2 rUv = (vUv - 0.5) * vec2(uViewportAspect, 1.0)
+                   + vec2(uPointer.x * 0.018, -uPointer.y * 0.018 - uScroll * 2.8);
+          float eps = 0.008;
+          float hC = reliefHeight(rUv, uTime);
+          float hR = reliefHeight(rUv + vec2(eps, 0.0), uTime);
+          float hL = reliefHeight(rUv - vec2(eps, 0.0), uTime);
+          float hU = reliefHeight(rUv + vec2(0.0, eps), uTime);
+          float hD = reliefHeight(rUv - vec2(0.0, eps), uTime);
+          vec3 norm = normalize(vec3((hL - hR) * 6.5, (hD - hU) * 6.5, 1.0));
+          float keyLight = dot(norm, normalize(vec3(-0.55, 0.68, 0.48)));
+          float rimLight = smoothstep(0.25, 0.95, hC);
 
-          // Dark editorial color grade & vignette inside the revealed beam
-          vec3 gradeBase = mix(uColorBot, uColorTop, smoothstep(0.0, 1.0, vUv.y));
-          float vignette = smoothstep(0.20, 1.12, distance(vUv, vec2(0.5, 0.48)));
-          col = mix(col, gradeBase, 0.22 + vignette * 0.16);
+          // Sculpted white/shadow plaster relief
+          vec3 reliefCol = plasterBase + (keyLight - 0.35) * 0.19 + rimLight * 0.065;
 
-          // Flashlight / Spotlight mask centered on cursor + decaying FBO trail
+          // Soft smoke-like FBO brush trail + active cursor spotlight
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
           float spotDist = length(spotDelta);
-          float spotNoise = texture2D(uNoiseTex, vUv * 2.4 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotRadius = mix(0.26, 0.38, uHoverProgress);
-          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.035);
-          float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.15, 0.0, 1.0);
-          float spotMask = clamp(max(spotBeam, trailMask * 0.78), 0.0, 1.0);
+          float spotNoise = texture2D(uNoiseTex, vUv * 2.2 + vec2(uTime * 0.03, -uTime * 0.02)).r;
+          float spotRadius = mix(0.22, 0.34, uHoverProgress);
+          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.055);
+          float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.25, 0.0, 1.0);
+          float revealMask = clamp(max(spotBeam * 0.92, trailMask), 0.0, 1.0);
 
-          // Warm editorial white paper base (#F3F3F1) with clear, crisp spotlight reveal
-          vec3 paperBase = vec3(0.953, 0.953, 0.945);
-          float halo = smoothstep(spotRadius + 0.06, spotRadius - 0.02, spotDist) * (1.0 - spotBeam);
-          col = mix(paperBase, col, spotMask * 0.96);
-          col = mix(col, mix(paperBase, uGlowColor, 0.30), halo * 0.24);
-          col += filmGrain(vUv, uTime) * 0.006;
+          // Faint relief at rest (~0.20), full sculpted 3D relief along cursor trail
+          float vis = mix(0.20, 1.0, revealMask);
+          col = mix(col, reliefCol, vis);
 
+          // Subtle pale pastel/iridescent tints near active cursor on sculpted petals
+          float pastelZone = spotBeam * smoothstep(0.20, 0.85, hC);
+          vec3 pastelGreen = vec3(0.84, 0.93, 0.87);
+          vec3 pastelPink  = vec3(0.96, 0.87, 0.90);
+          vec3 pastelGold  = vec3(0.97, 0.94, 0.82);
+          float phase = sin(vUv.x * 9.0 + vUv.y * 7.0 + uTime * 0.6);
+          vec3 pastelTint = mix(pastelGreen, mix(pastelPink, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
+          col = mix(col, pastelTint, pastelZone * 0.38);
+
+          col += filmGrain(vUv, uTime) * 0.008;
           gl_FragColor = vec4(col, 1.0);
         }
       `

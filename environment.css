@@ -44,9 +44,9 @@
 }
 
 body {
-  background-color: #F3F3F1;
+  background-color: #E8E8E8;
   color: #111111;
-  --bg-paper: #F3F3F1;
+  --bg-paper: #E8E8E8;
   --bg-surface: rgba(255, 255, 255, 0.92);
   --ink-primary: #111111;
   --ink-secondary: #383A37;
@@ -58,7 +58,7 @@ body {
 }
 
 html.env-no-webgl body {
-  background-color: #F3F3F1;
+  background-color: #E8E8E8;
   background-image: none;
 }
 
@@ -74,7 +74,7 @@ html.env-no-webgl body {
 }
 
 .site-header {
-  background: rgba(243, 243, 241, 0.92) !important;
+  background: rgba(232, 232, 232, 0.92) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-bottom: 1px solid rgba(17, 17, 17, 0.10) !important;
@@ -950,7 +950,7 @@ body.theme-editorial #cmd-input-kbd {
 }
 
 .site-footer.is-closing-footer {
-  background: #F3F3F1 !important;
+  background: #E8E8E8 !important;
   border-top: 1px solid rgba(17, 17, 17, 0.12) !important;
   color: #383A37 !important;
 }
