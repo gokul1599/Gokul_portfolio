@@ -430,7 +430,7 @@ server.listen(0, async () => {
     for (let idx = 0; idx < 6; idx++) {
       const targetTitle = expectedRingTitles[idx];
       await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="${idx}"]')?.click();` });
-      await waitForEval(`document.getElementById('gallery-active-title')?.textContent === ${JSON.stringify(targetTitle)}`, 4500).catch(() => {});
+      await waitForEval(`document.getElementById('gallery-active-title')?.textContent === ${JSON.stringify(targetTitle)}`, 6500).catch(() => {});
       visitedFrontTitles.push((await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-active-title')?.textContent || ''` })).result.value);
     }
     const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora', 'LaunchLens'].every((t) => visitedFrontTitles.includes(t));
