@@ -86,6 +86,7 @@ server.listen(0, async () => {
     ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--headless=new',
     '--disable-gpu',
+    '--enable-unsafe-swiftshader',
     '--remote-debugging-port=9241',
     `--user-data-dir=${tempDir}`,
     'about:blank'

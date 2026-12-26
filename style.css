@@ -495,6 +495,11 @@ input, textarea {
   inset: 0;
   top: var(--header-height);
   background: rgba(6, 7, 10, 0.98);
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-focus: rgba(163, 230, 53, 0.45);
+  color: #f4f4f5;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   z-index: 999;

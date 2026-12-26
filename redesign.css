@@ -985,6 +985,10 @@ button:focus-visible {
 }
 
 .hero-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.1em;

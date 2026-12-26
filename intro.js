@@ -272,6 +272,8 @@
 
   function initThreeIntro() {
     if (!canvas3d || typeof window.THREE === 'undefined') return;
+    const probe = document.createElement('canvas');
+    if (!probe.getContext('webgl2') && !probe.getContext('webgl')) return;
     const THREE = window.THREE;
     let renderer = null;
     try {
