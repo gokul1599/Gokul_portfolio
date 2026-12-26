@@ -1752,6 +1752,54 @@
     });
   });
 
+  // Immersive Garden Line-by-Line Project Index Interaction
+  const igRowsWrap = document.getElementById('ig-list-rows');
+  const igRows = Array.from(document.querySelectorAll('.ig-list-row[data-project]'));
+  const igPrevLink = document.getElementById('ig-preview-link');
+  const igPrevImg = document.getElementById('ig-preview-img');
+  const igPrevSpecs = document.getElementById('ig-preview-specs');
+  const igPrevDesc = document.getElementById('ig-preview-desc');
+  const igPrevStudy = document.getElementById('ig-preview-study');
+  const igPrevLive = document.getElementById('ig-preview-live');
+  const igPrevRepo = document.getElementById('ig-preview-repo');
+
+  function activateListProject(row) {
+    if (!row) return;
+    igRows.forEach((r) => r.classList.toggle('is-active', r === row));
+    const { img, alt, specs, desc, study, live, repo } = row.dataset;
+    if (igPrevImg && img) {
+      igPrevImg.src = img;
+      igPrevImg.alt = alt || '';
+    }
+    if (igPrevLink && study) {
+      igPrevLink.href = study;
+      igPrevLink.setAttribute('aria-label', `Explore ${alt || 'project'} case study`);
+    }
+    if (igPrevSpecs && specs) igPrevSpecs.textContent = specs;
+    if (igPrevDesc && desc) igPrevDesc.textContent = desc;
+    if (igPrevStudy && study) igPrevStudy.href = study;
+    if (igPrevLive && live) igPrevLive.href = live;
+    if (igPrevRepo && repo) igPrevRepo.href = repo;
+  }
+
+  if (igRowsWrap && igRows.length) {
+    igRows.forEach((row) => {
+      const key = row.dataset.project;
+      row.addEventListener('pointerenter', () => {
+        igRowsWrap.classList.add('has-hover');
+        activateListProject(row);
+        if (!reducedMotion.matches) setDomProjectHover(key);
+      });
+      row.addEventListener('focusin', () => {
+        activateListProject(row);
+      });
+    });
+    igRowsWrap.addEventListener('pointerleave', () => {
+      igRowsWrap.classList.remove('has-hover');
+      setDomProjectHover(null);
+    });
+  }
+
   // Custom Immersive-G Context-Aware Cursor (desktop fine-pointer only)
   let envCursor = null;
   let envCursorDot = null;

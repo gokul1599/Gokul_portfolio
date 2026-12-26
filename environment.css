@@ -1474,3 +1474,216 @@ html[data-mode="read"] .gallery-pin-sticky {
 html[data-mode="read"] .gallery-cursor {
   display: none !important;
 }
+
+/* Immersive Garden Line-by-Line Project Index (/projects/ layout) */
+.ig-list-shell {
+  margin-top: clamp(44px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 36px;
+  align-items: start;
+}
+
+.ig-list-preview {
+  grid-column: 1 / span 4;
+  position: sticky;
+  top: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ig-preview-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  background: #141715;
+  border: 1px solid rgba(17, 17, 17, 0.10);
+  box-shadow: 0 22px 52px rgba(17, 17, 17, 0.12);
+}
+
+.ig-preview-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform: scale(1.03);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 260ms ease;
+}
+
+.ig-preview-frame:hover img {
+  transform: scale(1.07);
+}
+
+.ig-preview-frame:hover .ig-discover-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ig-preview-specs {
+  margin: 4px 0 0;
+  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #383A37;
+}
+
+.ig-preview-desc {
+  margin: 0;
+  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-size: 0.90rem;
+  line-height: 1.55;
+  color: #383A37;
+}
+
+.ig-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.ig-preview-cta {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #111111;
+  text-decoration: none;
+  border-bottom: 1.5px solid #111111;
+  padding-bottom: 2px;
+}
+
+.ig-preview-sub {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #383A37;
+  text-decoration: none;
+}
+
+.ig-preview-sub:hover,
+.ig-preview-cta:hover {
+  color: #2D5A47;
+  border-bottom-color: #2D5A47;
+}
+
+.ig-list-rows {
+  grid-column: 6 / span 7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ig-list-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-list-rows.has-hover .ig-list-row:not(.is-active) {
+  opacity: 0.34;
+}
+
+.ig-list-type {
+  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: #383A37;
+  white-space: nowrap;
+  transition: color 240ms ease;
+}
+
+.ig-list-row.is-active .ig-list-type {
+  color: #111111;
+  font-weight: 500;
+}
+
+.ig-list-name {
+  margin: 0;
+  font-family: var(--font-serif, "Instrument Serif", Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.25vw, 2.1rem);
+  line-height: 1.15;
+  color: #111111;
+}
+
+.ig-list-link {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 3px;
+}
+
+.ig-list-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: #111111;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-list-row.is-active .ig-list-underline,
+.ig-list-link:hover .ig-list-underline,
+.ig-list-link:focus-visible .ig-list-underline {
+  transform: scaleX(1);
+}
+
+.ig-list-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.ig-row-ext {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #383A37;
+  text-decoration: none;
+}
+
+.ig-row-ext:hover {
+  color: #111111;
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .ig-list-shell {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .ig-list-preview {
+    grid-column: 1 / -1;
+    position: static;
+  }
+  .ig-list-rows {
+    grid-column: 1 / -1;
+  }
+  .ig-list-row {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+    padding: 12px 0;
+  }
+  .ig-list-type {
+    grid-column: 1 / -1;
+    font-size: 0.78rem;
+  }
+}
