@@ -407,22 +407,26 @@
     }
 
     function createTechReliefTexture() {
-      const S = 1024;
+      const W = width < 768 ? 1024 : (width < 1100 ? 1536 : 2048);
+      const H = width < 768 ? 2048 : (width < 1100 ? 3072 : 4096);
       const c = document.createElement('canvas');
-      c.width = S;
-      c.height = S;
+      c.width = W;
+      c.height = H;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, S, S);
+      ctx.fillRect(0, 0, W, H);
+      ctx.scale(W / 2048, H / 4096);
 
-      function drawSoft(fn) {
+      function drawSoft(fn, blurLarge, blurTight) {
+        const b1 = blurLarge || 16;
+        const b2 = blurTight || 5;
         ctx.save();
         ctx.shadowColor = '#ffffff';
-        ctx.shadowBlur = 18;
-        ctx.fillStyle = '#d8d8d8';
-        ctx.strokeStyle = '#e8e8e8';
+        ctx.shadowBlur = b1;
+        ctx.fillStyle = '#d4d4d4';
+        ctx.strokeStyle = '#e0e0e0';
         fn();
-        ctx.shadowBlur = 6;
+        ctx.shadowBlur = b2;
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#ffffff';
         fn();
@@ -443,133 +447,446 @@
         ctx.closePath();
       }
 
-      // 1. Sculpted AI Robot (top-left)
-      drawSoft(() => {
-        ctx.lineWidth = 11;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(190, 92); ctx.lineTo(190, 124); ctx.stroke();
-        ctx.beginPath(); ctx.arc(190, 82, 12, 0, Math.PI * 2); ctx.fill();
-        roundRect(118, 124, 144, 100, 26); ctx.stroke();
-        roundRect(142, 150, 96, 38, 14); ctx.fill();
-        roundRect(98, 156, 18, 36, 6); ctx.fill();
-        roundRect(264, 156, 18, 36, 6); ctx.fill();
-        roundRect(126, 238, 128, 92, 20); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(126, 258); ctx.lineTo(88, 308); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(254, 258); ctx.lineTo(292, 308); ctx.stroke();
+      function drawAt(cx, cy, rotDeg, scale, fn) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
+        if (scale && scale !== 1) ctx.scale(scale, scale);
+        fn();
+        ctx.restore();
+      }
+
+      // BAND 1 (y = 80..920) — HERO & TOP
+      // [NEW LARGE] 1. Robotic Mechanical Hand (reaching toward digital node)
+      drawAt(280, 410, -14, 1.12, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          roundRect(-56, 110, 112, 64, 14); ctx.stroke();
+          ctx.fillRect(-34, 126, 16, 36);
+          ctx.fillRect(18, 126, 16, 36);
+          roundRect(-72, -10, 144, 116, 24); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 48, 22, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 48, 9, 0, Math.PI * 2); ctx.fill();
+          const fx = [-54, -18, 18, 54];
+          const fh = [115, 134, 122, 96];
+          for (let i = 0; i < 4; i++) {
+            const x = fx[i], h = fh[i];
+            roundRect(x - 12, -14 - h, 24, h, 10); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x - 11, -14 - h * 0.36); ctx.lineTo(x + 11, -14 - h * 0.36); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x - 11, -14 - h * 0.70); ctx.lineTo(x + 11, -14 - h * 0.70); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, -14 - h * 0.36, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x, -14 - h * 0.70, 5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.save();
+          ctx.translate(-74, 52);
+          ctx.rotate(-0.65);
+          roundRect(-12, -88, 24, 88, 10); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -44, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(-6, -186, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-6, -186, 30, 0, Math.PI * 2); ctx.stroke();
+        });
       });
 
-      // 2. Sculpted Computer / Laptop Workstation (top-right)
-      drawSoft(() => {
-        ctx.lineWidth = 11;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        roundRect(650, 96, 244, 154, 16); ctx.stroke();
-        ctx.fillRect(678, 128, 90, 12);
-        ctx.fillRect(678, 154, 150, 10);
-        ctx.fillRect(678, 178, 118, 10);
-        ctx.fillRect(678, 202, 172, 10);
-        ctx.beginPath();
-        ctx.moveTo(626, 258);
-        ctx.lineTo(918, 258);
-        ctx.lineTo(944, 296);
-        ctx.lineTo(600, 296);
-        ctx.closePath();
-        ctx.stroke();
+      // [EXISTING] Terminal >_
+      drawAt(970, 185, 0, 1.05, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          roundRect(-105, -68, 210, 136, 16); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-105, -30); ctx.lineTo(105, -30); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-78, -49, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-58, -49, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 64px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('>_', 0, 20);
+        });
       });
 
-      // 3. Sculpted Terminal & Cloud / Server Stack (top-center)
-      drawSoft(() => {
-        ctx.lineWidth = 10;
-        roundRect(390, 92, 170, 116, 14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(390, 126); ctx.lineTo(560, 126); ctx.stroke();
-        ctx.font = 'bold 58px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('>_', 475, 168);
-        // Server stack bars
-        roundRect(402, 248, 146, 34, 8); ctx.stroke();
-        roundRect(402, 294, 146, 34, 8); ctx.stroke();
-        ctx.beginPath(); ctx.arc(424, 265, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(424, 311, 6, 0, Math.PI * 2); ctx.fill();
+      // [EXISTING] AI Robot
+      drawAt(1650, 310, 6, 1.1, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -142); ctx.lineTo(0, -108); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -152, 12, 0, Math.PI * 2); ctx.fill();
+          roundRect(-78, -108, 156, 108, 28); ctx.stroke();
+          roundRect(-52, -80, 104, 42, 14); ctx.fill();
+          roundRect(-100, -74, 18, 40, 6); ctx.fill();
+          roundRect(82, -74, 18, 40, 6); ctx.fill();
+          roundRect(-68, 14, 136, 100, 22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-68, 36); ctx.lineTo(-108, 92); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(68, 36); ctx.lineTo(108, 92); ctx.stroke();
+        });
       });
 
-      // 4. Sculpted 404 Error & Warning Symbol (center-left)
-      drawSoft(() => {
-        ctx.font = 'bold 116px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('404', 196, 470);
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.moveTo(368, 422);
-        ctx.lineTo(416, 504);
-        ctx.lineTo(320, 504);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.fillRect(363, 448, 10, 26);
-        ctx.fillRect(363, 482, 10, 10);
+      // [EXISTING] Server Stack
+      drawAt(640, 740, 0, 1.05, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          for (let i = 0; i < 3; i++) {
+            const y = -72 + i * 52;
+            roundRect(-96, y, 192, 40, 9); ctx.stroke();
+            ctx.beginPath(); ctx.arc(-68, y + 20, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(-38, y + 15, 104, 10);
+          }
+        });
       });
 
-      // 5. Sculpted Neural / AI Hub & Code Brackets </> (center-right)
-      drawSoft(() => {
-        ctx.font = 'bold 104px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('</>', 790, 460);
-        ctx.font = 'bold 64px ui-monospace, Menlo, monospace';
-        ctx.fillText('{ AI }', 550, 468);
+      // [NEW SMALL] 9. Cloud Computing
+      drawAt(1340, 690, 0, 1.0, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-72, 26);
+          ctx.bezierCurveTo(-110, 26, -116, -24, -76, -34);
+          ctx.bezierCurveTo(-72, -78, -14, -92, 14, -62);
+          ctx.bezierCurveTo(46, -82, 92, -56, 86, -20);
+          ctx.bezierCurveTo(116, -14, 114, 26, 78, 26);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-26, 10); ctx.lineTo(-26, -36); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-42, -20); ctx.lineTo(-26, -36); ctx.lineTo(-10, -20); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(26, -36); ctx.lineTo(26, 10); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, -6); ctx.lineTo(26, 10); ctx.lineTo(42, -6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(0, 58); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 68, 10, 0, Math.PI * 2); ctx.fill();
+        });
       });
 
-      // 6. Sculpted AI Microchip & Dense PCB Circuit Traces (bottom-right & spanning center)
-      drawSoft(() => {
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        roundRect(660, 690, 160, 160, 18); ctx.stroke();
-        roundRect(706, 736, 68, 68, 10); ctx.fill();
-        for (let i = 0; i < 4; i++) {
-          const offset = 688 + i * 34;
-          ctx.beginPath(); ctx.moveTo(offset, 690); ctx.lineTo(offset, 650); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(offset, 850); ctx.lineTo(offset, 892); ctx.stroke();
-          const yOff = 718 + i * 34;
-          ctx.beginPath(); ctx.moveTo(660, yOff); ctx.lineTo(618, yOff); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(820, yOff); ctx.lineTo(862, yOff); ctx.stroke();
-        }
-        // Long PCB traces filling across edges
-        ctx.beginPath();
-        ctx.moveTo(618, 752); ctx.lineTo(520, 752); ctx.lineTo(462, 810); ctx.lineTo(360, 810);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(862, 786); ctx.lineTo(940, 786); ctx.lineTo(990, 736);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(74, 620); ctx.lineTo(180, 620); ctx.lineTo(234, 566); ctx.lineTo(340, 566);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(520, 600); ctx.lineTo(630, 600); ctx.lineTo(682, 548);
-        ctx.stroke();
+      // BAND 2 (y = 950..1850) — 3D GALLERY & UPPER WORK
+      // [EXISTING] Laptop / Workstation
+      drawAt(310, 1210, -5, 1.08, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          roundRect(-124, -88, 248, 152, 16); ctx.stroke();
+          ctx.fillRect(-94, -56, 90, 12);
+          ctx.fillRect(-94, -30, 150, 10);
+          ctx.fillRect(-94, -6, 118, 10);
+          ctx.fillRect(-94, 18, 172, 10);
+          ctx.beginPath();
+          ctx.moveTo(-148, 74);
+          ctx.lineTo(148, 74);
+          ctx.lineTo(172, 112);
+          ctx.lineTo(-172, 112);
+          ctx.closePath();
+          ctx.stroke();
+        });
       });
 
-      // 7. Second Desktop Monitor & Mini Robot (bottom-left)
-      drawSoft(() => {
-        ctx.lineWidth = 10;
-        roundRect(96, 700, 210, 140, 14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(201, 840); ctx.lineTo(201, 876); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(156, 876); ctx.lineTo(246, 876); ctx.stroke();
-        ctx.fillRect(126, 732, 92, 12);
-        ctx.fillRect(126, 758, 148, 10);
-        ctx.fillRect(126, 784, 118, 10);
-        // Mini Bot next to monitor
-        roundRect(410, 696, 110, 84, 20); ctx.stroke();
-        roundRect(430, 720, 70, 28, 10); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(465, 670); ctx.lineTo(465, 696); ctx.stroke();
-        ctx.beginPath(); ctx.arc(465, 662, 10, 0, Math.PI * 2); ctx.fill();
-        roundRect(422, 792, 86, 68, 14); ctx.stroke();
+      // [NEW LARGE] 2. Artificial Intelligence Brain
+      drawAt(1620, 1230, 4, 1.15, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -138);
+          ctx.bezierCurveTo(-96, -142, -158, -76, -152, -4);
+          ctx.bezierCurveTo(-150, 56, -104, 104, -44, 110);
+          ctx.bezierCurveTo(-18, 112, -8, 134, 0, 134);
+          ctx.bezierCurveTo(8, 134, 18, 112, 44, 110);
+          ctx.bezierCurveTo(104, 104, 150, 56, 152, -4);
+          ctx.bezierCurveTo(158, -76, 96, -142, 0, -138);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -124); ctx.lineTo(0, 116); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-110, -40); ctx.quadraticCurveTo(-56, -68, -22, -26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(110, -40); ctx.quadraticCurveTo(56, -68, 22, -26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-114, 30); ctx.quadraticCurveTo(-60, 4, -24, 42); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(114, 30); ctx.quadraticCurveTo(60, 4, 24, 42); ctx.stroke();
+          const pts = [[-76, -68], [-44, -12], [-84, 44], [76, -68], [44, -12], [84, 44], [0, -52], [0, 26]];
+          const edges = [[0, 1], [1, 2], [0, 6], [6, 3], [3, 4], [4, 5], [1, 7], [4, 7], [6, 7]];
+          ctx.lineWidth = 5;
+          for (const [a, b] of edges) {
+            ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
+          }
+          for (const [nx, ny] of pts) {
+            ctx.beginPath(); ctx.arc(nx, ny, 10, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      });
+
+      // [NEW MEDIUM] 5. Browser Window
+      drawAt(960, 1460, 0, 1.05, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          roundRect(-150, -104, 300, 208, 16); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-150, -64); ctx.lineTo(150, -64); ctx.stroke();
+          roundRect(-130, -94, 76, 22, 6); ctx.fill();
+          roundRect(-44, -94, 76, 22, 6); ctx.stroke();
+          roundRect(-126, -50, 252, 24, 10); ctx.stroke();
+          roundRect(-126, -10, 74, 96, 8); ctx.stroke();
+          roundRect(-36, -10, 162, 44, 8); ctx.fill();
+          roundRect(-36, 46, 76, 40, 8); ctx.stroke();
+          roundRect(52, 46, 74, 40, 8); ctx.stroke();
+        });
+      });
+
+      // [NEW SMALL] 8. Software Bug
+      drawAt(480, 1640, 20, 0.95, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.ellipse(0, 14, 46, 58, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -52, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 70); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-12, -72); ctx.quadraticCurveTo(-30, -102, -48, -100); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, -72); ctx.quadraticCurveTo(30, -102, 48, -100); ctx.stroke();
+          for (let i = -1; i <= 1; i++) {
+            const ly = 12 + i * 26;
+            ctx.beginPath(); ctx.moveTo(-44, ly); ctx.lineTo(-76, ly - 10); ctx.lineTo(-90, ly + 10); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(44, ly); ctx.lineTo(76, ly - 10); ctx.lineTo(90, ly + 10); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(82, -62, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillRect(79, -71, 6, 12);
+          ctx.fillRect(79, -55, 6, 5);
+        });
+      });
+
+      // [EXISTING] 404 Error & Warning Triangle
+      drawAt(1520, 1730, -4, 1.05, () => {
+        drawSoft(() => {
+          ctx.font = 'bold 116px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('404', -40, 0);
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(132, -48);
+          ctx.lineTo(182, 36);
+          ctx.lineTo(82, 36);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillRect(127, -22, 10, 26);
+          ctx.fillRect(127, 14, 10, 10);
+        });
+      });
+
+      // BAND 3 (y = 1850..2750) — MID WORK & ARCHITECTURE
+      // [NEW LARGE] 10. GPU Processor
+      drawAt(350, 2190, 7, 1.15, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          roundRect(-130, -130, 260, 260, 22); ctx.stroke();
+          roundRect(-84, -84, 168, 168, 14); ctx.stroke();
+          roundRect(-62, -62, 54, 54, 8); ctx.fill();
+          roundRect(8, -62, 54, 54, 8); ctx.fill();
+          roundRect(-62, 8, 54, 54, 8); ctx.fill();
+          roundRect(8, 8, 54, 54, 8); ctx.fill();
+          for (let i = -3; i <= 3; i++) {
+            const p = i * 32;
+            ctx.beginPath(); ctx.moveTo(p, -130); ctx.lineTo(p, -162); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(p, 130); ctx.lineTo(p, 162); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-130, p); ctx.lineTo(-162, p); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(130, p); ctx.lineTo(162, p); ctx.stroke();
+          }
+        });
+      });
+
+      // [EXISTING] Programming Symbols </>
+      drawAt(1010, 2030, 0, 1.08, () => {
+        drawSoft(() => {
+          ctx.font = 'bold 114px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('</>', 0, 0);
+        });
+      });
+
+      // [NEW MEDIUM] 7. Cybersecurity Shield
+      drawAt(1650, 2110, -5, 1.08, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -132);
+          ctx.lineTo(116, -90);
+          ctx.bezierCurveTo(118, 22, 68, 96, 0, 138);
+          ctx.bezierCurveTo(-68, 96, -118, 22, -116, -90);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -24, 30, Math.PI, 0);
+          ctx.stroke();
+          roundRect(-42, -20, 84, 68, 12); ctx.fill();
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(-88, -60); ctx.lineTo(-42, -60); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(42, -60); ctx.lineTo(88, -60); ctx.stroke();
+        });
+      });
+
+      // [NEW MEDIUM] 4. Database Cylinder
+      drawAt(1320, 2500, 0, 1.08, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.ellipse(0, -86, 102, 32, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-102, -86); ctx.lineTo(-102, 86); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(102, -86); ctx.lineTo(102, 86); ctx.stroke();
+          for (let i = 0; i < 3; i++) {
+            const y = -28 + i * 57;
+            ctx.beginPath(); ctx.ellipse(0, y, 102, 32, 0, 0, Math.PI); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(64, -14, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(64, 42, 7, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      // [EXISTING] AI Symbol { AI }
+      drawAt(740, 2580, 0, 1.05, () => {
+        drawSoft(() => {
+          ctx.font = 'bold 84px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('{ AI }', 0, 0);
+        });
+      });
+
+      // [NEW SMALL] 11. Git Branching Visualization
+      drawAt(280, 2670, 0, 1.05, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-40, -110); ctx.lineTo(-40, 110); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-40, -70);
+          ctx.bezierCurveTo(28, -70, 38, -28, 38, 0);
+          ctx.bezierCurveTo(38, 34, 24, 68, -40, 68);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(38, -16);
+          ctx.quadraticCurveTo(86, -16, 86, 26);
+          ctx.stroke();
+          const commits = [[-40, -104], [-40, -70], [-40, 68], [-40, 106], [38, -16], [38, 22], [86, 26]];
+          for (const [cx, cy] of commits) {
+            ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      });
+
+      // BAND 4 (y = 2750..3550) — ABOUT, JOURNEY & SKILLS
+      // [NEW MEDIUM] 6. Smartphone
+      drawAt(350, 3060, -9, 1.08, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          roundRect(-78, -142, 156, 284, 26); ctx.stroke();
+          roundRect(-26, -124, 52, 10, 5); ctx.fill();
+          roundRect(-34, 122, 68, 8, 4); ctx.fill();
+          roundRect(-54, -96, 108, 66, 12); ctx.fill();
+          for (let r = 0; r < 2; r++) {
+            for (let col = 0; col < 3; col++) {
+              roundRect(-52 + col * 38, -10 + r * 38, 28, 28, 7); ctx.stroke();
+            }
+          }
+          roundRect(-54, 74, 108, 32, 8); ctx.stroke();
+        });
+      });
+
+      // [NEW LARGE] 3. Industrial Robotic Arm
+      drawAt(1600, 3060, -4, 1.15, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          roundRect(-92, 118, 184, 46, 12); ctx.stroke();
+          roundRect(-56, 76, 112, 42, 10); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, 76); ctx.lineTo(-84, -36); ctx.stroke();
+          ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(28, 76); ctx.lineTo(-42, -16); ctx.stroke();
+          ctx.lineWidth = 11;
+          ctx.beginPath(); ctx.moveTo(-84, -36); ctx.lineTo(44, -124); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 76, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-84, -36, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(44, -124, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(44, -124); ctx.lineTo(86, -152); ctx.lineTo(116, -138); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(44, -124); ctx.lineTo(82, -96); ctx.lineTo(116, -108); ctx.stroke();
+        });
+      });
+
+      // [EXISTING] Microchip & PCB Circuit Traces
+      drawAt(980, 3260, 0, 1.08, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          roundRect(-78, -78, 156, 156, 18); ctx.stroke();
+          roundRect(-34, -34, 68, 68, 10); ctx.fill();
+          for (let i = 0; i < 4; i++) {
+            const o = -51 + i * 34;
+            ctx.beginPath(); ctx.moveTo(o, -78); ctx.lineTo(o, -116); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(o, 78); ctx.lineTo(o, 116); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-78, o); ctx.lineTo(-116, o); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(78, o); ctx.lineTo(116, o); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(-116, -17); ctx.lineTo(-220, -17); ctx.lineTo(-276, 39); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(116, 17); ctx.lineTo(220, 17); ctx.lineTo(276, -39); ctx.stroke();
+        });
+      });
+
+      // [EXISTING] Desktop Monitor
+      drawAt(480, 3520, 4, 1.0, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          roundRect(-114, -76, 228, 148, 14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 72); ctx.lineTo(0, 108); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-48, 108); ctx.lineTo(48, 108); ctx.stroke();
+          ctx.fillRect(-82, -44, 92, 12);
+          ctx.fillRect(-82, -18, 148, 10);
+          ctx.fillRect(-82, 8, 118, 10);
+        });
+      });
+
+      // BAND 5 (y = 3550..4050) — CONTACT & CLOSING
+      // [NEW MEDIUM] 12. VR Headset
+      drawAt(1260, 3760, -6, 1.12, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 10, 126, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-112, -32);
+          ctx.quadraticCurveTo(0, -52, 112, -32);
+          ctx.quadraticCurveTo(126, 22, 108, 66);
+          ctx.lineTo(34, 66);
+          ctx.quadraticCurveTo(0, 38, -34, 66);
+          ctx.lineTo(-108, 66);
+          ctx.quadraticCurveTo(-126, 22, -112, -32);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(-48, 14, 28, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(48, 14, 28, 0, Math.PI * 2); ctx.fill();
+          roundRect(-130, -10, 18, 48, 6); ctx.fill();
+          roundRect(112, -10, 18, 48, 6); ctx.fill();
+        });
+      });
+
+      // [EXISTING] Mini Robot
+      drawAt(350, 3850, 0, 1.0, () => {
+        drawSoft(() => {
+          ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(0, -76); ctx.lineTo(0, -48); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -84, 10, 0, Math.PI * 2); ctx.fill();
+          roundRect(-56, -48, 112, 84, 20); ctx.stroke();
+          roundRect(-36, -24, 72, 28, 10); ctx.fill();
+          roundRect(-44, 48, 88, 68, 14); ctx.stroke();
+        });
       });
 
       const rTex = new THREE.CanvasTexture(c);
-      rTex.wrapS = THREE.RepeatWrapping;
-      rTex.wrapT = THREE.RepeatWrapping;
+      rTex.wrapS = THREE.ClampToEdgeWrapping;
+      rTex.wrapT = THREE.ClampToEdgeWrapping;
       rTex.minFilter = THREE.LinearFilter;
       rTex.magFilter = THREE.LinearFilter;
       rTex.needsUpdate = true;
@@ -679,10 +996,9 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        float reliefHeight(vec2 p, float t) {
-          vec2 q = vec2(fract(p.x * 0.78 + 0.5), fract(p.y * 0.72 + 0.5 + sin(t * 0.05) * 0.004));
-          float h = texture2D(uReliefTex, q).r;
-          float grain = texture2D(uNoiseTex, p * 0.65).r * 0.10;
+        float sampleMural(vec2 uv) {
+          float h = texture2D(uReliefTex, clamp(uv, 0.002, 0.998)).r;
+          float grain = texture2D(uNoiseTex, uv * vec2(3.2, 6.4)).r * 0.06;
           return clamp(h + grain, 0.0, 1.15);
         }
 
@@ -691,26 +1007,28 @@
         }
 
         void main() {
-          // #E8E8E8 mottled plaster gallery wall
+          // #E8E8E8 monochrome architectural plaster wall
           vec3 plasterBase = vec3(0.910, 0.910, 0.910);
           float plasterTex = texture2D(uNoiseTex, vUv * 2.6).r;
-          vec3 col = plasterBase + (plasterTex - 0.5) * 0.034;
+          vec3 col = plasterBase + (plasterTex - 0.5) * 0.028;
 
-          // Scrolling 3D bas-relief heightfield + studio key lighting
-          vec2 rUv = (vUv - 0.5) * vec2(uViewportAspect, 1.0)
-                   + vec2(uPointer.x * 0.018, -uPointer.y * 0.018 - uScroll * 2.8);
-          float eps = 0.008;
-          float hC = reliefHeight(rUv, uTime);
-          float hR = reliefHeight(rUv + vec2(eps, 0.0), uTime);
-          float hL = reliefHeight(rUv - vec2(eps, 0.0), uTime);
-          float hU = reliefHeight(rUv + vec2(0.0, eps), uTime);
-          float hD = reliefHeight(rUv - vec2(0.0, eps), uTime);
-          vec3 norm = normalize(vec3((hL - hR) * 6.5, (hD - hU) * 6.5, 1.0));
-          float keyLight = dot(norm, normalize(vec3(-0.55, 0.68, 0.48)));
-          float rimLight = smoothstep(0.25, 0.95, hC);
+          // Non-repeating clamped UV mapping across the tall 2048x4096 museum mural
+          float viewSpan = uViewportAspect < 1.0 ? 0.36 : 0.27;
+          float qx = clamp((vUv.x - 0.5) * 0.90 + 0.5 + uPointer.x * 0.014, 0.002, 0.998);
+          float qy = clamp((1.0 - uScroll) * (1.0 - viewSpan) + vUv.y * viewSpan - uPointer.y * 0.012, 0.002, 0.998);
+          vec2 rUv = vec2(qx, qy);
 
-          // Sculpted white/shadow plaster relief
-          vec3 reliefCol = plasterBase + (keyLight - 0.35) * 0.19 + rimLight * 0.065;
+          float epsX = 0.0026;
+          float epsY = 0.0013;
+          float hC = sampleMural(rUv);
+          float hR = sampleMural(rUv + vec2(epsX, 0.0));
+          float hL = sampleMural(rUv - vec2(epsX, 0.0));
+          float hU = sampleMural(rUv + vec2(0.0, epsY));
+          float hD = sampleMural(rUv - vec2(0.0, epsY));
+          vec3 norm = normalize(vec3((hL - hR) * 7.5, (hD - hU) * 7.5, 1.0));
+          float keyLight = dot(norm, normalize(vec3(-0.55, 0.72, 0.42)));
+          float rimLight = smoothstep(0.18, 0.92, hC);
+          float ao = 1.0 - smoothstep(0.04, 0.42, hC) * 0.045;
 
           // Soft smoke-like FBO brush trail + active cursor spotlight
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
@@ -721,21 +1039,12 @@
           float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.45, 0.0, 1.0);
           float revealMask = clamp(max(spotBeam * 0.96, trailMask), 0.0, 1.0);
 
-          // Faint relief at rest (~0.14), vivid high-contrast 3D sculpted relief on hover
-          float vis = mix(0.14, 1.0, revealMask);
-          vec3 sculpted = plasterBase + (keyLight - 0.35) * 0.44 + rimLight * 0.14;
+          // Monochrome architectural relief: subtle at rest (~0.18), crisp ivory/shadow sculpture on hover
+          float vis = mix(0.18, 1.0, revealMask);
+          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.36 + rimLight * 0.13;
           col = mix(col, sculpted, vis);
 
-          // Rich, crisp iridescent tech highlights inside the spotlight/trail
-          float pastelZone = revealMask * smoothstep(0.08, 0.72, hC);
-          vec3 pastelCyan = vec3(0.72, 0.88, 0.95);
-          vec3 pastelSage = vec3(0.74, 0.90, 0.82);
-          vec3 pastelGold = vec3(0.95, 0.89, 0.72);
-          float phase = sin(vUv.x * 9.0 + vUv.y * 7.0 + uTime * 0.6);
-          vec3 pastelTint = mix(pastelSage, mix(pastelCyan, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
-          col = mix(col, pastelTint, pastelZone * 0.68);
-
-          col += filmGrain(vUv, uTime) * 0.008;
+          col += filmGrain(vUv, uTime) * 0.007;
           gl_FragColor = vec4(col, 1.0);
         }
       `
