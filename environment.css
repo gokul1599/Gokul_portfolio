@@ -1016,6 +1016,7 @@ body.theme-editorial #cmd-input-kbd {
   display: flex;
   flex-direction: column;
   gap: clamp(28px, 3.6vw, 44px);
+  perspective: 1200px;
 }
 
 .ig-project-block {
@@ -1025,6 +1026,7 @@ body.theme-editorial #cmd-input-kbd {
   row-gap: 20px;
   align-items: center;
   padding: 8px 0;
+  transform-style: preserve-3d;
   border-radius: 0;
   --ig-accent: var(--accent-sage, #4B604F);
   --ig-surface-tint: rgba(75, 96, 79, 0.045);

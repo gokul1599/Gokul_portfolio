@@ -42,7 +42,7 @@
     const ScrollTrigger = window.ScrollTrigger;
 
     const revealTargets = document.querySelectorAll(
-      '.selected-index, .work-editorial-header, .gallery-active-info, .ig-project-block, .about-editorial-grid, .now-col, .learn-header, .stack-index-row, .contact-editorial-top, .ai-discovery-card, .built-with-card'
+      '.selected-index, .work-editorial-header, .gallery-active-info, .about-editorial-grid, .now-col, .learn-header, .stack-index-row, .contact-editorial-top, .ai-discovery-card, .built-with-card'
     );
 
     revealTargets.forEach((el, idx) => {
@@ -80,26 +80,59 @@
       if (bridge.scrollTrigger) createdTriggers.push(bridge.scrollTrigger);
     }
 
-    // Subtle vertical parallax on Immersive-G 12-column project tiles
-    if (!isMobile) {
-      document.querySelectorAll('.ig-media-tile img').forEach((img) => {
-        const px = gsap.fromTo(
-          img,
-          { yPercent: -3 },
-          {
-            yPercent: 3,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: img.closest('.ig-project-block') || img,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.6
-            }
-          }
-        );
-        if (px.scrollTrigger) createdTriggers.push(px.scrollTrigger);
+    // Project-to-Project Scroll Transformations (Immersive Garden style handoff)
+    document.querySelectorAll('.ig-project-block').forEach((block) => {
+      const tile = block.querySelector('.ig-media-tile');
+      const copy = block.querySelector('.ig-project-copy');
+      const img = block.querySelector('.ig-media-tile img');
+      const isLeft = block.classList.contains('ig-layout-left');
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: block,
+          start: 'top 95%',
+          end: 'bottom 5%',
+          scrub: 0.65
+        }
       });
-    }
+
+      if (tile) {
+        tl.fromTo(
+          tile,
+          { y: isMobile ? 24 : 46, scale: 0.94, rotateY: isMobile ? 0 : (isLeft ? 4 : -4), opacity: 0.35 },
+          { y: 0, scale: 1, rotateY: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
+          0
+        ).to(
+          tile,
+          { y: isMobile ? -18 : -34, scale: 0.96, rotateY: isMobile ? 0 : (isLeft ? -3 : 3), opacity: 0.45, ease: 'power2.in', duration: 0.36 },
+          0.64
+        );
+      }
+
+      if (copy) {
+        tl.fromTo(
+          copy,
+          { x: isMobile ? 0 : (isLeft ? 28 : -28), y: isMobile ? 16 : 26, opacity: 0.3 },
+          { x: 0, y: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
+          0.04
+        ).to(
+          copy,
+          { y: isMobile ? -12 : -22, opacity: 0.45, ease: 'power2.in', duration: 0.36 },
+          0.64
+        );
+      }
+
+      if (img && !isMobile) {
+        tl.fromTo(
+          img,
+          { yPercent: -4, scale: 1.07 },
+          { yPercent: 4, scale: 1.01, ease: 'none', duration: 1 },
+          0
+        );
+      }
+
+      if (tl.scrollTrigger) createdTriggers.push(tl.scrollTrigger);
+    });
 
     ScrollTrigger.refresh();
   }
