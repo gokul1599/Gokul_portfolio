@@ -590,9 +590,10 @@
           float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.25, 0.0, 1.0);
           float revealMask = clamp(max(spotBeam * 0.92, trailMask), 0.0, 1.0);
 
-          // Faint relief at rest (~0.20), full sculpted 3D relief along cursor trail
-          float vis = mix(0.20, 1.0, revealMask);
-          col = mix(col, reliefCol, vis);
+          // Faint relief at rest (~0.08), crisp sculpted 3D relief inside flashlight/spotlight trail
+          float vis = mix(0.08, 1.0, revealMask);
+          vec3 sculpted = plasterBase + (keyLight - 0.35) * 0.26 + rimLight * 0.08;
+          col = mix(col, sculpted, vis);
 
           // Subtle pale pastel/iridescent tints near active cursor on sculpted tech nodes
           float pastelZone = spotBeam * smoothstep(0.18, 0.82, hC);
@@ -601,7 +602,7 @@
           vec3 pastelGold = vec3(0.96, 0.93, 0.82);
           float phase = sin(vUv.x * 9.0 + vUv.y * 7.0 + uTime * 0.6);
           vec3 pastelTint = mix(pastelSage, mix(pastelCyan, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
-          col = mix(col, pastelTint, pastelZone * 0.38);
+          col = mix(col, pastelTint, pastelZone * 0.42);
 
           col += filmGrain(vUv, uTime) * 0.008;
           gl_FragColor = vec4(col, 1.0);
@@ -686,7 +687,7 @@
         `
       });
       const pts = new THREE.Points(geo, mat);
-      scene.add(pts);
+      pts.visible = false;
       disposables.push(geo, mat);
       return { pts, mat };
     }
@@ -718,7 +719,7 @@
         depthWrite: false
       });
       const mesh = new THREE.Mesh(geo, mat);
-      scene.add(mesh);
+      mesh.visible = false;
       disposables.push(geo, mat);
       return { mesh, mat, baseOp: spec.op, spec };
     });
@@ -831,24 +832,7 @@
         accentLight.color.lerp(targetAccent, blend);
         accentLight.intensity = lerp(accentLight.intensity, 1.05 + hoverAmt * 0.75, 0.08);
 
-        // Update 2-layer atmospheric particles
-        dustLayer.mat.uniforms.uTime.value = tSec;
-        dustLayer.mat.uniforms.uPointer.value.set(px, py);
-        dustLayer.mat.uniforms.uColor.value.lerp(targetGlow, blend);
-        dustLayer.pts.rotation.y = tSec * 0.018 + scrollCamState.rotY * 0.22;
-
-        starLayer.mat.uniforms.uTime.value = tSec * 0.65;
-        starLayer.mat.uniforms.uPointer.value.set(px * 0.35, py * 0.35);
-        starLayer.pts.rotation.y = -tSec * 0.008 + scrollCamState.rotY * 0.12;
-
-        // Animate 3D translucent silk ribbons
-        for (let i = 0; i < ribbons.length; i++) {
-          const r = ribbons[i];
-          r.mesh.position.y = Math.sin(tSec * r.spec.freq + i * 1.2) * 0.22 - py * 0.25;
-          r.mesh.rotation.z = Math.sin(tSec * 0.24 + i) * 0.035 + px * 0.06;
-          r.mat.opacity = r.baseOp * (1 + hoverAmt * 0.35);
-        }
-
+        // Particle layers and ribbons hidden to match clean plaster bas-relief aesthetic
         // Smooth camera depth + pointer parallax
         camera.position.z = scrollCamState.z - hoverAmt * 0.45;
         camera.position.y = scrollCamState.y - py * 0.45;
