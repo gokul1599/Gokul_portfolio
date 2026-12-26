@@ -1544,8 +1544,8 @@ button:focus-visible {
   gap: 22px;
   padding: 28px 30px;
   background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--border-hairline);
   border-top: 2px solid var(--cat-accent, var(--accent-sage));
   border-radius: var(--radius-card);

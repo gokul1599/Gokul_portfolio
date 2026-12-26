@@ -106,8 +106,8 @@ body.case-study-page[data-project="launchlens"] {
   position: absolute;
   inset: 0;
   z-index: 2;
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background: linear-gradient(180deg, rgba(6, 10, 9, 0.62) 0%, rgba(6, 10, 9, 0.54) 45%, rgba(6, 10, 9, 0.76) 100%);
 }
 
