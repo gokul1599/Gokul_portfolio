@@ -505,38 +505,54 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        float reliefFlower(vec2 p, vec2 center, float radius, float petals, float phase) {
+        float reliefRing(vec2 p, vec2 center, float radius, float thickness) {
+          float d = abs(length(p - center) - radius);
+          return smoothstep(thickness, 0.0, d);
+        }
+
+        float reliefNode(vec2 p, vec2 center, float radius, float sides, float rot) {
           vec2 d = p - center;
+          float a = atan(d.y, d.x) + rot;
           float r = length(d);
-          float a = atan(d.y, d.x) + phase;
-          float lobe = 0.72 + 0.28 * cos(a * petals);
-          float rim = smoothstep(radius * lobe, radius * lobe * 0.35, r);
-          float core = smoothstep(radius * 0.22, 0.0, r) * 0.55;
-          float petalRidge = (0.5 + 0.5 * cos(a * petals)) * smoothstep(radius * 0.95, radius * 0.15, r) * 0.35;
-          return clamp(rim * 0.75 + core + petalRidge, 0.0, 1.0);
+          float poly = cos(floor(0.5 + a * sides / 6.2831853) * (6.2831853 / sides) - a) * r;
+          float outer = smoothstep(radius, radius * 0.45, poly);
+          float inner = smoothstep(radius * 0.34, 0.0, r) * 0.55;
+          float ring = reliefRing(p, center, radius * 1.25, 0.022) * 0.6;
+          return clamp(max(outer * 0.8 + inner, ring), 0.0, 1.0);
+        }
+
+        float reliefSegment(vec2 p, vec2 a, vec2 b, float thickness) {
+          vec2 pa = p - a, ba = b - a;
+          float h = clamp(dot(pa, ba) / max(0.0001, dot(ba, ba)), 0.0, 1.0);
+          return smoothstep(thickness, 0.0, length(pa - ba * h));
         }
 
         float reliefHeight(vec2 p, float t) {
-          // Tile vertically so sculpted botanical motifs scroll smoothly with the page
+          // Tile vertically so sculpted AI & architectural motifs scroll smoothly with the page
           vec2 q = vec2(p.x, mod(p.y + 1.4, 2.8) - 1.4);
 
-          // Sweeping botanical stem curve
-          float stemX = sin(q.y * 2.1 + 0.4) * 0.28 - 0.18;
-          float stem = smoothstep(0.055, 0.0, abs(q.x - stemX)) * 0.65;
+          // Precision neural/orbital conduits connecting architectural nodes
+          float c1 = reliefSegment(q, vec2(-0.42, 0.55), vec2(0.02, 0.12), 0.024);
+          float c2 = reliefSegment(q, vec2(0.02, 0.12), vec2(0.42, -0.26), 0.024);
+          float c3 = reliefSegment(q, vec2(0.02, 0.12), vec2(-0.28, -0.68), 0.020);
+          float c4 = reliefSegment(q, vec2(0.32, 0.82), vec2(-0.42, 0.55), 0.018);
+          float conduits = max(max(c1, c2), max(c3, c4)) * 0.62;
 
-          // Secondary curving stem on the right
-          float stemX2 = cos(q.y * 1.8 - 0.7) * 0.24 + 0.34;
-          float stem2 = smoothstep(0.045, 0.0, abs(q.x - stemX2)) * 0.55;
+          // Sculpted hexagonal AI cores, octagonal nodes & concentric orbital rings
+          float n1 = reliefNode(q, vec2(-0.42, 0.55), 0.24, 6.0, t * 0.025);
+          float n2 = reliefNode(q, vec2(0.02, 0.12), 0.18, 8.0, -t * 0.02 + 0.4);
+          float n3 = reliefNode(q, vec2(0.42, -0.26), 0.26, 6.0, t * 0.02 + 0.9);
+          float n4 = reliefNode(q, vec2(-0.28, -0.68), 0.21, 4.0, -t * 0.025 + 0.78);
+          float n5 = reliefNode(q, vec2(0.32, 0.82), 0.16, 6.0, t * 0.018);
 
-          // Sculpted botanical blossoms & leaves
-          float f1 = reliefFlower(q, vec2(-0.34, 0.38), 0.34, 7.0, t * 0.03);
-          float f2 = reliefFlower(q, vec2(0.36, -0.22), 0.29, 6.0, -t * 0.025 + 0.8);
-          float f3 = reliefFlower(q, vec2(-0.08, -0.82), 0.26, 8.0, t * 0.02 + 1.5);
-          float f4 = reliefFlower(q, vec2(0.18, 0.92), 0.24, 5.0, -t * 0.02);
+          // Large architectural astrolabe arcs
+          float arc1 = reliefRing(q, vec2(0.0, 0.05), 0.62, 0.020) * 0.48;
+          float arc2 = reliefRing(q, vec2(-0.35, -0.45), 0.44, 0.016) * 0.42;
 
-          // Subtle organic plaster wave from procedural noise
-          float n = texture2D(uNoiseTex, q * 0.55 + vec2(0.12, 0.08)).r * 0.22;
-          return clamp(max(max(f1, f2), max(f3, f4)) + max(stem, stem2) * 0.6 + n, 0.0, 1.25);
+          // Subtle architectural plaster grain
+          float n = texture2D(uNoiseTex, q * 0.55 + vec2(0.12, 0.08)).r * 0.18;
+          float nodes = max(max(max(n1, n2), max(n3, n4)), n5);
+          return clamp(max(nodes, max(conduits, max(arc1, arc2))) + n, 0.0, 1.25);
         }
 
         float filmGrain(vec2 uv, float t) {
@@ -578,13 +594,13 @@
           float vis = mix(0.20, 1.0, revealMask);
           col = mix(col, reliefCol, vis);
 
-          // Subtle pale pastel/iridescent tints near active cursor on sculpted petals
-          float pastelZone = spotBeam * smoothstep(0.20, 0.85, hC);
-          vec3 pastelGreen = vec3(0.84, 0.93, 0.87);
-          vec3 pastelPink  = vec3(0.96, 0.87, 0.90);
-          vec3 pastelGold  = vec3(0.97, 0.94, 0.82);
+          // Subtle pale pastel/iridescent tints near active cursor on sculpted tech nodes
+          float pastelZone = spotBeam * smoothstep(0.18, 0.82, hC);
+          vec3 pastelCyan = vec3(0.83, 0.92, 0.96);
+          vec3 pastelSage = vec3(0.84, 0.93, 0.87);
+          vec3 pastelGold = vec3(0.96, 0.93, 0.82);
           float phase = sin(vUv.x * 9.0 + vUv.y * 7.0 + uTime * 0.6);
-          vec3 pastelTint = mix(pastelGreen, mix(pastelPink, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
+          vec3 pastelTint = mix(pastelSage, mix(pastelCyan, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
           col = mix(col, pastelTint, pastelZone * 0.38);
 
           col += filmGrain(vUv, uTime) * 0.008;
