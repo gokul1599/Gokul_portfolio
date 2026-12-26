@@ -20,20 +20,23 @@
   --rb-gold: rgba(180, 138, 62, 0.24);
 }
 
-/* 1. PILL NAV — Smooth Sliding Indicator on Desktop Primary Nav */
+/* 1. PILL NAV — Smooth Sliding Capsule Indicator on Desktop Primary Nav */
 .nav-desktop .nav-list {
   position: relative;
 }
 
 .rb-nav-pill {
   position: absolute;
-  bottom: -2px;
+  top: 0;
+  bottom: 0;
   left: 0;
-  height: 2px;
   border-radius: 9999px;
-  background: var(--ink-primary, #111111);
+  background: rgba(45, 90, 71, 0.13);
+  border: 1px solid rgba(45, 90, 71, 0.28);
+  box-shadow: 0 2px 10px rgba(45, 90, 71, 0.10), inset 0 -2px 0 var(--rb-accent);
   pointer-events: none;
   opacity: 0;
+  z-index: 0;
   transform: translate3d(0, 0, 0);
   transition: transform var(--rb-std) var(--rb-ease),
               width var(--rb-std) var(--rb-ease),
@@ -47,7 +50,15 @@
 
 .nav-desktop .nav-link {
   position: relative;
+  z-index: 1;
+  padding: 6px 12px;
+  border-radius: 9999px;
   transition: color var(--rb-fast) ease, opacity var(--rb-fast) ease;
+}
+
+.nav-desktop .nav-link:hover,
+.nav-desktop .nav-link.active {
+  color: var(--rb-accent);
 }
 
 .nav-desktop .nav-link:focus-visible {
@@ -79,7 +90,7 @@
   transition-delay: var(--rb-stagger, 0ms);
 }
 
-/* 2. ELECTRIC BORDER — Restrained Focus-Only Traveling Light on Search & Terminal Inputs */
+/* 2. ELECTRIC BORDER — Focus-Only Traveling Perimeter Light on Search & Terminal Inputs */
 @keyframes rbBorderTravel {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
@@ -93,25 +104,52 @@
   transition: border-color var(--rb-std) ease, box-shadow var(--rb-std) ease;
 }
 
+.cmd-input-wrap:focus-within,
+.cs-search-head:focus-within,
+.terminal-input-row:focus-within {
+  border-color: rgba(45, 90, 71, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.14), 0 0 18px rgba(45, 90, 71, 0.16);
+}
+
+.cmd-input-wrap .cmd-input:focus,
+.cmd-input-wrap .cmd-input:focus-visible,
+.cs-search-head .cs-search-input:focus,
+.cs-search-head .cs-search-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 .cmd-input-wrap::after,
-.cs-search-head::after {
+.cs-search-head::after,
+.terminal-input-row::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--rb-accent) 35%, #5BA886 50%, var(--rb-accent) 65%, transparent 100%);
-  background-size: 200% 100%;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgba(45, 90, 71, 0.18) 0%,
+    var(--rb-accent) 28%,
+    #62C39C 50%,
+    var(--rb-accent) 72%,
+    rgba(45, 90, 71, 0.18) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--rb-std) ease;
 }
 
 .cmd-input-wrap:focus-within::after,
-.cs-search-head:focus-within::after {
+.cs-search-head:focus-within::after,
+.terminal-input-row:focus-within::after {
   opacity: 1;
-  animation: rbBorderTravel 2.6s linear infinite;
+  animation: rbBorderTravel 2.2s linear infinite;
 }
 
 .cmd-search-icon {
@@ -148,19 +186,36 @@
   position: absolute;
   inset: -1px;
   background: radial-gradient(
-    circle 90px at var(--rx, 50%) var(--ry, 50%),
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    transparent 75%
+    circle 110px at var(--rx, 50%) var(--ry, 50%),
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    transparent 76%
   );
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms ease;
+  transition: opacity 200ms ease;
+}
+
+.hero-link-cta.is-featured.rb-specular::before,
+.btn-secondary.rb-specular::before,
+.ai-open-btn.rb-specular::before,
+.bw-repo-link.rb-specular::before,
+.hero-link-cta:not(.is-primary).rb-specular::before {
+  background: radial-gradient(
+    circle 110px at var(--rx, 50%) var(--ry, 50%),
+    rgba(45, 90, 71, 0.24) 0%,
+    rgba(180, 138, 62, 0.14) 46%,
+    transparent 76%
+  );
 }
 
 .rb-specular:hover::before,
 .rb-specular:focus-visible::before {
   opacity: 1;
+}
+
+.rb-specular:hover {
+  box-shadow: 0 8px 22px rgba(17, 17, 17, 0.12);
 }
 
 /* Click Spark Particles */
@@ -187,12 +242,25 @@
   }
 }
 
-/* 4. SPOTLIGHT CARD — Soft Pointer Highlight on Project & Studio Cards */
+/* 4. SPOTLIGHT CARD — Pointer Highlight on Project & Studio Cards */
 .rb-spotlight {
   position: relative;
+  border-radius: 16px;
   transition: border-color var(--rb-card) ease,
               box-shadow var(--rb-card) var(--rb-ease),
-              transform var(--rb-card) var(--rb-ease);
+              transform var(--rb-card) var(--rb-ease),
+              background-color var(--rb-card) ease;
+}
+
+.ig-project-block.rb-spotlight {
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.ig-project-block.rb-spotlight:hover,
+.ig-project-block.rb-spotlight:focus-within {
+  border-color: rgba(45, 90, 71, 0.24);
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.07);
 }
 
 .rb-spotlight::after {
@@ -201,14 +269,15 @@
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    circle 260px at var(--sx, 50%) var(--sy, 50%),
-    rgba(45, 90, 71, 0.075) 0%,
-    rgba(255, 255, 255, 0.16) 40%,
-    transparent 75%
+    circle 340px at var(--sx, 50%) var(--sy, 50%),
+    rgba(45, 90, 71, 0.16) 0%,
+    rgba(180, 138, 62, 0.10) 38%,
+    rgba(255, 255, 255, 0.14) 56%,
+    transparent 78%
   );
   opacity: 0;
   pointer-events: none;
-  transition: opacity 260ms ease;
+  transition: opacity 240ms ease;
   z-index: 1;
 }
 
@@ -223,12 +292,13 @@
 
 .ig-project-block.rb-spotlight:hover .ig-project-media img,
 .ig-project-block.rb-spotlight:focus-within .ig-project-media img {
-  transform: scale(1.024);
+  transform: scale(1.035);
 }
 
 .ig-project-block.rb-spotlight:hover .ig-project-title,
 .ig-project-block.rb-spotlight:focus-within .ig-project-title {
-  transform: translate3d(4px, 0, 0);
+  transform: translate3d(6px, 0, 0);
+  color: var(--rb-accent);
 }
 
 .ig-project-block .ig-project-title {
@@ -255,8 +325,8 @@
 }
 
 .rb-scroll-reveal {
-  opacity: 0.12;
-  transform: translate3d(0, 18px, 0);
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
   transition: opacity var(--rb-reveal) var(--rb-ease),
               transform var(--rb-reveal) var(--rb-ease);
 }
@@ -269,31 +339,36 @@
 /* 6. SKILL CHIPS & JOURNEY TIMELINE (Animated List) */
 .stack-idx-items span {
   display: inline-block;
-  padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(17, 17, 17, 0.10);
   transition: transform var(--rb-fast) var(--rb-ease),
               background-color var(--rb-fast) ease,
               border-color var(--rb-fast) ease,
+              box-shadow var(--rb-fast) ease,
               color var(--rb-fast) ease;
 }
 
 .stack-idx-items span:hover {
-  transform: translate3d(0, -2px, 0);
-  background-color: var(--rb-accent-soft);
-  border-color: rgba(45, 90, 71, 0.24);
+  transform: translate3d(0, -3px, 0);
+  background-color: rgba(45, 90, 71, 0.14);
+  border-color: rgba(45, 90, 71, 0.38);
+  box-shadow: 0 6px 14px rgba(45, 90, 71, 0.12);
   color: #111111;
 }
 
 .journey-index-row {
   position: relative;
+  border-radius: 10px;
   transition: transform var(--rb-std) var(--rb-ease),
               border-color var(--rb-std) ease,
               background-color var(--rb-std) ease;
 }
 
 .journey-index-row:hover {
-  transform: translate3d(4px, 0, 0);
+  transform: translate3d(6px, 0, 0);
+  background-color: rgba(45, 90, 71, 0.05);
 }
 
 .journey-index-row:hover .entry-title {
