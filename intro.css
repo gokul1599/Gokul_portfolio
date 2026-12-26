@@ -9,6 +9,9 @@ html.intro-active body {
 }
 
 .cinematic-intro {
+  --ink-primary: #111111;
+  --ink-secondary: #222623;
+  --accent-sage: #2D5A47;
   position: fixed;
   inset: 0;
   z-index: 9995;
@@ -17,7 +20,7 @@ html.intro-active body {
   justify-content: center;
   padding: 28px;
   background: linear-gradient(170deg, #ECEFE8 0%, #F3F3F1 48%, #EFE6D7 100%);
-  color: var(--ink-primary, #111111);
+  color: #111111;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -254,10 +257,10 @@ html.intro-active .cinematic-intro {
 
 .intro-word-my {
   font-family: var(--font-sans, "DM Sans", sans-serif);
-  font-weight: 500;
-  font-size: 0.34em;
-  letter-spacing: 0.24em;
-  color: var(--ink-secondary, #3D3D3D);
+  font-weight: 600;
+  font-size: 0.44em;
+  letter-spacing: 0.18em;
+  color: #111111;
 }
 
 .intro-word-portfolio {
