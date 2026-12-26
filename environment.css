@@ -1012,19 +1012,19 @@ body.theme-editorial #cmd-input-kbd {
 
 /* 4. Immersive-G Style 12-Column Asymmetric Project Reel */
 .ig-projects-reel {
-  margin-top: clamp(48px, 6vw, 84px);
+  margin-top: clamp(32px, 4vw, 48px);
   display: flex;
   flex-direction: column;
-  gap: clamp(56px, 8vw, 112px);
+  gap: clamp(28px, 3.6vw, 44px);
 }
 
 .ig-project-block {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-  row-gap: 24px;
+  row-gap: 20px;
   align-items: center;
-  padding: 20px 0;
+  padding: 8px 0;
   border-radius: 0;
   --ig-accent: var(--accent-sage, #4B604F);
   --ig-surface-tint: rgba(75, 96, 79, 0.045);
