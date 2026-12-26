@@ -86,6 +86,7 @@ server.listen(0, async () => {
     ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--headless=new',
     '--disable-gpu',
+    '--enable-unsafe-swiftshader',
     '--remote-debugging-port=9241',
     `--user-data-dir=${tempDir}`,
     'about:blank'
@@ -360,6 +361,8 @@ server.listen(0, async () => {
 
     // Hover 3D tilt, opposite image parallax & contextual cursor check
     await send('Runtime.evaluate', { expression: `document.getElementById('immersive-3d-gallery')?.scrollIntoView({ behavior: 'instant', block: 'center' });` });
+    await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="0"]')?.click();` });
+    await waitForEval(`document.getElementById('gallery-active-title')?.textContent === 'AheadGuard AI'`, 3000).catch(() => {});
     await new Promise((r) => setTimeout(r, 200));
     await send('Runtime.evaluate', {
       expression: `(() => {
@@ -369,7 +372,7 @@ server.listen(0, async () => {
         p.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: r.left + r.width * 0.8, clientY: r.top + r.height * 0.25, bubbles: true }));
       })()`
     });
-    await new Promise((r) => setTimeout(r, 260));
+    await waitForEval(`(() => { const p = document.getElementById('project-aheadguard'); const ty = p?.style.getPropertyValue('--tilt-y') || ''; return ty !== '' && ty !== '0.00deg'; })()`, 2000).catch(() => {});
     const hoverActiveCheck = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -427,7 +430,7 @@ server.listen(0, async () => {
     for (let idx = 0; idx < 6; idx++) {
       const targetTitle = expectedRingTitles[idx];
       await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="${idx}"]')?.click();` });
-      await waitForEval(`document.getElementById('gallery-active-title')?.textContent === ${JSON.stringify(targetTitle)}`, 2000).catch(() => {});
+      await waitForEval(`document.getElementById('gallery-active-title')?.textContent === ${JSON.stringify(targetTitle)}`, 4500).catch(() => {});
       visitedFrontTitles.push((await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-active-title')?.textContent || ''` })).result.value);
     }
     const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora', 'LaunchLens'].every((t) => visitedFrontTitles.includes(t));

@@ -1756,6 +1756,18 @@ html[data-mode="read"] .gallery-cursor {
 }
 
 @media (max-width: 767px) {
+  .section-hero {
+    padding-top: 86px !important;
+  }
+  .mobile-nav-drawer .mobile-nav-link,
+  .mobile-nav-drawer .mobile-util-btn,
+  .mobile-nav-drawer .drawer-external-links a {
+    color: #f4f4f5 !important;
+  }
+  .mobile-nav-drawer .mobile-drawer-meta,
+  .mobile-nav-drawer .m-num {
+    color: #a1a1aa !important;
+  }
   .hero-intro-band {
     padding: 12px 0 18px;
     gap: 14px;
