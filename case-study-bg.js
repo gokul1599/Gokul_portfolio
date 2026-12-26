@@ -117,6 +117,59 @@
       hFill(ctx, (c) => c.arc(px, py, 26, 0, Math.PI * 2), 0.82);
       hStroke(ctx, (c) => c.arc(px, py, 48, 0, Math.PI * 2), 5, 0.72);
     });
+
+    // 5. Added Embossed Symbols: Fingerprint, Verified ID Card, Verified Document, Padlock, Keyhole
+    // 5a. Prominent: Sculpted Fingerprint (upper-left hero space)
+    const fx = W * 0.22, fy = H * 0.22;
+    hFill(ctx, (c) => c.ellipse(fx, fy, 128, 168, -0.08, 0, Math.PI * 2), 0.30, 18);
+    for (let r = 0; r < 8; r++) {
+      const rx = 24 + r * 14, ry = 36 + r * 17;
+      hStroke(ctx, (c) => {
+        c.ellipse(fx, fy, rx, ry, -0.08, Math.PI * (0.12 + r * 0.03), Math.PI * (1.88 - r * 0.04));
+      }, 5, 0.78 - r * 0.03);
+    }
+
+    // 5b. Prominent: Verified Identity Card (mid-center)
+    const ix = W * 0.42, iy = H * 0.45;
+    hFill(ctx, (c) => c.roundRect(ix - 165, iy - 105, 330, 210, 18), 0.48, 14);
+    hStroke(ctx, (c) => c.roundRect(ix - 165, iy - 105, 330, 210, 18), 5, 0.78);
+    hStroke(ctx, (c) => c.arc(ix - 95, iy - 24, 28, 0, Math.PI * 2), 5, 0.82);
+    hStroke(ctx, (c) => {
+      c.moveTo(ix - 135, iy + 55);
+      c.bezierCurveTo(ix - 135, iy + 18, ix - 55, iy + 18, ix - 55, iy + 55);
+    }, 5, 0.82);
+    for (let l = 0; l < 3; l++) {
+      hStroke(ctx, (c) => { c.moveTo(ix - 18, iy - 42 + l * 36); c.lineTo(ix + 122, iy - 42 + l * 36); }, 6, 0.72);
+    }
+    hStroke(ctx, (c) => {
+      c.moveTo(ix + 82, iy + 48); c.lineTo(ix + 100, iy + 66); c.lineTo(ix + 132, iy + 30);
+    }, 7, 0.90);
+
+    // 5c. Prominent: Verified Document / Certificate (lower-right)
+    const dx = W * 0.74, dy = H * 0.74;
+    hFill(ctx, (c) => c.roundRect(dx - 125, dy - 160, 250, 320, 14), 0.48, 14);
+    hStroke(ctx, (c) => c.roundRect(dx - 125, dy - 160, 250, 320, 14), 5, 0.76);
+    for (let l = 0; l < 5; l++) {
+      hStroke(ctx, (c) => { c.moveTo(dx - 86, dy - 104 + l * 38); c.lineTo(dx + (l === 4 ? 10 : 86), dy - 104 + l * 38); }, 5, 0.70);
+    }
+    hStroke(ctx, (c) => c.arc(dx + 58, dy + 92, 34, 0, Math.PI * 2), 5, 0.86);
+    hStroke(ctx, (c) => {
+      c.moveTo(dx + 44, dy + 124); c.lineTo(dx + 44, dy + 152);
+      c.moveTo(dx + 72, dy + 124); c.lineTo(dx + 72, dy + 152);
+    }, 5, 0.78);
+
+    // 5d. Smaller Detail: Minimal Padlock (upper-center)
+    const lx = W * 0.56, ly = H * 0.13;
+    hFill(ctx, (c) => c.roundRect(lx - 42, ly - 10, 84, 68, 12), 0.56, 10);
+    hStroke(ctx, (c) => c.arc(lx, ly - 10, 26, Math.PI, Math.PI * 2), 7, 0.82);
+
+    // 5e. Smaller Detail: Keyhole Security Symbol (lower-left)
+    const kx = W * 0.14, ky = H * 0.63;
+    hStroke(ctx, (c) => c.arc(kx, ky, 46, 0, Math.PI * 2), 5, 0.76);
+    hFill(ctx, (c) => {
+      c.arc(kx, ky - 10, 16, 0, Math.PI * 2);
+      c.moveTo(kx - 9, ky + 2); c.lineTo(kx + 9, ky + 2); c.lineTo(kx + 14, ky + 32); c.lineTo(kx - 14, ky + 32); c.closePath();
+    }, 0.80, 8);
   }
 
   function paintValtoraMural(ctx, W, H) {
@@ -153,6 +206,67 @@
       });
       hFill(ctx, (c) => c.arc(ox, oy, 32, 0, Math.PI * 2), 0.85);
     });
+
+    // 4. Added Embossed Symbols: Lightbulb, Business Blueprint, Compass, Building Flag, Interlocking Blocks
+    // 4a. Prominent: Sculpted Lightbulb (initial idea, upper-center)
+    const lbx = W * 0.50, lby = H * 0.15;
+    hFill(ctx, (c) => {
+      c.arc(lbx, lby - 28, 92, Math.PI * 0.78, Math.PI * 0.22, false);
+      c.bezierCurveTo(lbx + 62, lby + 48, lbx + 42, lby + 74, lbx + 42, lby + 104);
+      c.lineTo(lbx - 42, lby + 104);
+      c.bezierCurveTo(lbx - 42, lby + 74, lbx - 62, lby + 48, lbx - 71, lby + 30);
+      c.closePath();
+    }, 0.46, 14);
+    hStroke(ctx, (c) => c.arc(lbx, lby - 28, 92, Math.PI * 0.78, Math.PI * 0.22, false), 6, 0.82);
+    hStroke(ctx, (c) => {
+      c.moveTo(lbx - 24, lby + 28); c.lineTo(lbx - 16, lby - 24);
+      c.lineTo(lbx, lby - 8); c.lineTo(lbx + 16, lby - 24); c.lineTo(lbx + 24, lby + 28);
+    }, 5, 0.84);
+    [116, 134, 152].forEach((off) => {
+      hStroke(ctx, (c) => { c.moveTo(lbx - 36, lby + off); c.lineTo(lbx + 36, lby + off); }, 7, 0.78);
+    });
+
+    // 4b. Prominent: Business Blueprint (mid-right)
+    const bpx = W * 0.75, bpy = H * 0.44;
+    hFill(ctx, (c) => c.roundRect(bpx - 170, bpy - 120, 340, 240, 12), 0.44, 14);
+    hStroke(ctx, (c) => {
+      c.roundRect(bpx - 170, bpy - 120, 340, 240, 12);
+      c.moveTo(bpx - 170, bpy - 20); c.lineTo(bpx + 30, bpy - 20);
+      c.moveTo(bpx + 30, bpy - 120); c.lineTo(bpx + 30, bpy + 120);
+      c.moveTo(bpx - 50, bpy - 20); c.lineTo(bpx - 50, bpy + 120);
+    }, 5, 0.78);
+    for (let t = -140; t <= 140; t += 40) {
+      hStroke(ctx, (c) => { c.moveTo(bpx + t, bpy - 120); c.lineTo(bpx + t, bpy - 104); }, 3, 0.72);
+    }
+
+    // 4c. Prominent: Classic Compass (lower-left)
+    const cmx = W * 0.24, cmy = H * 0.80;
+    hFill(ctx, (c) => c.arc(cmx, cmy, 136, 0, Math.PI * 2), 0.42, 16);
+    hStroke(ctx, (c) => c.arc(cmx, cmy, 136, 0, Math.PI * 2), 7, 0.82);
+    hStroke(ctx, (c) => c.arc(cmx, cmy, 108, 0, Math.PI * 2), 4, 0.68);
+    for (let a = 0; a < 4; a++) {
+      const ang = (a * Math.PI) / 2;
+      hStroke(ctx, (c) => {
+        c.moveTo(cmx + Math.cos(ang) * 108, cmy + Math.sin(ang) * 108);
+        c.lineTo(cmx + Math.cos(ang) * 134, cmy + Math.sin(ang) * 134);
+      }, 6, 0.86);
+    }
+    hFill(ctx, (c) => {
+      c.moveTo(cmx + 68, cmy - 68); c.lineTo(cmx + 14, cmy + 14);
+      c.lineTo(cmx - 68, cmy + 68); c.lineTo(cmx - 14, cmy - 14); c.closePath();
+    }, 0.88, 10);
+
+    // 4d. Smaller Detail: Flag on Miniature Building (upper-left)
+    const flx = W * 0.26, fly = H * 0.08;
+    hFill(ctx, (c) => c.roundRect(flx - 36, fly + 34, 72, 48, 6), 0.56, 10);
+    hStroke(ctx, (c) => { c.moveTo(flx, fly + 34); c.lineTo(flx, fly - 24); }, 5, 0.84);
+    hFill(ctx, (c) => { c.moveTo(flx, fly - 24); c.lineTo(flx + 48, fly - 8); c.lineTo(flx, fly + 8); c.closePath(); }, 0.82, 8);
+
+    // 4e. Smaller Detail: Interlocking Geometric Building Blocks (mid-center)
+    const ibx = W * 0.48, iby = H * 0.62;
+    hFill(ctx, (c) => c.roundRect(ibx - 64, iby, 76, 52, 8), 0.60, 10);
+    hFill(ctx, (c) => c.roundRect(ibx - 16, iby - 42, 76, 52, 8), 0.68, 10);
+    hFill(ctx, (c) => c.roundRect(ibx + 28, iby + 12, 68, 48, 8), 0.58, 10);
   }
 
   function paintLifeHubMural(ctx, W, H) {
@@ -196,6 +310,81 @@
         }
       }
     });
+
+    // 4. Added Embossed Symbols: Hourglass, Task Checklist, Growing Plant, Open Book, Balance Scale
+    // 4a. Prominent: Sculpted Hourglass (upper-center)
+    const hgx = W * 0.49, hgy = H * 0.16;
+    hStroke(ctx, (c) => {
+      c.moveTo(hgx - 84, hgy - 120); c.lineTo(hgx + 84, hgy - 120);
+      c.moveTo(hgx - 84, hgy + 120); c.lineTo(hgx + 84, hgy + 120);
+    }, 10, 0.84);
+    hFill(ctx, (c) => {
+      c.moveTo(hgx - 68, hgy - 114);
+      c.bezierCurveTo(hgx - 68, hgy - 32, hgx - 14, hgy - 10, hgx - 12, hgy);
+      c.bezierCurveTo(hgx - 14, hgy + 10, hgx - 68, hgy + 32, hgx - 68, hgy + 114);
+      c.lineTo(hgx + 68, hgy + 114);
+      c.bezierCurveTo(hgx + 68, hgy + 32, hgx + 14, hgy + 10, hgx + 12, hgy);
+      c.bezierCurveTo(hgx + 14, hgy - 10, hgx + 68, hgy - 32, hgx + 68, hgy - 114);
+      c.closePath();
+    }, 0.44, 14);
+    hFill(ctx, (c) => {
+      c.moveTo(hgx - 46, hgy + 112);
+      c.quadraticCurveTo(hgx, hgy + 54, hgx + 46, hgy + 112);
+      c.closePath();
+    }, 0.78, 8);
+    hStroke(ctx, (c) => { c.moveTo(hgx, hgy + 6); c.lineTo(hgx, hgy + 72); }, 4, 0.76);
+
+    // 4b. Prominent: Task Checklist / Clipboard (mid-left)
+    const clx = W * 0.34, cly = H * 0.37;
+    hFill(ctx, (c) => c.roundRect(clx - 115, cly - 150, 230, 300, 18), 0.48, 14);
+    hFill(ctx, (c) => c.roundRect(clx - 46, cly - 168, 92, 34, 10), 0.76, 10);
+    for (let t = 0; t < 4; t++) {
+      const ty = cly - 86 + t * 62;
+      hStroke(ctx, (c) => c.roundRect(clx - 82, ty - 16, 32, 32, 6), 4, 0.78);
+      if (t < 3) {
+        hStroke(ctx, (c) => { c.moveTo(clx - 76, ty); c.lineTo(clx - 66, ty + 10); c.lineTo(clx - 52, ty - 10); }, 5, 0.90);
+      }
+      hStroke(ctx, (c) => { c.moveTo(clx - 32, ty); c.lineTo(clx + 84, ty); }, 6, 0.72);
+    }
+
+    // 4c. Prominent: Growing Plant (lower-right)
+    const plx = W * 0.78, ply = H * 0.80;
+    hFill(ctx, (c) => {
+      c.moveTo(plx - 62, ply + 50); c.lineTo(plx + 62, ply + 50);
+      c.lineTo(plx + 44, ply + 132); c.lineTo(plx - 44, ply + 132); c.closePath();
+    }, 0.62, 12);
+    hStroke(ctx, (c) => {
+      c.moveTo(plx, ply + 50);
+      c.bezierCurveTo(plx - 12, ply - 10, plx + 12, ply - 70, plx, ply - 135);
+    }, 7, 0.82);
+    [
+      [plx - 4, ply - 10, -0.55, 58, 26],
+      [plx + 4, ply - 48, 0.50, 62, 28],
+      [plx - 2, ply - 94, -0.45, 54, 24],
+      [plx + 2, ply - 132, 0.35, 46, 22]
+    ].forEach(([lx, ly, rot, rx, ry]) => {
+      hFill(ctx, (c) => c.ellipse(lx + Math.cos(rot) * rx * 0.7, ly - 10, rx, ry, rot, 0, Math.PI * 2), 0.72, 10);
+    });
+
+    // 4d. Smaller Detail: Minimal Open Book (center)
+    const obx = W * 0.48, oby = H * 0.54;
+    hStroke(ctx, (c) => {
+      c.moveTo(obx, oby - 26); c.lineTo(obx, oby + 46);
+      c.moveTo(obx, oby - 26); c.quadraticCurveTo(obx - 46, oby - 42, obx - 86, oby - 24);
+      c.lineTo(obx - 86, oby + 44); c.quadraticCurveTo(obx - 46, oby + 26, obx, oby + 46);
+      c.moveTo(obx, oby - 26); c.quadraticCurveTo(obx + 46, oby - 42, obx + 86, oby - 24);
+      c.lineTo(obx + 86, oby + 44); c.quadraticCurveTo(obx + 46, oby + 26, obx, oby + 46);
+    }, 5, 0.78);
+
+    // 4e. Smaller Detail: Balance Scale (lower-center)
+    const bsx = W * 0.48, bsy = H * 0.88;
+    hStroke(ctx, (c) => {
+      c.moveTo(bsx, bsy - 56); c.lineTo(bsx, bsy + 52);
+      c.moveTo(bsx - 38, bsy + 52); c.lineTo(bsx + 38, bsy + 52);
+      c.moveTo(bsx - 74, bsy - 40); c.lineTo(bsx + 74, bsy - 40);
+      c.arc(bsx - 74, bsy + 8, 28, 0, Math.PI, false);
+      c.arc(bsx + 74, bsy + 8, 28, 0, Math.PI, false);
+    }, 5, 0.78);
   }
 
   function paintTeluguvaMural(ctx, W, H) {
@@ -241,6 +430,72 @@
         hStroke(ctx, (c) => c.ellipse(kx + Math.cos(a) * 68, ky + Math.sin(a) * 68, 38, 16, a, 0, Math.PI * 2), 5, 0.66);
       }
     });
+
+    // 4. Added Embossed Symbols: Open Telugu Book, Traditional Writing Pen, Telugu Speech Bubble "అ", Ink Pot, Rolled Scroll
+    // 4a. Prominent: Sculpted Open Telugu Book (upper-center)
+    const bkx = W * 0.50, bky = H * 0.18;
+    hFill(ctx, (c) => {
+      c.moveTo(bkx, bky - 92);
+      c.quadraticCurveTo(bkx - 100, bky - 126, bkx - 196, bky - 90);
+      c.lineTo(bkx - 196, bky + 96);
+      c.quadraticCurveTo(bkx - 100, bky + 62, bkx, bky + 96);
+      c.quadraticCurveTo(bkx + 100, bky + 62, bkx + 196, bky + 96);
+      c.lineTo(bkx + 196, bky - 90);
+      c.quadraticCurveTo(bkx + 100, bky - 126, bkx, bky - 92);
+      c.closePath();
+    }, 0.46, 14);
+    hStroke(ctx, (c) => { c.moveTo(bkx, bky - 92); c.lineTo(bkx, bky + 96); }, 6, 0.82);
+    hText(ctx, 'తెలుగు', bkx - 98, bky - 16, '400 42px "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif', 0.88);
+    hText(ctx, 'భాష', bkx + 98, bky - 16, '400 42px "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif', 0.88);
+    for (let l = 0; l < 2; l++) {
+      hStroke(ctx, (c) => {
+        c.moveTo(bkx - 156, bky + 34 + l * 28); c.lineTo(bkx - 36, bky + 34 + l * 28);
+        c.moveTo(bkx + 36, bky + 34 + l * 28); c.lineTo(bkx + 156, bky + 34 + l * 28);
+      }, 4, 0.68);
+    }
+
+    // 4b. Prominent: Traditional Writing Pen (Kalam) + Calligraphic Ink Stroke (mid-center)
+    const pnx = W * 0.49, pny = H * 0.48;
+    hFill(ctx, (c) => {
+      c.moveTo(pnx - 86, pny + 88);
+      c.lineTo(pnx - 42, pny + 68);
+      c.lineTo(pnx + 92, pny - 66);
+      c.lineTo(pnx + 68, pny - 90);
+      c.lineTo(pnx - 66, pny + 44);
+      c.closePath();
+    }, 0.64, 12);
+    hStroke(ctx, (c) => {
+      c.moveTo(pnx - 86, pny + 88); c.lineTo(pnx - 54, pny + 56);
+      c.moveTo(pnx - 94, pny + 102);
+      c.bezierCurveTo(pnx - 20, pny + 130, pnx + 40, pny + 80, pnx + 115, pny + 108);
+    }, 5, 0.84);
+
+    // 4c. Prominent: Sculpted Speech Bubble with "అ" (lower-center)
+    const sbx = W * 0.50, sby = H * 0.72;
+    hFill(ctx, (c) => {
+      c.roundRect(sbx - 140, sby - 98, 280, 186, 46);
+      c.moveTo(sbx - 68, sby + 84);
+      c.lineTo(sbx - 98, sby + 138);
+      c.lineTo(sbx - 18, sby + 84);
+    }, 0.48, 14);
+    hStroke(ctx, (c) => c.roundRect(sbx - 140, sby - 98, 280, 186, 46), 5, 0.80);
+    hText(ctx, 'అ', sbx, sby - 6, '400 108px "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif', 0.90);
+
+    // 4d. Smaller Detail: Traditional Ink Pot (mid-left)
+    const ikx = W * 0.16, iky = H * 0.54;
+    hFill(ctx, (c) => {
+      c.ellipse(ikx, iky + 24, 46, 36, 0, 0, Math.PI * 2);
+      c.roundRect(ikx - 20, iky - 26, 40, 24, 6);
+    }, 0.62, 10);
+    hStroke(ctx, (c) => { c.moveTo(ikx - 28, iky - 26); c.lineTo(ikx + 28, iky - 26); }, 6, 0.82);
+
+    // 4e. Smaller Detail: Rolled Palm-Leaf Scroll (lower-right)
+    const scx = W * 0.80, scy = H * 0.86;
+    hFill(ctx, (c) => c.roundRect(scx - 96, scy - 32, 192, 64, 24), 0.56, 10);
+    hStroke(ctx, (c) => {
+      c.arc(scx + 76, scy, 24, 0, Math.PI * 2);
+      c.moveTo(scx - 12, scy - 32); c.lineTo(scx - 12, scy + 32);
+    }, 5, 0.80);
   }
 
   function paintDevYatraMural(ctx, W, H) {
@@ -293,6 +548,79 @@
       hFill(ctx, (c) => c.arc(rx, ry, 22, 0, Math.PI * 2), 0.84);
       hStroke(ctx, (c) => c.arc(rx, ry, 44, 0, Math.PI * 2), 5, 0.72);
     });
+
+    // 4. Added Embossed Symbols: Temple Bell, Diya, Pilgrimage Footprints, Kalasha, Carved Stone Pillar
+    // 4a. Prominent: Traditional Indian Temple Bell (upper-center)
+    const blx = W * 0.49, bly = H * 0.16;
+    hStroke(ctx, (c) => {
+      c.moveTo(blx, bly - 138); c.lineTo(blx, bly - 96);
+      c.arc(blx, bly - 86, 16, 0, Math.PI * 2);
+    }, 6, 0.82);
+    hFill(ctx, (c) => {
+      c.moveTo(blx - 42, bly - 68);
+      c.quadraticCurveTo(blx, bly - 84, blx + 42, bly - 68);
+      c.bezierCurveTo(blx + 54, bly - 12, blx + 92, bly + 48, blx + 112, bly + 82);
+      c.lineTo(blx - 112, bly + 82);
+      c.bezierCurveTo(blx - 92, bly + 48, blx - 54, bly - 12, blx - 42, bly - 68);
+      c.closePath();
+    }, 0.56, 14);
+    [bly - 24, bly + 46, bly + 76].forEach((ry) => {
+      hStroke(ctx, (c) => { c.moveTo(blx - 76, ry); c.lineTo(blx + 76, ry); }, 5, 0.82);
+    });
+    hFill(ctx, (c) => c.arc(blx, bly + 104, 18, 0, Math.PI * 2), 0.86, 8);
+
+    // 4b. Prominent: Traditional Diya Oil Lamp (mid-left)
+    const dyx = W * 0.22, dyy = H * 0.49;
+    hFill(ctx, (c) => {
+      c.moveTo(dyx - 108, dyy + 18);
+      c.quadraticCurveTo(dyx, dyy + 112, dyx + 118, dyy + 12);
+      c.quadraticCurveTo(dyx + 48, dyy + 34, dyx - 108, dyy + 18);
+      c.closePath();
+    }, 0.62, 12);
+    hFill(ctx, (c) => {
+      c.moveTo(dyx + 86, dyy + 6);
+      c.bezierCurveTo(dyx + 116, dyy - 26, dyx + 102, dyy - 68, dyx + 86, dyy - 92);
+      c.bezierCurveTo(dyx + 70, dyy - 68, dyx + 56, dyy - 26, dyx + 86, dyy + 6);
+      c.closePath();
+    }, 0.84, 10);
+
+    // 4c. Prominent: Pilgrimage Footprints along lower route
+    [
+      [W * 0.44, H * 0.72, -0.35],
+      [W * 0.52, H * 0.77, -0.30],
+      [W * 0.60, H * 0.82, -0.25]
+    ].forEach(([px, py, rot]) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+      hFill(ctx, (c) => {
+        c.ellipse(0, 12, 22, 34, 0, 0, Math.PI * 2);
+        c.ellipse(0, -26, 16, 18, 0, 0, Math.PI * 2);
+      }, 0.64, 10);
+      for (let t = -2; t <= 2; t++) {
+        hFill(ctx, (c) => c.arc(t * 9, -48 - (2 - Math.abs(t)) * 3, 4.5, 0, Math.PI * 2), 0.78, 6);
+      }
+      ctx.restore();
+    });
+
+    // 4d. Smaller Detail: Traditional Kalasha (center-mid)
+    const klx = W * 0.52, kly = H * 0.56;
+    hFill(ctx, (c) => {
+      c.ellipse(klx, kly + 18, 44, 38, 0, 0, Math.PI * 2);
+      c.roundRect(klx - 18, kly - 32, 36, 20, 6);
+    }, 0.62, 10);
+    hFill(ctx, (c) => c.arc(klx, kly - 44, 16, 0, Math.PI * 2), 0.78, 8);
+
+    // 4e. Smaller Detail: Carved Stone Pillar (mid-right)
+    const plx = W * 0.86, ply = H * 0.45;
+    hFill(ctx, (c) => {
+      c.roundRect(plx - 36, ply + 76, 72, 24, 4);
+      c.roundRect(plx - 22, ply - 76, 44, 152, 4);
+      c.roundRect(plx - 36, ply - 100, 72, 24, 4);
+    }, 0.58, 10);
+    [-10, 0, 10].forEach((ox) => {
+      hStroke(ctx, (c) => { c.moveTo(plx + ox, ply - 66); c.lineTo(plx + ox, ply + 66); }, 3, 0.78);
+    });
   }
 
   function paintLaunchLensMural(ctx, W, H) {
@@ -341,6 +669,73 @@
         c.moveTo(cx - 14, cy); c.lineTo(cx - 3, cy + 12); c.lineTo(cx + 16, cy - 12);
       }, 7, 0.92);
     }
+
+    // 4. Added Embossed Symbols: Browser Window, Smartphone, Performance Speedometer, Accessibility, Broken-Link Chain
+    // 4a. Prominent: Browser Window (upper-center)
+    const bwx = W * 0.48, bwy = H * 0.17;
+    hFill(ctx, (c) => c.roundRect(bwx - 170, bwy - 118, 340, 236, 18), 0.44, 14);
+    hStroke(ctx, (c) => {
+      c.roundRect(bwx - 170, bwy - 118, 340, 236, 18);
+      c.moveTo(bwx - 170, bwy - 66); c.lineTo(bwx + 170, bwy - 66);
+    }, 5, 0.80);
+    [-138, -116, -94].forEach((ox) => {
+      hFill(ctx, (c) => c.arc(bwx + ox, bwy - 92, 7, 0, Math.PI * 2), 0.86, 6);
+    });
+    for (let l = 0; l < 3; l++) {
+      hStroke(ctx, (c) => { c.moveTo(bwx - 130, bwy - 22 + l * 42); c.lineTo(bwx + (l === 2 ? 40 : 130), bwy - 22 + l * 42); }, 6, 0.70);
+    }
+
+    // 4b. Prominent: Smartphone for Responsive Testing (lower-right)
+    const spx = W * 0.82, spy = H * 0.78;
+    hFill(ctx, (c) => c.roundRect(spx - 86, spy - 156, 172, 312, 26), 0.48, 14);
+    hStroke(ctx, (c) => {
+      c.roundRect(spx - 86, spy - 156, 172, 312, 26);
+      c.roundRect(spx - 68, spy - 120, 136, 236, 10);
+      c.moveTo(spx - 24, spy - 138); c.lineTo(spx + 24, spy - 138);
+    }, 5, 0.78);
+    hFill(ctx, (c) => c.roundRect(spx - 48, spy - 94, 96, 52, 8), 0.70, 8);
+    hStroke(ctx, (c) => {
+      c.moveTo(spx - 48, spy - 12); c.lineTo(spx + 48, spy - 12);
+      c.moveTo(spx - 48, spy + 22); c.lineTo(spx + 28, spy + 22);
+    }, 5, 0.72);
+
+    // 4c. Prominent: Performance Speedometer / Gauge (mid-left, near calibration)
+    const gax = W * 0.24, gay = H * 0.37;
+    hFill(ctx, (c) => c.arc(gax, gay + 20, 136, Math.PI, Math.PI * 2), 0.40, 14);
+    hStroke(ctx, (c) => c.arc(gax, gay + 20, 136, Math.PI, Math.PI * 2), 8, 0.84);
+    for (let t = 0; t <= 6; t++) {
+      const ang = Math.PI + (t / 6) * Math.PI;
+      hStroke(ctx, (c) => {
+        c.moveTo(gax + Math.cos(ang) * 106, gay + 20 + Math.sin(ang) * 106);
+        c.lineTo(gax + Math.cos(ang) * 130, gay + 20 + Math.sin(ang) * 130);
+      }, 5, 0.82);
+    }
+    hFill(ctx, (c) => c.arc(gax, gay + 20, 18, 0, Math.PI * 2), 0.88, 8);
+    hStroke(ctx, (c) => { c.moveTo(gax, gay + 20); c.lineTo(gax + 78, gay - 52); }, 8, 0.92);
+
+    // 4d. Smaller Detail: Accessibility Symbol (lower-center)
+    const acx = W * 0.50, acy = H * 0.80;
+    hStroke(ctx, (c) => c.arc(acx, acy, 58, 0, Math.PI * 2), 5, 0.76);
+    hFill(ctx, (c) => c.arc(acx, acy - 26, 10, 0, Math.PI * 2), 0.86, 6);
+    hStroke(ctx, (c) => {
+      c.moveTo(acx - 28, acy - 8); c.lineTo(acx + 28, acy - 8);
+      c.moveTo(acx, acy - 8); c.lineTo(acx, acy + 14);
+      c.moveTo(acx, acy + 14); c.lineTo(acx - 16, acy + 36);
+      c.moveTo(acx, acy + 14); c.lineTo(acx + 16, acy + 36);
+    }, 5, 0.84);
+
+    // 4e. Smaller Detail: Broken-Link Chain Symbol (center-mid)
+    const chx = W * 0.44, chy = H * 0.58;
+    ctx.save();
+    ctx.translate(chx, chy);
+    ctx.rotate(-0.65);
+    hStroke(ctx, (c) => c.roundRect(-62, -16, 46, 32, 16), 6, 0.82);
+    hStroke(ctx, (c) => c.roundRect(16, -16, 46, 32, 16), 6, 0.82);
+    hStroke(ctx, (c) => {
+      c.moveTo(-4, -24); c.lineTo(-8, -36);
+      c.moveTo(4, 24); c.lineTo(8, 36);
+    }, 4, 0.78);
+    ctx.restore();
   }
 
   function createProjectReliefTexture(THREE, projectKey) {
