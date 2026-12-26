@@ -281,7 +281,6 @@
     window.openMobileMenu = openMobileMenu;
 
     const mBtnTerminal = $("#m-btn-terminal");
-    const mBtnSound = $("#m-btn-sound");
     const mBtnCmd = $("#m-btn-cmd");
     const mBtnRecruiter = $("#m-btn-recruiter");
     const mBtnMode = $("#m-btn-mode");
@@ -290,11 +289,6 @@
       mBtnTerminal.addEventListener("click", () => {
         closeMobileMenu();
         if (window.openTerminal) window.openTerminal();
-      });
-    }
-    if (mBtnSound) {
-      mBtnSound.addEventListener("click", () => {
-        if (window.GokulAudio) window.GokulAudio.toggle();
       });
     }
     if (mBtnCmd) {
@@ -837,7 +831,6 @@
       // 03 — INTERACTIVE TOOLS
       { group: "03 — INTERACTIVE TOOLS", tag: "CLI + AI", icon: ICONS.terminal, curated: true, title: "Developer Terminal", desc: "Open interactive CLI shell & grounded AI portfolio assistant", keywords: "terminal cli shell console command grounded ai assistant prompt", action: () => { closePalette(); if (window.openTerminal) window.openTerminal(lastTriggerEl); } },
       { group: "03 — INTERACTIVE TOOLS", tag: "Mode", icon: ICONS.eye, curated: false, title: "Toggle Experience Mode / Read Mode", desc: "Switch between full animated environment and calm Read Mode", keywords: "mode read experience toggle minimal motion theme switch", action: () => { closePalette(); if (window.toggleExperienceMode) window.toggleExperienceMode(); } },
-      { group: "03 — INTERACTIVE TOOLS", tag: "Audio", icon: ICONS.volume, curated: false, title: "Toggle Sound Effects", desc: "Enable or mute procedural Web Audio interface haptics", keywords: "audio sound sfx mute volume web audio haptics", action: () => { closePalette(); if (window.GokulAudio) window.GokulAudio.toggle(); } },
 
       // 04 — QUICK ACTIONS
       { group: "04 — QUICK ACTIONS", tag: "Document", icon: ICONS.file, curated: true, title: "View Résumé", desc: "Open print & ATS-ready developer résumé", keywords: "resume cv pdf print credentials profile", action: () => { closePalette(); window.open("assets/resume/resume.html", "_blank", "noopener,noreferrer"); } },
