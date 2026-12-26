@@ -169,7 +169,7 @@ server.listen(0, async () => {
 
   try {
     let wsUrl = null;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 80; i++) {
       await new Promise((r) => setTimeout(r, 250));
       try {
         const res = await fetch('http://127.0.0.1:9239/json/list');
