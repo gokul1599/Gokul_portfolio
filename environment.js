@@ -64,36 +64,23 @@
     contact:    buildEnvState('contact', '#070A09', '#0D1310', '#141B16', '#F2D59B', '#9CC4A6')
   };
 
-  const BG_IMAGE_URLS = [
-    'assets/backgrounds/a_wide_cinematic_dark_elegant_sci_fi_ethereal_w.png',
-    'assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png',
-    'assets/backgrounds/a_wide_cinematic_dark_atmospheric_3d_cgi_web_po.png',
-    'assets/backgrounds/a_cinematic_ultra_detailed_dark_dreamy_sci_fi.png'
-  ];
-
   const PROJECT_WORLD_ASSETS = {
     aheadguard: {
-      url: 'assets/backgrounds/projects/aheadguard_ai_bg_1796286036527.jpg',
       edgeHi: '#B6E6F2', edgeMid: '#2C6A82', edgeDark: '#050D1A'
     },
     valtora: {
-      url: 'assets/backgrounds/projects/valtora_universe_bg_1796286036937.jpg',
       edgeHi: '#EAE0C8', edgeMid: '#6F588C', edgeDark: '#100A1B'
     },
     lifehub: {
-      url: 'assets/backgrounds/projects/lifehub_ecosystem_bg_1796286037564.jpg',
       edgeHi: '#E5E8DE', edgeMid: '#4F7361', edgeDark: '#08140F'
     },
     teluguva: {
-      url: 'assets/backgrounds/projects/teluguva_heritage_bg_1796286039045.jpg',
       edgeHi: '#EAD9BC', edgeMid: '#7D5738', edgeDark: '#150E0A'
     },
     devyatra: {
-      url: 'assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg',
       edgeHi: '#D8E7F5', edgeMid: '#42597A', edgeDark: '#070C17'
     },
     launchlens: {
-      url: 'assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png',
       edgeHi: '#BCEBFD', edgeMid: '#0284C7', edgeDark: '#061018'
     }
   };
