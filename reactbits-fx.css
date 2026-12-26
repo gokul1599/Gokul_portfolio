@@ -1,0 +1,413 @@
+/* ==========================================================================
+   GOKUL LABS — REACT BITS-INSPIRED FOREGROUND INTERACTION LAYER
+   Pure CSS + lightweight vanilla JS adaptations of:
+   - Pill Nav (sliding indicator)
+   - Electric Border (focus-only animated border on search & terminal inputs)
+   - Specular Button + Magnet + Click Spark (primary CTAs)
+   - Spotlight Card (pointer-following highlight on project & studio cards)
+   - Masked Heading / Shiny Text / Scroll Reveal / Animated List
+   Strictly foreground UI only; protects environment.js & case-study-bg.js.
+   ========================================================================== */
+
+:root {
+  --rb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rb-fast: 160ms;
+  --rb-std: 260ms;
+  --rb-card: 340ms;
+  --rb-reveal: 560ms;
+  --rb-accent: #2D5A47;
+  --rb-accent-soft: rgba(45, 90, 71, 0.11);
+  --rb-gold: rgba(180, 138, 62, 0.24);
+}
+
+/* 1. PILL NAV — Smooth Sliding Indicator on Desktop Primary Nav */
+.nav-desktop .nav-list {
+  position: relative;
+}
+
+.rb-nav-pill {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--ink-primary, #111111);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--rb-std) var(--rb-ease),
+              width var(--rb-std) var(--rb-ease),
+              opacity 180ms ease;
+  will-change: transform, width;
+}
+
+.rb-nav-pill.is-ready {
+  opacity: 1;
+}
+
+.nav-desktop .nav-link {
+  position: relative;
+  transition: color var(--rb-fast) ease, opacity var(--rb-fast) ease;
+}
+
+.nav-desktop .nav-link:focus-visible {
+  outline: 2px solid var(--rb-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Mobile Drawer Staggered Item Entrance */
+.mobile-nav-drawer .mobile-nav-link,
+.mobile-nav-drawer .mobile-util-btn {
+  transition: transform 320ms var(--rb-ease),
+              opacity 280ms ease,
+              color var(--rb-fast) ease,
+              background-color var(--rb-fast) ease,
+              border-color var(--rb-fast) ease;
+}
+
+.mobile-nav-drawer:not(.open) .mobile-nav-link,
+.mobile-nav-drawer:not(.open) .mobile-util-btn {
+  opacity: 0;
+  transform: translate3d(-10px, 0, 0);
+}
+
+.mobile-nav-drawer.open .mobile-nav-link,
+.mobile-nav-drawer.open .mobile-util-btn {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: var(--rb-stagger, 0ms);
+}
+
+/* 2. ELECTRIC BORDER — Restrained Focus-Only Traveling Light on Search & Terminal Inputs */
+@keyframes rbBorderTravel {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.cmd-input-wrap,
+.cs-search-head,
+.terminal-input-row {
+  position: relative;
+  transition: border-color var(--rb-std) ease, box-shadow var(--rb-std) ease;
+}
+
+.cmd-input-wrap::after,
+.cs-search-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--rb-accent) 35%, #5BA886 50%, var(--rb-accent) 65%, transparent 100%);
+  background-size: 200% 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rb-std) ease;
+}
+
+.cmd-input-wrap:focus-within::after,
+.cs-search-head:focus-within::after {
+  opacity: 1;
+  animation: rbBorderTravel 2.6s linear infinite;
+}
+
+.cmd-search-icon {
+  transition: transform var(--rb-fast) var(--rb-ease), color var(--rb-fast) ease;
+}
+
+.cmd-input-wrap:focus-within .cmd-search-icon {
+  transform: scale(1.08);
+  color: var(--rb-accent);
+}
+
+.cmd-clear-btn,
+.cs-search-clear {
+  transition: transform var(--rb-fast) var(--rb-ease), background-color var(--rb-fast) ease;
+}
+
+.cmd-clear-btn:active,
+.cs-search-clear:active {
+  transform: scale(0.94);
+}
+
+/* 3. SPECULAR BUTTON + MAGNETIC + CLICK SPARK */
+.rb-specular {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--rb-std) var(--rb-ease),
+              box-shadow var(--rb-std) var(--rb-ease),
+              background-color var(--rb-std) ease,
+              border-color var(--rb-std) ease;
+}
+
+.rb-specular::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(
+    circle 90px at var(--rx, 50%) var(--ry, 50%),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.rb-specular:hover::before,
+.rb-specular:focus-visible::before {
+  opacity: 1;
+}
+
+/* Click Spark Particles */
+.rb-spark-dot {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--rb-accent);
+  pointer-events: none;
+  z-index: 9998;
+  will-change: transform, opacity;
+  animation: rbSparkFly 380ms var(--rb-ease) forwards;
+}
+
+@keyframes rbSparkFly {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sx, 14px), var(--sy, -14px), 0) scale(0.25);
+  }
+}
+
+/* 4. SPOTLIGHT CARD — Soft Pointer Highlight on Project & Studio Cards */
+.rb-spotlight {
+  position: relative;
+  transition: border-color var(--rb-card) ease,
+              box-shadow var(--rb-card) var(--rb-ease),
+              transform var(--rb-card) var(--rb-ease);
+}
+
+.rb-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 260px at var(--sx, 50%) var(--sy, 50%),
+    rgba(45, 90, 71, 0.075) 0%,
+    rgba(255, 255, 255, 0.16) 40%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  z-index: 1;
+}
+
+.rb-spotlight:hover::after,
+.rb-spotlight:focus-within::after {
+  opacity: 1;
+}
+
+.ig-project-row.rb-spotlight .ig-project-media img {
+  transition: transform 480ms var(--rb-ease), filter 320ms ease;
+}
+
+.ig-project-row.rb-spotlight:hover .ig-project-media img,
+.ig-project-row.rb-spotlight:focus-within .ig-project-media img {
+  transform: scale(1.024);
+}
+
+.ig-project-row.rb-spotlight:hover .ig-project-title,
+.ig-project-row.rb-spotlight:focus-within .ig-project-title {
+  transform: translate3d(4px, 0, 0);
+}
+
+.ig-project-row .ig-project-title {
+  transition: transform 300ms var(--rb-ease), color 220ms ease;
+}
+
+/* 5. SHINY TEXT & MASKED HEADING REVEALS */
+@keyframes rbShinySweep {
+  0%   { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+.rb-shiny-text {
+  background-image: linear-gradient(
+    110deg,
+    currentColor 38%,
+    rgba(45, 90, 71, 0.85) 50%,
+    currentColor 62%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rbShinySweep 6.5s ease-in-out infinite;
+}
+
+.rb-scroll-reveal {
+  opacity: 0.12;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity var(--rb-reveal) var(--rb-ease),
+              transform var(--rb-reveal) var(--rb-ease);
+}
+
+.rb-scroll-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 6. SKILL CHIPS & JOURNEY TIMELINE (Animated List) */
+.stack-idx-items span {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: transform var(--rb-fast) var(--rb-ease),
+              background-color var(--rb-fast) ease,
+              border-color var(--rb-fast) ease,
+              color var(--rb-fast) ease;
+}
+
+.stack-idx-items span:hover {
+  transform: translate3d(0, -2px, 0);
+  background-color: var(--rb-accent-soft);
+  border-color: rgba(45, 90, 71, 0.24);
+  color: #111111;
+}
+
+.journey-index-row {
+  position: relative;
+  transition: transform var(--rb-std) var(--rb-ease),
+              border-color var(--rb-std) ease,
+              background-color var(--rb-std) ease;
+}
+
+.journey-index-row:hover {
+  transform: translate3d(4px, 0, 0);
+}
+
+.journey-index-row:hover .entry-title {
+  color: var(--rb-accent);
+}
+
+.journey-index-row .entry-title {
+  transition: color var(--rb-fast) ease;
+}
+
+/* 7. AI PROMPT CHIPS, MODALS, COPY BUTTON & FOOTER POLISH */
+.ai-prompt-chip {
+  transition: transform var(--rb-fast) var(--rb-ease),
+              background-color var(--rb-fast) ease,
+              border-color var(--rb-fast) ease,
+              box-shadow var(--rb-fast) ease;
+}
+
+.ai-prompt-chip:hover,
+.ai-prompt-chip:focus-visible {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--rb-accent);
+  box-shadow: 0 8px 20px rgba(45, 90, 71, 0.10);
+}
+
+.cmd-palette-modal,
+.recruiter-drawer,
+.case-study-drawer,
+.terminal-window {
+  transition: transform 280ms var(--rb-ease), opacity 240ms ease;
+}
+
+.cmd-item {
+  transition: background-color 140ms ease, transform 160ms var(--rb-ease);
+}
+
+.cmd-item:hover,
+.cmd-item[aria-selected="true"] {
+  transform: translate3d(3px, 0, 0);
+}
+
+.btn-copy-email {
+  transition: transform var(--rb-fast) var(--rb-ease),
+              background-color var(--rb-fast) ease,
+              border-color var(--rb-fast) ease;
+}
+
+.btn-copy-email:hover,
+.btn-copy-email:focus-visible {
+  transform: translate3d(0, -1px, 0);
+}
+
+.footer-links a {
+  position: relative;
+  transition: color var(--rb-fast) ease, opacity var(--rb-fast) ease;
+}
+
+.footer-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--rb-ease);
+}
+
+.footer-links a:hover::after,
+.footer-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.back-top-link {
+  transition: transform var(--rb-fast) var(--rb-ease), opacity var(--rb-fast) ease;
+}
+
+.back-top-link:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Reduced Motion & Coarse Touch Protections */
+@media (prefers-reduced-motion: reduce) {
+  .rb-nav-pill,
+  .rb-specular,
+  .rb-specular::before,
+  .rb-spotlight,
+  .rb-spotlight::after,
+  .rb-scroll-reveal,
+  .rb-shiny-text,
+  .mobile-nav-drawer .mobile-nav-link,
+  .mobile-nav-drawer .mobile-util-btn,
+  .stack-idx-items span,
+  .journey-index-row,
+  .ai-prompt-chip,
+  .footer-links a::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .rb-scroll-reveal {
+    opacity: 1 !important;
+  }
+  .cmd-input-wrap::after,
+  .cs-search-head::after {
+    animation: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .rb-specular::before,
+  .rb-spotlight::after {
+    display: none;
+  }
+}
