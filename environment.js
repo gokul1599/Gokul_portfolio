@@ -1020,19 +1020,20 @@
           float rimLight = smoothstep(0.18, 0.92, hC);
           float ao = 1.0 - smoothstep(0.04, 0.42, hC) * 0.045;
 
-          // Soft smoke-like FBO brush trail + active cursor spotlight
+          // Soft smoke-like FBO brush trail + active cursor flashlight/spotlight mask
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
           float spotDist = length(spotDelta);
           float spotNoise = texture2D(uNoiseTex, vUv * 2.2 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotRadius = mix(0.28, 0.42, uHoverProgress);
+          float spotRadius = mix(0.32, 0.44, uHoverProgress);
           float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.05);
           float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.45, 0.0, 1.0);
-          float revealMask = clamp(max(spotBeam * 0.96, trailMask), 0.0, 1.0);
+          float revealMask = clamp(max(spotBeam * 0.98, trailMask), 0.0, 1.0);
 
-          // Monochrome architectural relief: subtle at rest (~0.18), crisp ivory/shadow sculpture on hover
-          float vis = mix(0.18, 1.0, revealMask);
-          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.36 + rimLight * 0.13;
+          // Monochrome architectural relief: quiet at rest (~0.07), crisp ivory/shadow sculpture inside flashlight beam
+          float vis = mix(0.07, 1.0, revealMask);
+          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.38 + rimLight * 0.14;
           col = mix(col, sculpted, vis);
+          col += vec3(0.032) * spotBeam;
 
           col += filmGrain(vUv, uTime) * 0.007;
           gl_FragColor = vec4(col, 1.0);
@@ -1825,6 +1826,8 @@
     if (reducedMotion.matches) return;
     pointerUvX = clamp(e.clientX / Math.max(1, width), 0, 1);
     pointerUvY = clamp(1 - e.clientY / Math.max(1, height), 0, 1);
+    document.documentElement.style.setProperty('--env-mx', `${(pointerUvX * 100).toFixed(1)}%`);
+    document.documentElement.style.setProperty('--env-my', `${((1 - pointerUvY) * 100).toFixed(1)}%`);
     if (envCursor && e.pointerType === 'mouse') {
       envCursorTargetX = e.clientX;
       envCursorTargetY = e.clientY;

@@ -36,6 +36,22 @@
   display: block;
 }
 
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle 520px at var(--env-mx, 30%) var(--env-my, 25%), rgba(255, 255, 255, 0.24) 0%, transparent 72%);
+  transition: opacity 240ms ease;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  body::before {
+    display: none;
+  }
+}
+
 .site-header,
 #main-content,
 .site-footer {
