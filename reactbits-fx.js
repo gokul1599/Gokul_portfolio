@@ -173,7 +173,7 @@
   /* 4. SPOTLIGHT CARDS — Project Cards, Studio Cards, Case Study Panels */
   function initSpotlightCards() {
     const cardSelectors = [
-      '.ig-project-row',
+      '.ig-project-block',
       '.ai-discovery-card',
       '.built-with-card',
       '.rec-section-card',
