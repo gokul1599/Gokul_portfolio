@@ -4,6 +4,7 @@ const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
 const { resolveChromePath } = require('../lib/resolve-chrome');
+const { createCdpSession } = require('../lib/cdp');
 
 const rootDir = path.resolve(__dirname, '..', '..');
 
@@ -48,29 +49,7 @@ const server = http.createServer((req, res) => {
 });
 
 async function cdpSession(wsUrl) {
-  const ws = new WebSocket(wsUrl);
-  await new Promise((resolve, reject) => {
-    ws.onopen = resolve;
-    ws.onerror = reject;
-  });
-  let msgId = 1;
-  const pending = new Map();
-  ws.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    if (data.id && pending.has(data.id)) {
-      const { resolve, reject } = pending.get(data.id);
-      pending.delete(data.id);
-      if (data.error) reject(new Error(data.error.message));
-      else resolve(data.result);
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const id = msgId++;
-      pending.set(id, { resolve, reject });
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  return { ws, send };
+  return createCdpSession(wsUrl);
 }
 
 const AUDIT_EXPRESSION = `(() => {
