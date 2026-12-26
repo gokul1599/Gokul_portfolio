@@ -445,108 +445,126 @@
 
       // 1. Sculpted AI Robot (top-left)
       drawSoft(() => {
-        ctx.lineWidth = 10;
+        ctx.lineWidth = 11;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        // Antenna
-        ctx.beginPath(); ctx.moveTo(220, 128); ctx.lineTo(220, 158); ctx.stroke();
-        ctx.beginPath(); ctx.arc(220, 118, 12, 0, Math.PI * 2); ctx.fill();
-        // Head
-        roundRect(148, 158, 144, 102, 26); ctx.stroke();
-        // Visor & Eyes
-        roundRect(172, 184, 96, 40, 14); ctx.fill();
-        // Ears
-        roundRect(128, 190, 18, 38, 6); ctx.fill();
-        roundRect(294, 190, 18, 38, 6); ctx.fill();
-        // Torso & Arms
-        roundRect(156, 274, 128, 96, 20); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(156, 294); ctx.lineTo(118, 344); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(284, 294); ctx.lineTo(322, 344); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(190, 92); ctx.lineTo(190, 124); ctx.stroke();
+        ctx.beginPath(); ctx.arc(190, 82, 12, 0, Math.PI * 2); ctx.fill();
+        roundRect(118, 124, 144, 100, 26); ctx.stroke();
+        roundRect(142, 150, 96, 38, 14); ctx.fill();
+        roundRect(98, 156, 18, 36, 6); ctx.fill();
+        roundRect(264, 156, 18, 36, 6); ctx.fill();
+        roundRect(126, 238, 128, 92, 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(126, 258); ctx.lineTo(88, 308); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(254, 258); ctx.lineTo(292, 308); ctx.stroke();
       });
 
       // 2. Sculpted Computer / Laptop Workstation (top-right)
       drawSoft(() => {
-        ctx.lineWidth = 10;
+        ctx.lineWidth = 11;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        // Monitor / Screen
-        roundRect(620, 150, 236, 150, 16); ctx.stroke();
-        // Code lines inside screen
-        ctx.fillRect(648, 182, 84, 12);
-        ctx.fillRect(648, 208, 142, 10);
-        ctx.fillRect(648, 232, 112, 10);
-        ctx.fillRect(648, 256, 164, 10);
-        // Keyboard base
+        roundRect(650, 96, 244, 154, 16); ctx.stroke();
+        ctx.fillRect(678, 128, 90, 12);
+        ctx.fillRect(678, 154, 150, 10);
+        ctx.fillRect(678, 178, 118, 10);
+        ctx.fillRect(678, 202, 172, 10);
         ctx.beginPath();
-        ctx.moveTo(596, 308);
-        ctx.lineTo(880, 308);
-        ctx.lineTo(906, 346);
-        ctx.lineTo(570, 346);
+        ctx.moveTo(626, 258);
+        ctx.lineTo(918, 258);
+        ctx.lineTo(944, 296);
+        ctx.lineTo(600, 296);
         ctx.closePath();
         ctx.stroke();
       });
 
-      // 3. Sculpted 404 Error & Warning Symbol (center-left)
+      // 3. Sculpted Terminal & Cloud / Server Stack (top-center)
       drawSoft(() => {
-        ctx.font = 'bold 112px ui-monospace, Menlo, monospace';
+        ctx.lineWidth = 10;
+        roundRect(390, 92, 170, 116, 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(390, 126); ctx.lineTo(560, 126); ctx.stroke();
+        ctx.font = 'bold 58px ui-monospace, Menlo, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('404', 270, 540);
-        ctx.lineWidth = 9;
-        // Warning triangle
+        ctx.fillText('>_', 475, 168);
+        // Server stack bars
+        roundRect(402, 248, 146, 34, 8); ctx.stroke();
+        roundRect(402, 294, 146, 34, 8); ctx.stroke();
+        ctx.beginPath(); ctx.arc(424, 265, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(424, 311, 6, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 4. Sculpted 404 Error & Warning Symbol (center-left)
+      drawSoft(() => {
+        ctx.font = 'bold 116px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('404', 196, 470);
+        ctx.lineWidth = 10;
         ctx.beginPath();
-        ctx.moveTo(430, 492);
-        ctx.lineTo(476, 572);
-        ctx.lineTo(384, 572);
+        ctx.moveTo(368, 422);
+        ctx.lineTo(416, 504);
+        ctx.lineTo(320, 504);
         ctx.closePath();
         ctx.stroke();
-        ctx.fillRect(425, 518, 10, 26);
-        ctx.fillRect(425, 552, 10, 10);
+        ctx.fillRect(363, 448, 10, 26);
+        ctx.fillRect(363, 482, 10, 10);
       });
 
-      // 4. Sculpted Code Brackets & Terminal Prompt </>  >_  (center-right)
+      // 5. Sculpted Neural / AI Hub & Code Brackets </> (center-right)
       drawSoft(() => {
-        ctx.font = 'bold 96px ui-monospace, Menlo, monospace';
+        ctx.font = 'bold 104px ui-monospace, Menlo, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('</>', 760, 520);
-        ctx.font = 'bold 74px ui-monospace, Menlo, monospace';
-        ctx.fillText('>_', 540, 255);
+        ctx.fillText('</>', 790, 460);
+        ctx.font = 'bold 64px ui-monospace, Menlo, monospace';
+        ctx.fillText('{ AI }', 550, 468);
       });
 
-      // 5. Sculpted AI Microchip & PCB Circuit Traces (bottom-center / bottom-right)
+      // 6. Sculpted AI Microchip & Dense PCB Circuit Traces (bottom-right & spanning center)
       drawSoft(() => {
         ctx.lineWidth = 9;
         ctx.lineCap = 'round';
-        roundRect(650, 700, 150, 150, 18); ctx.stroke();
-        roundRect(692, 742, 66, 66, 10); ctx.fill();
-        // IC Pins & 45-degree PCB traces
+        roundRect(660, 690, 160, 160, 18); ctx.stroke();
+        roundRect(706, 736, 68, 68, 10); ctx.fill();
         for (let i = 0; i < 4; i++) {
-          const offset = 676 + i * 32;
-          ctx.beginPath(); ctx.moveTo(offset, 700); ctx.lineTo(offset, 666); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(offset, 850); ctx.lineTo(offset, 886); ctx.stroke();
-          const yOff = 726 + i * 32;
-          ctx.beginPath(); ctx.moveTo(650, yOff); ctx.lineTo(614, yOff); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(800, yOff); ctx.lineTo(836, yOff); ctx.stroke();
+          const offset = 688 + i * 34;
+          ctx.beginPath(); ctx.moveTo(offset, 690); ctx.lineTo(offset, 650); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(offset, 850); ctx.lineTo(offset, 892); ctx.stroke();
+          const yOff = 718 + i * 34;
+          ctx.beginPath(); ctx.moveTo(660, yOff); ctx.lineTo(618, yOff); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(820, yOff); ctx.lineTo(862, yOff); ctx.stroke();
         }
-        // Long diagonal PCB traces
+        // Long PCB traces filling across edges
         ctx.beginPath();
-        ctx.moveTo(614, 758); ctx.lineTo(540, 758); ctx.lineTo(486, 812); ctx.lineTo(390, 812);
+        ctx.moveTo(618, 752); ctx.lineTo(520, 752); ctx.lineTo(462, 810); ctx.lineTo(360, 810);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(836, 790); ctx.lineTo(910, 790); ctx.lineTo(958, 742);
+        ctx.moveTo(862, 786); ctx.lineTo(940, 786); ctx.lineTo(990, 736);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(74, 620); ctx.lineTo(180, 620); ctx.lineTo(234, 566); ctx.lineTo(340, 566);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(520, 600); ctx.lineTo(630, 600); ctx.lineTo(682, 548);
         ctx.stroke();
       });
 
-      // 6. Second Server / Code Terminal Window (bottom-left)
+      // 7. Second Desktop Monitor & Mini Robot (bottom-left)
       drawSoft(() => {
-        ctx.lineWidth = 9;
-        roundRect(140, 710, 200, 146, 14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(140, 748); ctx.lineTo(340, 748); ctx.stroke();
-        ctx.font = 'bold 46px ui-monospace, Menlo, monospace';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('{ AI }', 172, 800);
+        ctx.lineWidth = 10;
+        roundRect(96, 700, 210, 140, 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(201, 840); ctx.lineTo(201, 876); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(156, 876); ctx.lineTo(246, 876); ctx.stroke();
+        ctx.fillRect(126, 732, 92, 12);
+        ctx.fillRect(126, 758, 148, 10);
+        ctx.fillRect(126, 784, 118, 10);
+        // Mini Bot next to monitor
+        roundRect(410, 696, 110, 84, 20); ctx.stroke();
+        roundRect(430, 720, 70, 28, 10); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(465, 670); ctx.lineTo(465, 696); ctx.stroke();
+        ctx.beginPath(); ctx.arc(465, 662, 10, 0, Math.PI * 2); ctx.fill();
+        roundRect(422, 792, 86, 68, 14); ctx.stroke();
       });
 
       const rTex = new THREE.CanvasTexture(c);
@@ -662,9 +680,9 @@
         }
 
         float reliefHeight(vec2 p, float t) {
-          vec2 q = vec2(p.x * 0.58 + 0.5, fract(p.y * 0.52 + 0.5 + sin(t * 0.05) * 0.005));
+          vec2 q = vec2(fract(p.x * 0.78 + 0.5), fract(p.y * 0.72 + 0.5 + sin(t * 0.05) * 0.004));
           float h = texture2D(uReliefTex, q).r;
-          float grain = texture2D(uNoiseTex, p * 0.65).r * 0.14;
+          float grain = texture2D(uNoiseTex, p * 0.65).r * 0.10;
           return clamp(h + grain, 0.0, 1.15);
         }
 
@@ -698,24 +716,24 @@
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
           float spotDist = length(spotDelta);
           float spotNoise = texture2D(uNoiseTex, vUv * 2.2 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotRadius = mix(0.22, 0.34, uHoverProgress);
-          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.055);
-          float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.25, 0.0, 1.0);
-          float revealMask = clamp(max(spotBeam * 0.92, trailMask), 0.0, 1.0);
+          float spotRadius = mix(0.28, 0.42, uHoverProgress);
+          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.05);
+          float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.45, 0.0, 1.0);
+          float revealMask = clamp(max(spotBeam * 0.96, trailMask), 0.0, 1.0);
 
-          // Faint relief at rest (~0.08), crisp sculpted 3D relief inside flashlight/spotlight trail
-          float vis = mix(0.08, 1.0, revealMask);
-          vec3 sculpted = plasterBase + (keyLight - 0.35) * 0.26 + rimLight * 0.08;
+          // Faint relief at rest (~0.14), vivid high-contrast 3D sculpted relief on hover
+          float vis = mix(0.14, 1.0, revealMask);
+          vec3 sculpted = plasterBase + (keyLight - 0.35) * 0.44 + rimLight * 0.14;
           col = mix(col, sculpted, vis);
 
-          // Subtle pale pastel/iridescent tints near active cursor on sculpted tech nodes
-          float pastelZone = spotBeam * smoothstep(0.18, 0.82, hC);
-          vec3 pastelCyan = vec3(0.83, 0.92, 0.96);
-          vec3 pastelSage = vec3(0.84, 0.93, 0.87);
-          vec3 pastelGold = vec3(0.96, 0.93, 0.82);
+          // Rich, crisp iridescent tech highlights inside the spotlight/trail
+          float pastelZone = revealMask * smoothstep(0.08, 0.72, hC);
+          vec3 pastelCyan = vec3(0.72, 0.88, 0.95);
+          vec3 pastelSage = vec3(0.74, 0.90, 0.82);
+          vec3 pastelGold = vec3(0.95, 0.89, 0.72);
           float phase = sin(vUv.x * 9.0 + vUv.y * 7.0 + uTime * 0.6);
           vec3 pastelTint = mix(pastelSage, mix(pastelCyan, pastelGold, 0.5 + 0.5 * cos(vUv.y * 11.0)), 0.5 + 0.5 * phase);
-          col = mix(col, pastelTint, pastelZone * 0.42);
+          col = mix(col, pastelTint, pastelZone * 0.68);
 
           col += filmGrain(vUv, uTime) * 0.008;
           gl_FragColor = vec4(col, 1.0);
