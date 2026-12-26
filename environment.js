@@ -564,21 +564,7 @@
           return clamp(res, 0.002, 0.998);
         }
 
-        vec3 sampleSoft(sampler2D tex, vec2 uv, float r) {
-          vec3 c = texture2D(tex, uv).rgb * 0.50;
-          c += texture2D(tex, clamp(uv + vec2( r,  r), 0.002, 0.998)).rgb * 0.25;
-          c += texture2D(tex, clamp(uv + vec2(-r, -r), 0.002, 0.998)).rgb * 0.25;
-          return c;
-        }
-
-        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t, float rippleAmt) {
-          // Gentle water reflection ripple in lower ~28% of frame
-          float waterMask = smoothstep(0.32, 0.03, uv.y);
-          vec2 waterWave = vec2(
-            sin(uv.y * 62.0 - t * 1.35 + uv.x * 9.0) * 0.0028,
-            cos(uv.x * 38.0 + t * 0.95) * 0.0014
-          ) * waterMask;
-
+        vec3 sampleWorld(vec2 uv, vec2 pointerParallax, float t) {
           // Subtle ribbon breathing drift in upper/mid atmosphere
           float skyMask = smoothstep(0.22, 0.78, uv.y);
           vec2 ribbonDrift = vec2(
@@ -586,24 +572,23 @@
             cos(uv.x * 4.0 - t * 0.18) * 0.0022
           ) * skyMask;
 
-          vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + waterWave + ribbonDrift;
-          float blurR = 0.0045 * (1.0 - clamp(rippleAmt * 0.65, 0.0, 0.65));
+          vec2 pUv = uv + pointerParallax * mix(0.012, 0.026, skyMask) + ribbonDrift;
 
           vec3 img = vec3(0.0);
           if (uEnvWeights.x > 0.002) {
-            img += sampleSoft(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect), blurR) * uEnvWeights.x;
+            img += texture2D(uTex0, getCoverUv(pUv, uTexAspects.x, uViewportAspect)).rgb * uEnvWeights.x;
           }
           if (uEnvWeights.z > 0.002) {
-            img += sampleSoft(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect), blurR) * uEnvWeights.z;
+            img += texture2D(uTex2, getCoverUv(pUv, uTexAspects.z, uViewportAspect)).rgb * uEnvWeights.z;
           }
           if (uEnvWeights.w > 0.002) {
-            img += sampleSoft(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect), blurR) * uEnvWeights.w;
+            img += texture2D(uTex3, getCoverUv(pUv, uTexAspects.w, uViewportAspect)).rgb * uEnvWeights.w;
           }
           if (uEnvWeights.y > 0.002) {
-            vec3 pNext = sampleSoft(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect), blurR);
+            vec3 pNext = texture2D(uProjNextTex, getCoverUv(pUv, uProjNextAspect, uViewportAspect)).rgb;
             vec3 cProj = pNext;
             if (uProjMaskProgress < 3.15) {
-              vec3 pCurr = sampleSoft(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect), blurR);
+              vec3 pCurr = texture2D(uProjCurrTex, getCoverUv(pUv, uProjCurrAspect, uViewportAspect)).rgb;
               float nt = t * 0.055;
               vec2 nCentered = uv - 0.5;
               float cR1 = cos(0.32 + nt * 0.15), sR1 = sin(0.32 + nt * 0.15);
@@ -636,14 +621,10 @@
             img += cProj * uEnvWeights.y;
           }
 
-          // Subtle luminous ribbon & water shimmer modulation
+          // Subtle luminous ribbon modulation
           float luma = dot(img, vec3(0.299, 0.587, 0.114));
           float ribbonPulse = 0.92 + 0.14 * sin(t * 0.65 + uv.x * 5.2 - uv.y * 3.1);
           img += img * smoothstep(0.34, 0.78, luma) * (0.14 * ribbonPulse + uHoverProgress * 0.10);
-
-          // Subtle water highlight shimmer
-          float shimmer = smoothstep(0.55, 0.95, sin(uv.x * 45.0 + t * 1.4) * cos(uv.y * 70.0 - t * 1.1));
-          img += uGlowColor * shimmer * waterMask * 0.045;
 
           return img;
         }
@@ -653,33 +634,13 @@
         }
 
         void main() {
-          float hC = texture2D(uRippleTex, vUv).r;
-          float hR = texture2D(uRippleTex, vUv + vec2(uTexel.x * 4.0, 0.0)).r;
-          float hL = texture2D(uRippleTex, vUv - vec2(uTexel.x * 4.0, 0.0)).r;
-          float hU = texture2D(uRippleTex, vUv + vec2(0.0, uTexel.y * 4.0)).r;
-          float hD = texture2D(uRippleTex, vUv - vec2(0.0, uTexel.y * 4.0)).r;
-          vec2 grad = vec2(hR - hL, hU - hD);
-
           vec2 pointerShift = vec2(-uPointer.x, uPointer.y);
-          float warp = (uDispStrength * 1.85) * (1.0 + uHoverProgress * 0.9);
-          vec2 baseUv = vUv - grad * warp;
-          float chroma = (0.045 + uVelocity * 0.08 + uHoverProgress * 0.06);
-
-          vec3 col = sampleWorld(baseUv, pointerShift, uTime, hC);
-          if (length(grad) > 0.002) {
-            col.r = sampleWorld(baseUv + grad * chroma, pointerShift, uTime, hC).r;
-            col.b = sampleWorld(baseUv - grad * chroma, pointerShift, uTime, hC).b;
-          }
+          vec3 col = sampleWorld(vUv, pointerShift, uTime);
 
           // Atmospheric volumetric pointer glow & mist separation
           vec2 glowCenter = vec2(0.5 + uPointer.x * 0.24, 0.54 - uPointer.y * 0.18);
           float glow = smoothstep(0.75, 0.0, distance(vUv, glowCenter)) * (0.09 + uHoverProgress * 0.07);
           col += uGlowColor * glow;
-
-          // Ripple crest highlight
-          float rim = clamp(length(grad) * 4.5, 0.0, 1.0);
-          col = mix(col, uAccentColor, rim * 0.18);
-          col = mix(col, uGlowColor, hC * 0.14);
 
           // Dark editorial color grade & vignette to guarantee crisp foreground ivory readability
           vec3 gradeBase = mix(uColorBot, uColorTop, smoothstep(0.0, 1.0, vUv.y));
