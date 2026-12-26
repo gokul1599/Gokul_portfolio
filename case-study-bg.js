@@ -1,441 +1,722 @@
 /**
- * GOKUL LABS — CASE STUDY WEBGL FBO RELIEF ENGINE
- * Matches the homepage's persistent Three.js + GLSL FBO Ping-Pong fluid ripple
- * & cursor-spotlight architectural bas-relief wall (#E8E8E8), driven by six
- * project-specific 2048x4096 heightmap murals.
+ * GOKUL LABS — ART-DIRECTED 3D CASE STUDY ENVIRONMENTS
+ * Six distinct, procedural Three.js architectural scenes sharing the homepage's
+ * #E8E8E8 light-neutral studio identity, with real materials, studio shadows,
+ * asymmetric framing, and calm scroll depth.
  */
 (function () {
   'use strict';
 
-  const PROJECT_ACCENTS = {
-    aheadguard: '#0D665F',
-    valtora:    '#73551D',
-    lifehub:    '#2D5A47',
-    teluguva:   '#964430',
-    devyatra:   '#8B5E34',
-    launchlens: '#0369A1'
-  };
-
   /* ------------------------------------------------------------------------
-     HEIGHTMAP PRIMITIVES (white height on black background, blurred for 3D normals)
+     PROCEDURAL MICRO-TEXTURES (no external assets, deterministic)
      ------------------------------------------------------------------------ */
-  function hStroke(ctx, drawFn, lw, val, blur) {
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = lw || 6;
-    ctx.strokeStyle = `rgba(255, 255, 255, ${val !== undefined ? val : 0.72})`;
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
-    ctx.shadowBlur = blur !== undefined ? blur : 10;
-    ctx.beginPath();
-    drawFn(ctx);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function hFill(ctx, drawFn, val, blur) {
-    ctx.save();
-    ctx.fillStyle = `rgba(255, 255, 255, ${val !== undefined ? val : 0.62})`;
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-    ctx.shadowBlur = blur !== undefined ? blur : 14;
-    ctx.beginPath();
-    drawFn(ctx);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function hText(ctx, text, x, y, font, val) {
-    ctx.save();
-    ctx.font = font;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = `rgba(255, 255, 255, ${val !== undefined ? val : 0.76})`;
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-    ctx.shadowBlur = 12;
-    ctx.fillText(text, x, y);
-    ctx.restore();
-  }
-
-  /* ------------------------------------------------------------------------
-     6 PROJECT-SPECIFIC 2048x4096 HEIGHTMAP MURALS
-     ------------------------------------------------------------------------ */
-  function paintAheadGuardMural(ctx, W, H) {
-    // 1. Monumental Protective Shield (upper-right)
-    const sx = W * 0.80, sy = H * 0.14, sw = 620, sh = 740;
-    hFill(ctx, (c) => {
-      c.moveTo(sx, sy - sh * 0.48);
-      c.bezierCurveTo(sx + sw * 0.46, sy - sh * 0.42, sx + sw * 0.50, sy - sh * 0.05, sx + sw * 0.44, sy + sh * 0.24);
-      c.bezierCurveTo(sx + sw * 0.34, sy + sh * 0.46, sx + sw * 0.12, sy + sh * 0.54, sx, sy + sh * 0.58);
-      c.bezierCurveTo(sx - sw * 0.12, sy + sh * 0.54, sx - sw * 0.34, sy + sh * 0.46, sx - sw * 0.44, sy + sh * 0.24);
-      c.bezierCurveTo(sx - sw * 0.50, sy - sh * 0.05, sx - sw * 0.46, sy - sh * 0.42, sx, sy - sh * 0.48);
-      c.closePath();
-    }, 0.55, 18);
-    hStroke(ctx, (c) => c.arc(sx, sy + sh * 0.02, 165, 0, Math.PI * 2), 8, 0.85);
-    hStroke(ctx, (c) => {
-      c.moveTo(sx - 64, sy + sh * 0.02);
-      c.lineTo(sx - 12, sy + sh * 0.09);
-      c.lineTo(sx + 78, sy - sh * 0.06);
-    }, 16, 0.92);
-
-    // 2. Protective Architectural Arches (left-mid)
-    const ax = W * 0.16, ay = H * 0.36;
-    for (let i = 0; i < 4; i++) {
-      const r = 160 + i * 74;
-      hStroke(ctx, (c) => {
-        c.arc(ax, ay + 160, r, Math.PI, Math.PI * 2);
-        c.moveTo(ax - r, ay + 160); c.lineTo(ax - r, ay + 460);
-        c.moveTo(ax + r, ay + 160); c.lineTo(ax + r, ay + 460);
-      }, 8, 0.68 - i * 0.08);
-    }
-
-    // 3. Concentric Trust Verification Seals (mid-right & lower-left)
-    [
-      [W * 0.78, H * 0.56, 260],
-      [W * 0.24, H * 0.80, 290]
-    ].forEach(([cx, cy, maxR]) => {
-      [0.32, 0.56, 0.80, 1.0].forEach((m) => {
-        hStroke(ctx, (c) => c.arc(cx, cy, maxR * m, 0, Math.PI * 2), 6, 0.66);
-      });
-    });
-
-    // 4. Evidence Pathways & Inspection Nodes across full 4096 height
-    const pts = [
-      [W * 0.18, H * 0.12],
-      [W * 0.48, H * 0.24],
-      [W * 0.76, H * 0.42],
-      [W * 0.32, H * 0.62],
-      [W * 0.74, H * 0.84]
-    ];
-    hStroke(ctx, (c) => {
-      c.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) {
-        const p = pts[i - 1], n = pts[i];
-        c.bezierCurveTo((p[0] + n[0]) * 0.5, p[1] + 120, (p[0] + n[0]) * 0.5, n[1] - 120, n[0], n[1]);
-      }
-    }, 6, 0.65);
-    pts.forEach(([px, py]) => {
-      hFill(ctx, (c) => c.arc(px, py, 26, 0, Math.PI * 2), 0.82);
-      hStroke(ctx, (c) => c.arc(px, py, 48, 0, Math.PI * 2), 5, 0.72);
-    });
-  }
-
-  function paintValtoraMural(ctx, W, H) {
-    // 1. Stepped Architectural Venture Foundations (lower-left -> mid)
-    const bx = W * 0.08, by = H * 0.30;
-    for (let i = 0; i < 6; i++) {
-      hFill(ctx, (c) => c.roundRect(bx + i * 44, by - i * 86, 520 - i * 64, 72, 10), 0.66 - i * 0.04, 14);
-    }
-    const bx2 = W * 0.56, by2 = H * 0.88;
-    for (let i = 0; i < 5; i++) {
-      hFill(ctx, (c) => c.roundRect(bx2 + i * 38, by2 - i * 78, 460 - i * 58, 64, 10), 0.62 - i * 0.04, 14);
-    }
-
-    // 2. Sweeping Upward Growth Arcs across entire mural
-    for (let band = 0; band < 3; band++) {
-      const yBase = H * (0.28 + band * 0.28);
-      for (let i = 0; i < 4; i++) {
-        const off = i * 54;
-        hStroke(ctx, (c) => {
-          c.moveTo(W * 0.04, yBase - off * 0.3);
-          c.bezierCurveTo(W * 0.36, yBase - 60 - off, W * 0.64, yBase - 260 - off * 0.5, W * 0.96, yBase - 380 + off * 0.3);
-        }, i === 1 ? 8 : 5, 0.72);
-      }
-    }
-
-    // 3. Concentric Strategic Planning & Opportunity Map Rings
-    [
-      [W * 0.80, H * 0.16, 320],
-      [W * 0.24, H * 0.58, 280],
-      [W * 0.78, H * 0.76, 300]
-    ].forEach(([ox, oy, maxR]) => {
-      [0.28, 0.52, 0.76, 1.0].forEach((m) => {
-        hStroke(ctx, (c) => c.arc(ox, oy, maxR * m, Math.PI * 0.1, Math.PI * 1.85), 6, 0.7);
-      });
-      hFill(ctx, (c) => c.arc(ox, oy, 32, 0, Math.PI * 2), 0.85);
-    });
-  }
-
-  function paintLifeHubMural(ctx, W, H) {
-    // 1. Calm Concentric Habit-Tracking Rings
-    [
-      [W * 0.18, H * 0.18, 340],
-      [W * 0.80, H * 0.52, 360],
-      [W * 0.22, H * 0.84, 320]
-    ].forEach(([cx, cy, maxR]) => {
-      for (let i = 0; i < 5; i++) {
-        const r = 80 + i * (maxR - 80) / 4;
-        hStroke(ctx, (c) => c.arc(cx, cy, r, -Math.PI * 0.5 + i * 0.25, Math.PI * (1.2 - i * 0.08)), i === 2 ? 9 : 6, 0.74);
-      }
-    });
-
-    // 2. Sculptural 12-Hour Daily Cycle Dials
-    [
-      [W * 0.82, H * 0.16, 260],
-      [W * 0.18, H * 0.54, 240]
-    ].forEach(([dx, dy, dr]) => {
-      hFill(ctx, (c) => c.arc(dx, dy, dr, 0, Math.PI * 2), 0.45, 18);
-      hStroke(ctx, (c) => c.arc(dx, dy, dr * 0.82, 0, Math.PI * 2), 6, 0.78);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        hStroke(ctx, (c) => {
-          c.moveTo(dx + Math.cos(a) * dr * 0.84, dy + Math.sin(a) * dr * 0.84);
-          c.lineTo(dx + Math.cos(a) * dr * 0.94, dy + Math.sin(a) * dr * 0.94);
-        }, i % 3 === 0 ? 8 : 4, 0.82);
-      }
-    });
-
-    // 3. Modular Habit / Calendar Grids
-    [
-      [W * 0.54, H * 0.30],
-      [W * 0.54, H * 0.74]
-    ].forEach(([gx, gy]) => {
-      for (let r = 0; r < 4; r++) {
-        for (let col = 0; col < 5; col++) {
-          const active = (r + col) % 3 === 0;
-          hFill(ctx, (c) => c.roundRect(gx + col * 84, gy + r * 84, 66, 66, 16), active ? 0.78 : 0.42, 10);
-        }
-      }
-    });
-  }
-
-  function paintTeluguvaMural(ctx, W, H) {
-    // 1. Palm-Leaf Manuscript Ruling Bands & Binding Holes
-    for (let i = 0; i < 6; i++) {
-      const py = H * (0.08 + i * 0.16);
-      hStroke(ctx, (c) => {
-        c.moveTo(W * 0.05, py); c.lineTo(W * 0.95, py);
-        c.moveTo(W * 0.05, py + 22); c.lineTo(W * 0.95, py + 22);
-      }, 4, 0.52);
-      [W * 0.28, W * 0.72].forEach((hx) => {
-        hStroke(ctx, (c) => c.arc(hx, py + 11, 14, 0, Math.PI * 2), 5, 0.72);
-      });
-    }
-
-    // 2. Authentic Sculptural Telugu Letterforms across the full mural
-    const glyphs = [
-      { ch: 'అ', x: W * 0.18, y: H * 0.14, size: 280 },
-      { ch: 'తె', x: W * 0.80, y: H * 0.18, size: 260 },
-      { ch: 'లు', x: W * 0.20, y: H * 0.40, size: 250 },
-      { ch: 'గు', x: W * 0.78, y: H * 0.46, size: 270 },
-      { ch: 'వ', x: W * 0.22, y: H * 0.68, size: 260 },
-      { ch: 'క', x: W * 0.78, y: H * 0.72, size: 250 },
-      { ch: 'జ్ఞ', x: W * 0.50, y: H * 0.88, size: 240 }
-    ];
-    glyphs.forEach((g) => {
-      hText(ctx, g.ch, g.x, g.y, `400 ${g.size}px "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif`, 0.82);
-    });
-
-    // 3. Calligraphic Curves & Muggu/Lotus Petals
-    [H * 0.28, H * 0.58, H * 0.82].forEach((cy) => {
-      hStroke(ctx, (c) => {
-        c.moveTo(W * 0.04, cy);
-        c.bezierCurveTo(W * 0.30, cy - 120, W * 0.66, cy + 120, W * 0.96, cy - 40);
-      }, 6, 0.68);
-    });
-    [
-      [W * 0.82, H * 0.32],
-      [W * 0.18, H * 0.82]
-    ].forEach(([kx, ky]) => {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        hStroke(ctx, (c) => c.ellipse(kx + Math.cos(a) * 68, ky + Math.sin(a) * 68, 38, 16, a, 0, Math.PI * 2), 5, 0.66);
-      }
-    });
-  }
-
-  function paintDevYatraMural(ctx, W, H) {
-    // 1. Monumental Stepped Temple Gopuram Silhouettes
-    [
-      [W * 0.80, H * 0.28, 440, 7],
-      [W * 0.22, H * 0.74, 420, 6]
-    ].forEach(([gx, baseY, maxW, tiers]) => {
-      for (let i = 0; i < tiers; i++) {
-        const tw = maxW - i * 54;
-        hFill(ctx, (c) => c.roundRect(gx - tw / 2, baseY - i * 68, tw, 56, 6), 0.66 - i * 0.04, 14);
-      }
-      hFill(ctx, (c) => {
-        const topY = baseY - tiers * 68;
-        c.moveTo(gx, topY - 72);
-        c.lineTo(gx + 36, topY + 6);
-        c.lineTo(gx - 36, topY + 6);
-        c.closePath();
-      }, 0.80, 12);
-    });
-
-    // 2. Carved Architectural Torana Arches
-    [
-      [W * 0.20, H * 0.22],
-      [W * 0.78, H * 0.64]
-    ].forEach(([ax, ay]) => {
-      hStroke(ctx, (c) => {
-        c.moveTo(ax - 150, ay + 320); c.lineTo(ax - 150, ay + 40);
-        c.bezierCurveTo(ax - 150, ay - 90, ax - 55, ay - 145, ax, ay - 190);
-        c.bezierCurveTo(ax + 55, ay - 145, ax + 150, ay - 90, ax + 150, ay + 40);
-        c.lineTo(ax + 150, ay + 320);
-      }, 10, 0.78);
-    });
-
-    // 3. Topographic Elevation Contours & Pilgrimage Route Waymarkers
-    for (let i = 0; i < 8; i++) {
-      const y = H * (0.36 + i * 0.07);
-      hStroke(ctx, (c) => {
-        c.moveTo(0, y);
-        c.bezierCurveTo(W * 0.30, y - 140, W * 0.65, y + 140, W, y - 30);
-      }, 5, 0.56);
-    }
-    const route = [
-      [W * 0.16, H * 0.14],
-      [W * 0.50, H * 0.36],
-      [W * 0.76, H * 0.50],
-      [W * 0.42, H * 0.86]
-    ];
-    route.forEach(([rx, ry]) => {
-      hFill(ctx, (c) => c.arc(rx, ry, 22, 0, Math.PI * 2), 0.84);
-      hStroke(ctx, (c) => c.arc(rx, ry, 44, 0, Math.PI * 2), 5, 0.72);
-    });
-  }
-
-  function paintLaunchLensMural(ctx, W, H) {
-    // 1. Large Sculptural Magnifying Lens Assemblies + Calibration Ticks
-    [
-      [W * 0.78, H * 0.18, 300],
-      [W * 0.24, H * 0.66, 280]
-    ].forEach(([lx, ly, lr]) => {
-      hFill(ctx, (c) => c.arc(lx, ly, lr, 0, Math.PI * 2), 0.48, 18);
-      [0.84, 0.64, 0.42].forEach((m, idx) => {
-        hStroke(ctx, (c) => c.arc(lx, ly, lr * m, 0, Math.PI * 2), idx === 0 ? 10 : 6, 0.82);
-      });
-      hStroke(ctx, (c) => {
-        c.moveTo(lx + lr * 0.72, ly + lr * 0.72);
-        c.lineTo(lx + lr * 1.24, ly + lr * 1.24);
-      }, 28, 0.78);
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        const inner = lr * 0.88, outer = lr * (i % 4 === 0 ? 0.98 : 0.93);
-        hStroke(ctx, (c) => {
-          c.moveTo(lx + Math.cos(a) * inner, ly + Math.sin(a) * inner);
-          c.lineTo(lx + Math.cos(a) * outer, ly + Math.sin(a) * outer);
-        }, i % 4 === 0 ? 7 : 4, 0.80);
-      }
-    });
-
-    // 2. Precision Measurement Grids
-    [
-      [W * 0.10, H * 0.16],
-      [W * 0.58, H * 0.54]
-    ].forEach(([gx, gy]) => {
-      for (let i = 0; i <= 5; i++) {
-        hStroke(ctx, (c) => { c.moveTo(gx, gy + i * 76); c.lineTo(gx + 380, gy + i * 76); }, 4, 0.56);
-      }
-      for (let j = 0; j <= 5; j++) {
-        hStroke(ctx, (c) => { c.moveTo(gx + j * 76, gy); c.lineTo(gx + j * 76, gy + 380); }, 4, 0.56);
-      }
-    });
-
-    // 3. Six Quality Checkpoint Validation Rings
-    for (let k = 0; k < 6; k++) {
-      const cx = W * (0.14 + k * 0.14);
-      const cy = H * (0.44 + (k % 2 === 0 ? -0.04 : 0.04));
-      hFill(ctx, (c) => c.arc(cx, cy, 42, 0, Math.PI * 2), 0.72);
-      hStroke(ctx, (c) => {
-        c.moveTo(cx - 14, cy); c.lineTo(cx - 3, cy + 12); c.lineTo(cx + 16, cy - 12);
-      }, 7, 0.92);
-    }
-  }
-
-  function createProjectReliefTexture(THREE, projectKey) {
-    const W = 2048;
-    const H = 4096;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, W, H);
-
-    switch (projectKey) {
-      case 'aheadguard': paintAheadGuardMural(ctx, W, H); break;
-      case 'valtora':    paintValtoraMural(ctx, W, H); break;
-      case 'lifehub':    paintLifeHubMural(ctx, W, H); break;
-      case 'teluguva':   paintTeluguvaMural(ctx, W, H); break;
-      case 'devyatra':   paintDevYatraMural(ctx, W, H); break;
-      case 'launchlens': paintLaunchLensMural(ctx, W, H); break;
-      default:           paintAheadGuardMural(ctx, W, H); break;
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  function createSeamlessNoiseTex(THREE, size, seed) {
-    function hash2D(ix, iy, period, s) {
-      const px = ((ix % period) + period) % period;
-      const py = ((iy % period) + period) % period;
-      let n = (px * 374761393 + py * 668265263 + s * 1442695041) | 0;
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-    }
-    function pNoise(u, v, freq, s) {
-      const x = u * freq, y = v * freq;
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-      const nx0 = hash2D(ix, iy, freq, s) * (1 - sx) + hash2D(ix + 1, iy, freq, s) * sx;
-      const nx1 = hash2D(ix, iy + 1, freq, s) * (1 - sx) + hash2D(ix + 1, iy + 1, freq, s) * sx;
-      return nx0 * (1 - sy) + nx1 * sy;
-    }
-    const data = new Uint8Array(size * size * 4);
+  function makeGrainTexture(THREE, opts) {
+    const o = opts || {};
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    let seed = o.seed || 4242;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const base = o.base !== undefined ? o.base : 210;
+    const amp = o.amp !== undefined ? o.amp : 28;
+    const streakX = o.streakX || 1;
     for (let y = 0; y < size; y++) {
-      const v = y / size;
+      const rowBias = streakX > 1 ? (rand() - 0.5) * amp * 0.65 : 0;
       for (let x = 0; x < size; x++) {
-        const u = x / size;
-        const val = pNoise(u, v, 8, seed) * 0.55 + pNoise(u, v, 16, seed + 17) * 0.30 + pNoise(u, v, 32, seed + 53) * 0.15;
-        const c = Math.max(0, Math.min(255, Math.floor(val * 255)));
+        const n = (rand() - 0.5) * amp + rowBias;
+        const v = Math.max(0, Math.min(255, Math.round(base + n)));
         const idx = (y * size + x) * 4;
-        data[idx] = c; data[idx + 1] = c; data[idx + 2] = c; data[idx + 3] = 255;
+        d[idx] = v;
+        d[idx + 1] = v - 1;
+        d[idx + 2] = v - 3;
+        d[idx + 3] = 255;
       }
     }
-    const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
+    tex.repeat.set(o.repeatX || 2, o.repeatY || 2);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeTeluguTabletTexture(THREE, glyph, subtitle) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    // Warm palm-leaf / handmade paper base
+    ctx.fillStyle = '#EFE3CE';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Horizontal manuscript ruling lines
+    ctx.strokeStyle = 'rgba(168, 80, 58, 0.24)';
+    ctx.lineWidth = 2;
+    for (let y = 48; y < 480; y += 54) {
+      ctx.beginPath();
+      ctx.moveTo(28, y);
+      ctx.lineTo(484, y);
+      ctx.stroke();
+    }
+
+    // Outer terracotta border
+    ctx.strokeStyle = 'rgba(150, 68, 48, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, 472, 472);
+
+    // Authentic Telugu glyph
+    ctx.fillStyle = '#241B17';
+    ctx.font = '600 240px "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, 256, 246);
+
+    if (subtitle) {
+      ctx.fillStyle = '#964430';
+      ctx.font = '500 20px "DM Mono", monospace';
+      ctx.fillText(subtitle, 256, 444);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeScaleTexture(THREE) {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 1024;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#CFD6DC';
+    ctx.fillRect(0, 0, 256, 1024);
+
+    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '600 18px "DM Mono", monospace';
+    for (let y = 24; y < 1000; y += 16) {
+      const major = (y - 24) % 80 === 0;
+      ctx.lineWidth = major ? 3 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(major ? 78 : 42, y);
+      ctx.stroke();
+      if (major) {
+        ctx.fillText(String(Math.round((y - 24) / 8)).padStart(2, '0'), 90, y + 6);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
     tex.needsUpdate = true;
     return tex;
   }
 
   /* ------------------------------------------------------------------------
-     STATIC 2D FALLBACK (when WebGL is unavailable, e.g., --disable-gpu)
+     SCENE BUILDERS (6 UNIQUE ARCHITECTURAL 3D ENVIRONMENTS)
      ------------------------------------------------------------------------ */
-  function renderStaticFallback(canvas, projectKey) {
-    const w = Math.max(1024, window.innerWidth);
-    const h = Math.max(768, window.innerHeight);
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#E8E8E8';
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = 0.14;
-    switch (projectKey) {
-      case 'aheadguard': paintAheadGuardMural(ctx, w, h * 2); break;
-      case 'valtora':    paintValtoraMural(ctx, w, h * 2); break;
-      case 'lifehub':    paintLifeHubMural(ctx, w, h * 2); break;
-      case 'teluguva':   paintTeluguvaMural(ctx, w, h * 2); break;
-      case 'devyatra':   paintDevYatraMural(ctx, w, h * 2); break;
-      case 'launchlens': paintLaunchLensMural(ctx, w, h * 2); break;
-      default:           paintAheadGuardMural(ctx, w, h * 2); break;
+
+  // A. AHEADGUARD AI — Digital Trust & Security (Layered Translucent Glass + Graphite Gateway)
+  function buildAheadGuardScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const stoneTex = makeGrainTexture(THREE, { seed: 101, base: 185, amp: 18 });
+    disposables.push(stoneTex);
+
+    const graphiteMat = new THREE.MeshStandardMaterial({
+      color: '#2A2F33',
+      roughness: 0.72,
+      metalness: 0.18,
+      map: stoneTex
+    });
+    const concreteMat = new THREE.MeshStandardMaterial({
+      color: '#D4D7D6',
+      roughness: 0.85,
+      metalness: 0.04,
+      map: stoneTex
+    });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: '#B8E3DC',
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.12,
+      metalness: 0.05,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.1,
+      side: THREE.DoubleSide
+    });
+    const tealEdgeMat = new THREE.MeshStandardMaterial({
+      color: '#0D665F',
+      roughness: 0.35,
+      metalness: 0.45
+    });
+    const mintMarkerMat = new THREE.MeshStandardMaterial({
+      color: '#5BA886',
+      emissive: '#2D6A56',
+      emissiveIntensity: 0.35,
+      roughness: 0.3
+    });
+    disposables.push(graphiteMat, concreteMat, glassMat, tealEdgeMat, mintMarkerMat);
+
+    // Architectural verification gateway floor plinth (right-aligned)
+    const floorGeo = new THREE.BoxGeometry(8.5, 0.25, 11);
+    const floor = new THREE.Mesh(floorGeo, concreteMat);
+    floor.position.set(3.8, -3.1, -3.5);
+    floor.receiveShadow = true;
+    group.add(floor);
+    disposables.push(floorGeo);
+
+    // Monumental graphite portal monoliths framing the secure passage
+    const pillarGeo = new THREE.BoxGeometry(0.95, 7.2, 1.3);
+    const leftPillar = new THREE.Mesh(pillarGeo, graphiteMat);
+    leftPillar.position.set(1.6, 0.3, -1.5);
+    leftPillar.castShadow = true;
+    leftPillar.receiveShadow = true;
+
+    const rightPillar = new THREE.Mesh(pillarGeo, graphiteMat);
+    rightPillar.position.set(6.2, 0.3, -2.4);
+    rightPillar.castShadow = true;
+    rightPillar.receiveShadow = true;
+
+    const lintelGeo = new THREE.BoxGeometry(6.2, 0.65, 1.5);
+    const lintel = new THREE.Mesh(lintelGeo, graphiteMat);
+    lintel.position.set(3.9, 3.8, -1.95);
+    lintel.rotation.y = -0.14;
+    lintel.castShadow = true;
+    group.add(leftPillar, rightPillar, lintel);
+    disposables.push(pillarGeo, lintelGeo);
+
+    // Layered translucent glass security baffles receding in depth
+    const baffleGeo = new THREE.BoxGeometry(3.8, 5.2, 0.08);
+    const frameGeo = new THREE.BoxGeometry(3.92, 0.08, 0.14);
+    disposables.push(baffleGeo, frameGeo);
+
+    const glassPanels = [];
+    for (let i = 0; i < 4; i++) {
+      const panelGroup = new THREE.Group();
+      const glass = new THREE.Mesh(baffleGeo, glassMat);
+      const topTrim = new THREE.Mesh(frameGeo, tealEdgeMat);
+      topTrim.position.y = 2.6;
+      const botTrim = new THREE.Mesh(frameGeo, tealEdgeMat);
+      botTrim.position.y = -2.6;
+      panelGroup.add(glass, topTrim, botTrim);
+      panelGroup.position.set(3.6 + i * 0.55, 0.0 + i * 0.15, -0.4 - i * 1.75);
+      panelGroup.rotation.y = -0.22 - i * 0.04;
+      group.add(panelGroup);
+      glassPanels.push(panelGroup);
     }
-    ctx.globalAlpha = 1;
+
+    // Subtle verification marker bars + recessed evidence pathway strips
+    const markerGeo = new THREE.BoxGeometry(0.14, 1.35, 0.14);
+    const pathGeo = new THREE.BoxGeometry(0.10, 0.04, 8.5);
+    disposables.push(markerGeo, pathGeo);
+    for (let k = 0; k < 3; k++) {
+      const m = new THREE.Mesh(markerGeo, mintMarkerMat);
+      m.position.set(2.25 + k * 1.55, -1.8 + k * 0.65, -0.8 - k * 1.75);
+      group.add(m);
+    }
+    const path1 = new THREE.Mesh(pathGeo, tealEdgeMat);
+    path1.position.set(3.2, -2.95, -3.2);
+    path1.rotation.y = -0.14;
+    const path2 = new THREE.Mesh(pathGeo, mintMarkerMat);
+    path2.position.set(3.6, -2.95, -3.2);
+    path2.rotation.y = -0.14;
+    group.add(path1, path2);
+
+    // Supporting left-margin counterbalance monolith
+    const subGeo = new THREE.BoxGeometry(1.1, 4.4, 0.8);
+    const sub = new THREE.Mesh(subGeo, concreteMat);
+    sub.position.set(-5.8, -1.5, -5.0);
+    sub.rotation.y = 0.35;
+    sub.castShadow = true;
+    group.add(sub);
+    disposables.push(subGeo);
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.4;
+        glassPanels.forEach((p, idx) => {
+          p.position.x = (3.6 + idx * 0.55) + Math.sin(t * 0.5 + idx * 0.9) * 0.06;
+        });
+      }
+    };
+  }
+
+  // B. VALTORA — Ideas Becoming Businesses (Modular Sandstone Foundations + Brass Details)
+  function buildValtoraScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const sandstoneTex = makeGrainTexture(THREE, { seed: 202, base: 215, amp: 32 });
+    disposables.push(sandstoneTex);
+
+    const sandstoneMat = new THREE.MeshStandardMaterial({
+      color: '#D9C9AE',
+      roughness: 0.88,
+      metalness: 0.03,
+      map: sandstoneTex
+    });
+    const limestoneMat = new THREE.MeshStandardMaterial({
+      color: '#E2DFD7',
+      roughness: 0.80,
+      metalness: 0.04,
+      map: sandstoneTex
+    });
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: '#B88F42',
+      roughness: 0.28,
+      metalness: 0.86
+    });
+    disposables.push(sandstoneMat, limestoneMat, brassMat);
+
+    // Ascending stepped architectural citadel (right side: raw foundation -> refined venture)
+    const tiers = [
+      { w: 5.2, h: 0.9, d: 3.4, x: 4.4, y: -2.8, z: -2.6, mat: sandstoneMat },
+      { w: 4.2, h: 0.95, d: 2.9, x: 4.1, y: -1.8, z: -2.1, mat: limestoneMat },
+      { w: 3.2, h: 1.05, d: 2.3, x: 3.7, y: -0.7, z: -1.6, mat: sandstoneMat },
+      { w: 2.3, h: 1.25, d: 1.8, x: 3.4, y: 0.55, z: -1.2, mat: limestoneMat },
+      { w: 1.45, h: 1.6, d: 1.3, x: 3.2, y: 2.05, z: -0.9, mat: sandstoneMat }
+    ];
+    const floatingModules = [];
+    tiers.forEach((t, idx) => {
+      const geo = new THREE.BoxGeometry(t.w, t.h, t.d);
+      const mesh = new THREE.Mesh(geo, t.mat);
+      mesh.position.set(t.x, t.y, t.z);
+      mesh.rotation.y = -0.26 + idx * 0.05;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      disposables.push(geo);
+
+      // Precision brass inlay band on each architectural tier
+      const brassGeo = new THREE.BoxGeometry(t.w + 0.06, 0.07, t.d + 0.06);
+      const brass = new THREE.Mesh(brassGeo, brassMat);
+      brass.position.set(t.x, t.y + t.h * 0.5 - 0.04, t.z);
+      brass.rotation.y = mesh.rotation.y;
+      group.add(brass);
+      disposables.push(brassGeo);
+      floatingModules.push({ mesh, brass, baseY: t.y, brassY: t.y + t.h * 0.5 - 0.04 });
+    });
+
+    // Vertical brass structural alignment rods
+    const rodGeo = new THREE.CylinderGeometry(0.045, 0.045, 6.8, 12);
+    disposables.push(rodGeo);
+    [[2.5, -1.2], [4.6, -2.5]].forEach(([rx, rz]) => {
+      const rod = new THREE.Mesh(rodGeo, brassMat);
+      rod.position.set(rx, 0.1, rz);
+      rod.castShadow = true;
+      group.add(rod);
+    });
+
+    // Left-flank modular stone foundation blocks (early raw idea blocks)
+    const blockGeo = new THREE.BoxGeometry(1.3, 0.85, 1.3);
+    disposables.push(blockGeo);
+    [[-5.6, -2.6, -4.2], [-4.8, -1.7, -4.8]].forEach(([bx, by, bz], i) => {
+      const b = new THREE.Mesh(blockGeo, sandstoneMat);
+      b.position.set(bx, by, bz);
+      b.rotation.y = 0.28 + i * 0.22;
+      b.castShadow = true;
+      group.add(b);
+    });
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.2;
+        group.rotation.y = Math.sin(t * 0.18) * 0.03;
+      }
+    };
+  }
+
+  // C. LIFEHUB — Organising Life (Layered Planner Folios + Modular Time Blocks)
+  function buildLifeHubScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const paperTex = makeGrainTexture(THREE, { seed: 303, base: 242, amp: 14 });
+    disposables.push(paperTex);
+
+    const ivoryPaperMat = new THREE.MeshStandardMaterial({
+      color: '#F5F2EA',
+      roughness: 0.70,
+      metalness: 0.02,
+      map: paperTex
+    });
+    const sageMat = new THREE.MeshStandardMaterial({
+      color: '#6C8E79',
+      roughness: 0.62,
+      metalness: 0.05
+    });
+    const deepSageMat = new THREE.MeshStandardMaterial({
+      color: '#2D5A47',
+      roughness: 0.55,
+      metalness: 0.08
+    });
+    const warmWoodMat = new THREE.MeshStandardMaterial({
+      color: '#C7B69E',
+      roughness: 0.78,
+      metalness: 0.02
+    });
+    disposables.push(ivoryPaperMat, sageMat, deepSageMat, warmWoodMat);
+
+    // Fanned sculptural planner folio pages (right flank)
+    const folioGeo = new THREE.BoxGeometry(3.4, 5.4, 0.10);
+    disposables.push(folioGeo);
+    const folios = [];
+    for (let i = 0; i < 5; i++) {
+      const f = new THREE.Mesh(folioGeo, i === 2 ? sageMat : ivoryPaperMat);
+      f.position.set(3.8 + i * 0.34, -0.1 + i * 0.16, -1.0 - i * 0.85);
+      f.rotation.y = -0.38 + i * 0.06;
+      f.rotation.z = -0.04 + i * 0.015;
+      f.castShadow = true;
+      f.receiveShadow = true;
+      group.add(f);
+      folios.push({ mesh: f, baseRotZ: f.rotation.z });
+    }
+
+    // Modular physical time-management blocks arranged in a calm asymmetric matrix
+    const blockGeo = new THREE.BoxGeometry(0.72, 0.72, 0.42);
+    const wideBlockGeo = new THREE.BoxGeometry(1.56, 0.72, 0.42);
+    disposables.push(blockGeo, wideBlockGeo);
+
+    const gridOrigin = { x: 2.3, y: -2.4, z: 0.2 };
+    const layout = [
+      { c: 0, r: 0, w: 2, mat: deepSageMat },
+      { c: 2, r: 0, w: 1, mat: ivoryPaperMat },
+      { c: 0, r: 1, w: 1, mat: warmWoodMat },
+      { c: 1, r: 1, w: 2, mat: sageMat },
+      { c: 0, r: 2, w: 1, mat: ivoryPaperMat },
+      { c: 1, r: 2, w: 1, mat: deepSageMat },
+      { c: 2, r: 2, w: 1, mat: warmWoodMat }
+    ];
+    layout.forEach((item) => {
+      const mesh = new THREE.Mesh(item.w === 2 ? wideBlockGeo : blockGeo, item.mat);
+      const xOffset = item.w === 2 ? item.c * 0.84 + 0.42 : item.c * 0.84;
+      mesh.position.set(gridOrigin.x + xOffset, gridOrigin.y + item.r * 0.86, gridOrigin.z - item.c * 0.16);
+      mesh.rotation.y = -0.25;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    });
+
+    // Calm left-side ivory desk divider slab
+    const dividerGeo = new THREE.BoxGeometry(1.8, 3.8, 0.14);
+    const divider = new THREE.Mesh(dividerGeo, ivoryPaperMat);
+    divider.position.set(-5.6, -1.2, -4.4);
+    divider.rotation.y = 0.42;
+    divider.castShadow = true;
+    group.add(divider);
+    disposables.push(dividerGeo);
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.1;
+        folios.forEach((f, idx) => {
+          f.mesh.rotation.z = f.baseRotZ + Math.sin(t * 0.4 + idx * 0.6) * 0.012;
+        });
+      }
+    };
+  }
+
+  // D. TELUGUVA — Language, Culture & Discovery (Sculptural Telugu Tablets + Palm-Leaf Slats + Ink Ribbon)
+  function buildTeluguvaScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const paperTex = makeGrainTexture(THREE, { seed: 404, base: 234, amp: 20, streakX: 4 });
+    const texA = makeTeluguTabletTexture(THREE, 'అ', 'AKSHARA · 01');
+    const texTe = makeTeluguTabletTexture(THREE, 'తె', 'TELUGU · 02');
+    const texGna = makeTeluguTabletTexture(THREE, 'జ్ఞ', 'DISCOVERY · 03');
+    disposables.push(paperTex, texA, texTe, texGna);
+
+    const terracottaMat = new THREE.MeshStandardMaterial({
+      color: '#A8503A',
+      roughness: 0.78,
+      metalness: 0.04
+    });
+    const palmLeafMat = new THREE.MeshStandardMaterial({
+      color: '#E7D7BC',
+      roughness: 0.84,
+      metalness: 0.02,
+      map: paperTex
+    });
+    const inkMat = new THREE.MeshStandardMaterial({
+      color: '#221D1A',
+      roughness: 0.35,
+      metalness: 0.15
+    });
+    disposables.push(terracottaMat, palmLeafMat, inkMat);
+
+    // Three monumental sculptural Telugu manuscript tablets on the right flank
+    const tabletGeo = new THREE.BoxGeometry(2.5, 2.5, 0.18);
+    disposables.push(tabletGeo);
+    const tablets = [
+      { tex: texTe, x: 4.1, y: 1.5, z: -1.4, ry: -0.32, rz: 0.03 },
+      { tex: texA,  x: 5.2, y: -0.9, z: -2.8, ry: -0.22, rz: -0.04 },
+      { tex: texGna, x: -5.4, y: -1.4, z: -4.2, ry: 0.38, rz: 0.02 }
+    ];
+    tablets.forEach((tb) => {
+      const faceMat = new THREE.MeshStandardMaterial({ map: tb.tex, roughness: 0.74 });
+      disposables.push(faceMat);
+      const mats = [terracottaMat, terracottaMat, terracottaMat, terracottaMat, faceMat, palmLeafMat];
+      const mesh = new THREE.Mesh(tabletGeo, mats);
+      mesh.position.set(tb.x, tb.y, tb.z);
+      mesh.rotation.set(0, tb.ry, tb.rz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    });
+
+    // Stacked traditional palm-leaf (Talapatra) slats with terracotta cord binding
+    const slatGeo = new THREE.BoxGeometry(4.4, 0.12, 0.85);
+    const cordGeo = new THREE.CylinderGeometry(0.05, 0.05, 1.35, 12);
+    disposables.push(slatGeo, cordGeo);
+    for (let i = 0; i < 4; i++) {
+      const slat = new THREE.Mesh(slatGeo, palmLeafMat);
+      slat.position.set(3.8 + i * 0.12, -2.55 + i * 0.24, -1.2 - i * 0.18);
+      slat.rotation.y = -0.26 + i * 0.05;
+      slat.castShadow = true;
+      group.add(slat);
+    }
+    [3.1, 4.7].forEach((cx) => {
+      const cord = new THREE.Mesh(cordGeo, terracottaMat);
+      cord.position.set(cx, -2.18, -1.45);
+      group.add(cord);
+    });
+
+    // Sculptural 3D calligraphic ink stroke ribbon sweeping gracefully
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.6, -2.4, -0.4),
+      new THREE.Vector3(3.1, -0.4, -0.8),
+      new THREE.Vector3(4.9, 1.1, -2.0),
+      new THREE.Vector3(6.2, 2.8, -3.2)
+    ]);
+    const ribbonGeo = new THREE.TubeGeometry(curve, 48, 0.075, 12, false);
+    const ribbon = new THREE.Mesh(ribbonGeo, inkMat);
+    ribbon.castShadow = true;
+    group.add(ribbon);
+    disposables.push(ribbonGeo);
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.15;
+        group.rotation.y = Math.sin(t * 0.16) * 0.025;
+      }
+    };
+  }
+
+  // E. DEVYATRA / TEMPLEORA — Heritage & Pilgrimage (Gopuram + Carved Stone Pillars + Sandstone Terrain)
+  function buildDevYatraScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const stoneTex = makeGrainTexture(THREE, { seed: 505, base: 204, amp: 34 });
+    disposables.push(stoneTex);
+
+    const sandstoneMat = new THREE.MeshStandardMaterial({
+      color: '#CCA87E',
+      roughness: 0.90,
+      metalness: 0.03,
+      map: stoneTex
+    });
+    const graniteMat = new THREE.MeshStandardMaterial({
+      color: '#9C968D',
+      roughness: 0.86,
+      metalness: 0.05,
+      map: stoneTex
+    });
+    const saffronMat = new THREE.MeshStandardMaterial({
+      color: '#C77A34',
+      roughness: 0.55,
+      metalness: 0.18
+    });
+    disposables.push(sandstoneMat, graniteMat, saffronMat);
+
+    // Monumental South Indian Gopuram-inspired stepped pyramidal tower (right horizon)
+    const gopuramGroup = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const w = 3.8 - i * 0.48;
+      const d = 2.4 - i * 0.28;
+      const h = 0.72;
+      const tierGeo = new THREE.BoxGeometry(w, h, d);
+      const tier = new THREE.Mesh(tierGeo, i % 2 === 0 ? sandstoneMat : graniteMat);
+      tier.position.y = -2.2 + i * 0.76;
+      tier.castShadow = true;
+      tier.receiveShadow = true;
+      gopuramGroup.add(tier);
+      disposables.push(tierGeo);
+    }
+    // Barrel-vaulted Shala crown + Kalasha finials
+    const crownGeo = new THREE.CylinderGeometry(0.45, 0.55, 1.35, 16);
+    const crown = new THREE.Mesh(crownGeo, sandstoneMat);
+    crown.rotation.z = Math.PI * 0.5;
+    crown.position.y = 2.45;
+    crown.castShadow = true;
+    gopuramGroup.add(crown);
+    disposables.push(crownGeo);
+
+    const finialGeo = new THREE.ConeGeometry(0.11, 0.42, 12);
+    disposables.push(finialGeo);
+    [-0.36, 0, 0.36].forEach((fx) => {
+      const fin = new THREE.Mesh(finialGeo, saffronMat);
+      fin.position.set(fx, 3.05, 0);
+      gopuramGroup.add(fin);
+    });
+    gopuramGroup.position.set(4.5, 0.1, -3.2);
+    gopuramGroup.rotation.y = -0.32;
+    group.add(gopuramGroup);
+
+    // Carved temple pillars & corbelled arch framing the midground
+    const shaftGeo = new THREE.CylinderGeometry(0.24, 0.28, 4.6, 8);
+    const capGeo = new THREE.BoxGeometry(0.86, 0.32, 0.86);
+    disposables.push(shaftGeo, capGeo);
+    [[1.9, -1.2], [4.2, -0.6]].forEach(([px, pz]) => {
+      const shaft = new THREE.Mesh(shaftGeo, graniteMat);
+      shaft.position.set(px, -0.3, pz);
+      shaft.castShadow = true;
+      const cap = new THREE.Mesh(capGeo, sandstoneMat);
+      cap.position.set(px, 2.1, pz);
+      cap.castShadow = true;
+      group.add(shaft, cap);
+    });
+    const beamGeo = new THREE.BoxGeometry(3.4, 0.46, 0.9);
+    const beam = new THREE.Mesh(beamGeo, sandstoneMat);
+    beam.position.set(3.05, 2.48, -0.9);
+    beam.rotation.y = -0.25;
+    beam.castShadow = true;
+    group.add(beam);
+    disposables.push(beamGeo);
+
+    // Layered stepped sandstone ghat / pilgrimage pathway terraces
+    for (let s = 0; s < 3; s++) {
+      const stepGeo = new THREE.BoxGeometry(7.5 - s * 1.1, 0.35, 3.8);
+      const step = new THREE.Mesh(stepGeo, sandstoneMat);
+      step.position.set(3.5, -3.15 + s * 0.34, -2.5 - s * 0.5);
+      step.receiveShadow = true;
+      group.add(step);
+      disposables.push(stepGeo);
+    }
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.25;
+        gopuramGroup.rotation.y = -0.32 + Math.sin(t * 0.15) * 0.025;
+      }
+    };
+  }
+
+  // F. LAUNCHLENS — Precision & Website Quality Inspection (Optical Instrument + Metal Gantry + Scales)
+  function buildLaunchLensScene(THREE, scene, disposables) {
+    const group = new THREE.Group();
+    const metalTex = makeGrainTexture(THREE, { seed: 606, base: 208, amp: 14, streakX: 8 });
+    const scaleTex = makeScaleTexture(THREE);
+    disposables.push(metalTex, scaleTex);
+
+    const aluminumMat = new THREE.MeshStandardMaterial({
+      color: '#CDD4DB',
+      roughness: 0.26,
+      metalness: 0.84,
+      map: metalTex
+    });
+    const slateMat = new THREE.MeshStandardMaterial({
+      color: '#334155',
+      roughness: 0.52,
+      metalness: 0.45
+    });
+    const cobaltGlassMat = new THREE.MeshPhysicalMaterial({
+      color: '#7DD3FC',
+      transparent: true,
+      opacity: 0.38,
+      roughness: 0.08,
+      metalness: 0.06,
+      clearcoat: 1.0,
+      side: THREE.DoubleSide
+    });
+    const cobaltBeamMat = new THREE.MeshStandardMaterial({
+      color: '#0369A1',
+      emissive: '#0284C7',
+      emissiveIntensity: 0.45,
+      transparent: true,
+      opacity: 0.55
+    });
+    const scaleMat = new THREE.MeshStandardMaterial({
+      map: scaleTex,
+      roughness: 0.45,
+      metalness: 0.4
+    });
+    disposables.push(aluminumMat, slateMat, cobaltGlassMat, cobaltBeamMat, scaleMat);
+
+    // Precision vertical metrology gantry rails + etched scale bar (right flank)
+    const railGeo = new THREE.BoxGeometry(0.22, 6.8, 0.28);
+    const scaleGeo = new THREE.BoxGeometry(0.55, 5.8, 0.14);
+    disposables.push(railGeo, scaleGeo);
+
+    const railL = new THREE.Mesh(railGeo, slateMat);
+    railL.position.set(2.3, 0.1, -1.5);
+    railL.castShadow = true;
+    const railR = new THREE.Mesh(railGeo, slateMat);
+    railR.position.set(5.4, 0.1, -2.2);
+    railR.castShadow = true;
+    const scaleBar = new THREE.Mesh(scaleGeo, scaleMat);
+    scaleBar.position.set(5.85, 0.1, -2.4);
+    scaleBar.rotation.y = -0.22;
+    group.add(railL, railR, scaleBar);
+
+    // Sculptural optical inspection carriage & layered glass condenser plates
+    const carriageGroup = new THREE.Group();
+    const housingGeo = new THREE.BoxGeometry(3.4, 0.36, 1.4);
+    const housing = new THREE.Mesh(housingGeo, aluminumMat);
+    housing.castShadow = true;
+    carriageGroup.add(housing);
+
+    const glassPlateGeo = new THREE.BoxGeometry(2.8, 0.10, 1.8);
+    const plate1 = new THREE.Mesh(glassPlateGeo, cobaltGlassMat);
+    plate1.position.set(0, -0.55, 0.25);
+    plate1.rotation.x = 0.18;
+    const plate2 = new THREE.Mesh(glassPlateGeo, cobaltGlassMat);
+    plate2.position.set(0, 0.65, -0.15);
+    plate2.rotation.x = -0.12;
+    carriageGroup.add(plate1, plate2);
+
+    // Subtle cobalt calibration scanning light plane
+    const scanGeo = new THREE.PlaneGeometry(3.1, 0.06);
+    const scanLine = new THREE.Mesh(scanGeo, cobaltBeamMat);
+    scanLine.position.set(0, -0.28, 0.72);
+    carriageGroup.add(scanLine);
+
+    carriageGroup.position.set(3.85, 0.6, -1.85);
+    carriageGroup.rotation.y = -0.22;
+    group.add(carriageGroup);
+    disposables.push(housingGeo, glassPlateGeo, scanGeo);
+
+    // Precision optical prism pedestal on lower-left counterbalance
+    const baseGeo = new THREE.BoxGeometry(1.6, 0.5, 1.6);
+    const prismGeo = new THREE.CylinderGeometry(0.65, 0.65, 1.4, 6);
+    const base = new THREE.Mesh(baseGeo, slateMat);
+    base.position.set(-5.4, -2.6, -4.4);
+    const prism = new THREE.Mesh(prismGeo, cobaltGlassMat);
+    prism.position.set(-5.4, -1.65, -4.4);
+    group.add(base, prism);
+    disposables.push(baseGeo, prismGeo);
+
+    scene.add(group);
+    return {
+      group,
+      update: (t, scroll) => {
+        group.position.y = -scroll * 1.1;
+        carriageGroup.position.y = 0.6 + Math.sin(t * 0.55) * 0.45;
+      }
+    };
   }
 
   /* ------------------------------------------------------------------------
-     MAIN INIT — HOMEPAGE-IDENTICAL THREE.JS + FBO PING-PONG RELIEF ENGINE
+     MAIN INITIALIZER
      ------------------------------------------------------------------------ */
   window.initCaseStudyReliefBackground = function (projectKey, backdropEl, reducedMotionQuery) {
     if (!backdropEl) return;
@@ -451,7 +732,6 @@
     const probe = document.createElement('canvas');
     const hasWebGL = Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
     if (typeof window.THREE === 'undefined' || !hasWebGL) {
-      renderStaticFallback(canvas, projectKey);
       return;
     }
 
@@ -468,230 +748,115 @@
         powerPreference: 'high-performance'
       });
     } catch (e) {
-      renderStaticFallback(canvas, projectKey);
       return;
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 2));
     renderer.setSize(width, height, false);
+    renderer.shadowMap.enabled = width >= 768;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
 
-    const mobile = width < 768;
-    const fboSize = mobile ? 128 : 256;
-    const fboOpts = {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      format: THREE.RGBAFormat,
-      type: THREE.UnsignedByteType,
-      depthBuffer: false,
-      stencilBuffer: false
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#E8E8E8');
+    scene.fog = new THREE.Fog('#E8E8E8', 11, 27);
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
+    function updateCameraRig() {
+      const mobile = width < 768;
+      const tablet = width >= 768 && width < 1200;
+      camera.aspect = width / Math.max(1, height);
+      camera.fov = mobile ? 48 : tablet ? 43 : 39;
+      camera.position.set(mobile ? 1.9 : 0.4, 0.3, mobile ? 12.2 : tablet ? 10.6 : 9.4);
+      camera.lookAt(mobile ? 2.4 : 0.6, 0, -1.5);
+      camera.updateProjectionMatrix();
+    }
+    updateCameraRig();
+
+    // Studio lighting rig
+    const hemi = new THREE.HemisphereLight('#FAF8F2', '#BFC2BF', 1.15);
+    scene.add(hemi);
+
+    const keyColor = projectKey === 'devyatra' ? '#FFE9CF'
+      : projectKey === 'valtora' ? '#FFF1DC'
+      : projectKey === 'aheadguard' ? '#E6F7F4'
+      : projectKey === 'launchlens' ? '#EBF5FF'
+      : '#FFFFFF';
+    const keyLight = new THREE.DirectionalLight(keyColor, 1.55);
+    keyLight.position.set(-5.5, 8.5, 6.5);
+    keyLight.castShadow = width >= 768;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 30;
+    keyLight.shadow.camera.left = -9;
+    keyLight.shadow.camera.right = 9;
+    keyLight.shadow.camera.top = 9;
+    keyLight.shadow.camera.bottom = -9;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimColor = projectKey === 'aheadguard' ? '#0D665F'
+      : projectKey === 'valtora' ? '#B88F42'
+      : projectKey === 'lifehub' ? '#2D5A47'
+      : projectKey === 'teluguva' ? '#A8503A'
+      : projectKey === 'devyatra' ? '#C77A34'
+      : '#0369A1';
+    const rimLight = new THREE.DirectionalLight(rimColor, 0.55);
+    rimLight.position.set(7.0, 2.5, -4.0);
+    scene.add(rimLight);
+
+    const disposables = [];
+    let world = null;
+    switch (projectKey) {
+      case 'aheadguard': world = buildAheadGuardScene(THREE, scene, disposables); break;
+      case 'valtora':    world = buildValtoraScene(THREE, scene, disposables); break;
+      case 'lifehub':    world = buildLifeHubScene(THREE, scene, disposables); break;
+      case 'teluguva':   world = buildTeluguvaScene(THREE, scene, disposables); break;
+      case 'devyatra':   world = buildDevYatraScene(THREE, scene, disposables); break;
+      case 'launchlens': world = buildLaunchLensScene(THREE, scene, disposables); break;
+      default:           world = buildAheadGuardScene(THREE, scene, disposables); break;
+    }
+
+    let targetScroll = 0;
+    let smoothScroll = 0;
+    const onScroll = () => {
+      const maxS = Math.max(1, document.documentElement.scrollHeight - height);
+      targetScroll = Math.min(1, Math.max(0, (window.scrollY || 0) / maxS));
     };
-    let fboA = new THREE.WebGLRenderTarget(fboSize, fboSize, fboOpts);
-    let fboB = new THREE.WebGLRenderTarget(fboSize, fboSize, fboOpts);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-    const fboScene = new THREE.Scene();
-    const fboCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const fboUniforms = {
-      uPrevTex: { value: fboB.texture },
-      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uVelocity: { value: 0 },
-      uAspect: { value: width / height },
-      uTexel: { value: new THREE.Vector2(1 / fboSize, 1 / fboSize) },
-      uDecay: { value: 0.972 }
-    };
-    const fboGeo = new THREE.PlaneGeometry(2, 2);
-    const fboMat = new THREE.ShaderMaterial({
-      depthWrite: false,
-      depthTest: false,
-      uniforms: fboUniforms,
-      vertexShader: `
-        varying vec2 vUv;
-        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
-      `,
-      fragmentShader: `
-        uniform sampler2D uPrevTex;
-        uniform vec2 uMouse;
-        uniform float uVelocity;
-        uniform float uAspect;
-        uniform vec2 uTexel;
-        uniform float uDecay;
-        varying vec2 vUv;
-        void main() {
-          vec4 c = texture2D(uPrevTex, vUv);
-          vec4 n1 = texture2D(uPrevTex, vUv + vec2(uTexel.x, 0.0));
-          vec4 n2 = texture2D(uPrevTex, vUv - vec2(uTexel.x, 0.0));
-          vec4 n3 = texture2D(uPrevTex, vUv + vec2(0.0, uTexel.y));
-          vec4 n4 = texture2D(uPrevTex, vUv - vec2(0.0, uTexel.y));
-          float blurred = (c.r * 2.0 + n1.r + n2.r + n3.r + n4.r) / 6.0;
-          vec2 diff = vUv - uMouse;
-          diff.x *= uAspect;
-          float d = length(diff);
-          float activeBrush = uVelocity > 0.004 ? clamp(uVelocity * 1.45 + 0.28, 0.0, 1.0) : 0.0;
-          float brush = smoothstep(0.09, 0.0, d) * activeBrush * 0.88;
-          float nextVal = clamp(blurred * uDecay + brush, 0.0, 1.0);
-          gl_FragColor = vec4(nextVal, nextVal, nextVal, 1.0);
-        }
-      `
-    });
-    fboScene.add(new THREE.Mesh(fboGeo, fboMat));
-
-    const noiseTex = createSeamlessNoiseTex(THREE, 128, 1337);
-    const reliefTex = createProjectReliefTexture(THREE, projectKey);
-    const accentColor = new THREE.Color(PROJECT_ACCENTS[projectKey] || '#2D5A47');
-
-    const bgScene = new THREE.Scene();
-    const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const bgUniforms = {
-      uTime: { value: 0 },
-      uScroll: { value: 0 },
-      uPointer: { value: new THREE.Vector2(0, 0) },
-      uSpotUv: { value: new THREE.Vector2(0.5, 0.5) },
-      uRippleTex: { value: fboB.texture },
-      uReliefTex: { value: reliefTex },
-      uNoiseTex: { value: noiseTex },
-      uAccentColor: { value: accentColor },
-      uViewportAspect: { value: width / Math.max(1, height) }
-    };
-
-    const bgGeo = new THREE.PlaneGeometry(2, 2);
-    const bgMat = new THREE.ShaderMaterial({
-      depthWrite: false,
-      depthTest: false,
-      uniforms: bgUniforms,
-      vertexShader: `
-        varying vec2 vUv;
-        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }
-      `,
-      fragmentShader: `
-        uniform float uTime;
-        uniform float uScroll;
-        uniform vec2 uPointer;
-        uniform vec2 uSpotUv;
-        uniform sampler2D uRippleTex;
-        uniform sampler2D uReliefTex;
-        uniform sampler2D uNoiseTex;
-        uniform vec3 uAccentColor;
-        uniform float uViewportAspect;
-        varying vec2 vUv;
-
-        float sampleMural(vec2 uv) {
-          float h = texture2D(uReliefTex, clamp(uv, 0.002, 0.998)).r;
-          float grain = texture2D(uNoiseTex, uv * vec2(3.2, 6.4)).r * 0.06;
-          return clamp(h + grain, 0.0, 1.15);
-        }
-
-        float filmGrain(vec2 uv, float t) {
-          return fract(sin(dot(uv * 128.0 + t * 0.7, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        }
-
-        void main() {
-          vec3 plasterBase = vec3(0.910, 0.910, 0.910);
-          float plasterTex = texture2D(uNoiseTex, vUv * 2.6).r;
-          vec3 col = plasterBase + (plasterTex - 0.5) * 0.028;
-
-          float viewSpan = uViewportAspect < 1.0 ? 0.36 : 0.27;
-          float driftX = sin(uTime * 0.14) * 0.004;
-          float driftY = cos(uTime * 0.11) * 0.003;
-          float qx = clamp((vUv.x - 0.5) * 0.90 + 0.5 + uPointer.x * 0.014 + driftX, 0.002, 0.998);
-          float qy = clamp((1.0 - uScroll) * (1.0 - viewSpan) + vUv.y * viewSpan - uPointer.y * 0.012 + driftY, 0.002, 0.998);
-          vec2 rUv = vec2(qx, qy);
-
-          float epsX = 0.0026;
-          float epsY = 0.0013;
-          float hC = sampleMural(rUv);
-          float hR = sampleMural(rUv + vec2(epsX, 0.0));
-          float hL = sampleMural(rUv - vec2(epsX, 0.0));
-          float hU = sampleMural(rUv + vec2(0.0, epsY));
-          float hD = sampleMural(rUv - vec2(0.0, epsY));
-          vec3 norm = normalize(vec3((hL - hR) * 7.5, (hD - hU) * 7.5, 1.0));
-          float keyLight = dot(norm, normalize(vec3(-0.55, 0.72, 0.42)));
-          float rimLight = smoothstep(0.18, 0.92, hC);
-          float ao = 1.0 - smoothstep(0.04, 0.42, hC) * 0.045;
-
-          vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
-          float spotDist = length(spotDelta);
-          float spotNoise = texture2D(uNoiseTex, vUv * 2.2 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotBeam = smoothstep(0.32, 0.01, spotDist + (spotNoise - 0.5) * 0.05);
-          float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.45, 0.0, 1.0);
-          float revealMask = clamp(max(spotBeam * 0.96, trailMask), 0.0, 1.0);
-
-          float vis = mix(0.20, 1.0, revealMask);
-          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.36 + rimLight * 0.13;
-          sculpted = mix(sculpted, uAccentColor, rimLight * 0.045);
-          col = mix(col, sculpted, vis);
-
-          col += filmGrain(vUv, uTime) * 0.007;
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `
-    });
-    bgScene.add(new THREE.Mesh(bgGeo, bgMat));
-
-    let pointerX = 0, pointerY = 0, smoothPX = 0, smoothPY = 0;
-    let pointerUvX = 0.5, pointerUvY = 0.5, prevUvX = 0.5, prevUvY = 0.5, pointerVel = 0;
-    let targetScrollY = window.scrollY || 0, smoothScrollY = targetScrollY;
-    let rafId = 0, startTs = 0;
-
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      pointerX = (e.clientX / Math.max(1, width)) * 2 - 1;
-      pointerY = -((e.clientY / Math.max(1, height)) * 2 - 1);
-      pointerUvX = e.clientX / Math.max(1, width);
-      pointerUvY = 1 - e.clientY / Math.max(1, height);
-    }, { passive: true });
-
-    window.addEventListener('scroll', () => {
-      targetScrollY = window.scrollY || 0;
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
+    const onResize = () => {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 2));
       renderer.setSize(width, height, false);
-      bgUniforms.uViewportAspect.value = width / Math.max(1, height);
-      fboUniforms.uAspect.value = width / Math.max(1, height);
-    }, { passive: true });
-
-    function renderOnce(tSec) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-      smoothScrollY += (targetScrollY - smoothScrollY) * 0.12;
-      smoothPX += (pointerX - smoothPX) * 0.08;
-      smoothPY += (pointerY - smoothPY) * 0.08;
-
-      const du = pointerUvX - prevUvX;
-      const dv = pointerUvY - prevUvY;
-      prevUvX = pointerUvX;
-      prevUvY = pointerUvY;
-      pointerVel = pointerVel * 0.85 + Math.min(1.0, Math.hypot(du, dv) * 28) * 0.35;
-
-      fboUniforms.uPrevTex.value = fboB.texture;
-      fboUniforms.uMouse.value.set(pointerUvX, pointerUvY);
-      fboUniforms.uVelocity.value = pointerVel;
-      renderer.setRenderTarget(fboA);
-      renderer.render(fboScene, fboCamera);
-      renderer.setRenderTarget(null);
-      const tmp = fboA; fboA = fboB; fboB = tmp;
-
-      bgUniforms.uTime.value = tSec;
-      bgUniforms.uScroll.value = Math.min(1, Math.max(0, smoothScrollY / maxScroll));
-      bgUniforms.uPointer.value.set(smoothPX, smoothPY);
-      bgUniforms.uSpotUv.value.set(pointerUvX, pointerUvY);
-      bgUniforms.uRippleTex.value = fboB.texture;
-      renderer.render(bgScene, bgCamera);
-    }
+      updateCameraRig();
+      if (reducedMotionQuery && reducedMotionQuery.matches) {
+        renderer.render(scene, camera);
+      }
+    };
+    window.addEventListener('resize', onResize, { passive: true });
 
     if (reducedMotionQuery && reducedMotionQuery.matches) {
-      renderOnce(0);
+      if (world && world.update) world.update(0, targetScroll);
+      renderer.render(scene, camera);
       return;
     }
 
+    let rafId = 0;
+    let startTs = 0;
     function tick(ts) {
       if (document.hidden) {
         rafId = 0;
         return;
       }
       if (!startTs) startTs = ts;
-      renderOnce((ts - startTs) / 1000);
+      const tSec = (ts - startTs) / 1000;
+      smoothScroll += (targetScroll - smoothScroll) * 0.08;
+      if (world && world.update) world.update(tSec, smoothScroll);
+      renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(tick);
     }
 
@@ -703,7 +868,9 @@
 
     window.addEventListener('pagehide', () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      [fboA, fboB, fboGeo, fboMat, bgGeo, bgMat, noiseTex, reliefTex].forEach((d) => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      disposables.forEach((d) => {
         if (d && typeof d.dispose === 'function') d.dispose();
       });
       renderer.dispose();

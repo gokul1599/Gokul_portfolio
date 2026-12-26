@@ -88,15 +88,16 @@ body.case-study-page[data-project="launchlens"] {
   height: 100%;
   display: block;
   pointer-events: none;
-  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .cs-relief-canvas {
+    opacity: 0.42;
+  }
 }
 
 .cs-relief-sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle 520px at var(--cs-mx, 30%) var(--cs-my, 25%), rgba(255, 255, 255, 0.24) 0%, transparent 72%);
-  transition: opacity 240ms ease;
+  display: none;
 }
 
 .cs-theme-world-img,
