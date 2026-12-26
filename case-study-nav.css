@@ -495,8 +495,8 @@ body.case-study-page .cs-action-btn:focus-visible {
   gap: 12px;
   padding: 16px;
   background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--border-hairline, rgba(17, 17, 17, 0.11));
   border-radius: 16px;
   box-shadow: 0 14px 36px rgba(17, 17, 17, 0.06);
@@ -726,8 +726,8 @@ body.case-study-page .cs-action-btn:focus-visible {
   justify-content: center;
   padding: clamp(56px, 10vh, 110px) 16px 24px;
   background: rgba(17, 17, 17, 0.36);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .cs-search-backdrop.is-open {
