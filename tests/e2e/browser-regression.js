@@ -360,6 +360,8 @@ server.listen(0, async () => {
     })).result.value;
 
     // Hover 3D tilt, opposite image parallax & contextual cursor check
+    await send('Runtime.evaluate', { expression: `document.getElementById('immersive-3d-gallery')?.scrollIntoView({ behavior: 'instant', block: 'center' });` });
+    await new Promise((r) => setTimeout(r, 200));
     await send('Runtime.evaluate', {
       expression: `(() => {
         const p = document.getElementById('project-aheadguard');
@@ -418,11 +420,15 @@ server.listen(0, async () => {
     await new Promise((r) => setTimeout(r, 320));
     const offscreen2 = (await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''` })).result.value;
 
-    // Verify all 6 projects can reach front position via ring controls
+    // Scroll back to gallery before verifying all 6 projects can reach front position via ring controls
+    await send('Runtime.evaluate', { expression: `document.getElementById('immersive-3d-gallery')?.scrollIntoView({ behavior: 'instant', block: 'center' });` });
+    await new Promise((r) => setTimeout(r, 250));
+    const expectedRingTitles = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora', 'LaunchLens'];
     const visitedFrontTitles = [];
     for (let idx = 0; idx < 6; idx++) {
+      const targetTitle = expectedRingTitles[idx];
       await send('Runtime.evaluate', { expression: `document.querySelector('.gallery-dot[data-index="${idx}"]')?.click();` });
-      await new Promise((r) => setTimeout(r, 420));
+      await waitForEval(`document.getElementById('gallery-active-title')?.textContent === ${JSON.stringify(targetTitle)}`, 2000).catch(() => {});
       visitedFrontTitles.push((await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('gallery-active-title')?.textContent || ''` })).result.value);
     }
     const allFiveReachFront = ['AheadGuard AI', 'VALTORA', 'LifeHub', 'Teluguva', 'DevYatra / Templeora', 'LaunchLens'].every((t) => visitedFrontTitles.includes(t));
