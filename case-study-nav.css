@@ -898,3 +898,52 @@ body.case-study-page .cs-action-btn:focus-visible {
     display: none !important;
   }
 }
+
+/* Sleek Custom Scrollbars for Case Study Sidebar & Horizontal Flows */
+body.case-study-page .cs-side-nav,
+body.case-study-page .cs-side-list,
+body.case-study-page .cs-flow-strip,
+body.case-study-page .cs-table-scroll-wrapper,
+body.case-study-page .cs-search-results,
+body.case-study-page .cs-mobile-drawer {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cs-border) transparent;
+}
+
+body.case-study-page .cs-side-nav::-webkit-scrollbar,
+body.case-study-page .cs-side-list::-webkit-scrollbar,
+body.case-study-page .cs-flow-strip::-webkit-scrollbar,
+body.case-study-page .cs-table-scroll-wrapper::-webkit-scrollbar,
+body.case-study-page .cs-search-results::-webkit-scrollbar,
+body.case-study-page .cs-mobile-drawer::-webkit-scrollbar {
+  width: 4px;
+  height: 5px;
+}
+
+body.case-study-page .cs-side-nav::-webkit-scrollbar-track,
+body.case-study-page .cs-side-list::-webkit-scrollbar-track,
+body.case-study-page .cs-flow-strip::-webkit-scrollbar-track,
+body.case-study-page .cs-table-scroll-wrapper::-webkit-scrollbar-track,
+body.case-study-page .cs-search-results::-webkit-scrollbar-track,
+body.case-study-page .cs-mobile-drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body.case-study-page .cs-side-nav::-webkit-scrollbar-thumb,
+body.case-study-page .cs-side-list::-webkit-scrollbar-thumb,
+body.case-study-page .cs-flow-strip::-webkit-scrollbar-thumb,
+body.case-study-page .cs-table-scroll-wrapper::-webkit-scrollbar-thumb,
+body.case-study-page .cs-search-results::-webkit-scrollbar-thumb,
+body.case-study-page .cs-mobile-drawer::-webkit-scrollbar-thumb {
+  background: var(--cs-border);
+  border-radius: 9999px;
+}
+
+body.case-study-page .cs-side-nav::-webkit-scrollbar-thumb:hover,
+body.case-study-page .cs-side-list::-webkit-scrollbar-thumb:hover,
+body.case-study-page .cs-flow-strip::-webkit-scrollbar-thumb:hover,
+body.case-study-page .cs-table-scroll-wrapper::-webkit-scrollbar-thumb:hover,
+body.case-study-page .cs-search-results::-webkit-scrollbar-thumb:hover,
+body.case-study-page .cs-mobile-drawer::-webkit-scrollbar-thumb:hover {
+  background: var(--cs-accent);
+}
