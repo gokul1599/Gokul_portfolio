@@ -156,7 +156,8 @@ body.case-study-page .cs-container,
 body.case-study-page .cs-hero,
 body.case-study-page .cs-section,
 body.case-study-page .cs-meta-grid,
-body.case-study-page .cs-footer-nav {
+body.case-study-page .cs-footer-nav,
+body.case-study-page .cs-site-footer {
   background-color: transparent !important;
   background-image: none !important;
   position: relative;
@@ -610,7 +611,8 @@ body.case-study-page .cs-action-btn:focus-visible {
 }
 
 /* Tablet & Mobile Compact Navigator Bar */
-.cs-mobile-nav {
+.cs-mobile-nav,
+.cs-mobile-drawer {
   display: none;
 }
 
