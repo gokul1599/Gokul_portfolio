@@ -653,18 +653,17 @@
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
           float spotDist = length(spotDelta);
           float spotNoise = texture2D(uNoiseTex, vUv * 2.4 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotRadius = mix(0.24, 0.36, uHoverProgress);
-          float spotBeam = smoothstep(spotRadius, 0.02, spotDist + (spotNoise - 0.5) * 0.065);
+          float spotRadius = mix(0.26, 0.38, uHoverProgress);
+          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.035);
           float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.15, 0.0, 1.0);
-          float spotMask = clamp(max(spotBeam, trailMask * 0.72), 0.0, 1.0);
+          float spotMask = clamp(max(spotBeam, trailMask * 0.78), 0.0, 1.0);
 
-          // Warm editorial white paper base (#F3F3F1)
+          // Warm editorial white paper base (#F3F3F1) with clear, crisp spotlight reveal
           vec3 paperBase = vec3(0.953, 0.953, 0.945);
-          vec3 litWorld = mix(col, paperBase, 0.18);
-          float halo = smoothstep(spotRadius + 0.08, spotRadius - 0.04, spotDist) * (1.0 - spotBeam);
-          col = mix(paperBase, litWorld, spotMask * 0.88);
-          col = mix(col, mix(paperBase, uGlowColor, 0.35), halo * 0.32);
-          col += filmGrain(vUv, uTime) * 0.008;
+          float halo = smoothstep(spotRadius + 0.06, spotRadius - 0.02, spotDist) * (1.0 - spotBeam);
+          col = mix(paperBase, col, spotMask * 0.96);
+          col = mix(col, mix(paperBase, uGlowColor, 0.30), halo * 0.24);
+          col += filmGrain(vUv, uTime) * 0.006;
 
           gl_FragColor = vec4(col, 1.0);
         }

@@ -1021,18 +1021,67 @@ body.theme-editorial #cmd-input-kbd {
 .ig-project-block {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 16px;
+  column-gap: 24px;
   row-gap: 24px;
   align-items: center;
+  padding: 34px 28px;
+  border-radius: 20px;
   --ig-accent: var(--accent-sage, #4B604F);
+  --ig-surface-tint: rgba(75, 96, 79, 0.045);
+  --ig-border-tint: rgba(17, 17, 17, 0.11);
+  --ig-shadow-tint: rgba(17, 17, 17, 0.08);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, var(--ig-surface-tint) 100%);
+  border: 1px solid var(--ig-border-tint);
+  border-top: 2px solid var(--ig-accent);
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.04);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ig-project-block[data-project="aheadguard"] { --ig-accent: var(--env-aheadguard-accent, #2D5A47); }
-.ig-project-block[data-project="valtora"]    { --ig-accent: var(--env-valtora-accent, #6F5331); }
-.ig-project-block[data-project="lifehub"]    { --ig-accent: var(--env-lifehub-accent, #4B604F); }
-.ig-project-block[data-project="teluguva"]   { --ig-accent: var(--env-teluguva-accent, #7E472E); }
-.ig-project-block[data-project="devyatra"]   { --ig-accent: var(--env-devyatra-accent, #7D633A); }
-.ig-project-block[data-project="launchlens"] { --ig-accent: var(--env-launchlens-accent, #0284C7); }
+.ig-project-block:hover,
+.ig-project-block:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 60px var(--ig-shadow-tint);
+  border-color: var(--ig-accent);
+}
+
+.ig-project-block[data-project="aheadguard"] {
+  --ig-accent: #2D5A47;
+  --ig-surface-tint: rgba(45, 90, 71, 0.055);
+  --ig-border-tint: rgba(45, 90, 71, 0.18);
+  --ig-shadow-tint: rgba(45, 90, 71, 0.13);
+}
+.ig-project-block[data-project="valtora"] {
+  --ig-accent: #6F5331;
+  --ig-surface-tint: rgba(111, 83, 49, 0.055);
+  --ig-border-tint: rgba(111, 83, 49, 0.18);
+  --ig-shadow-tint: rgba(111, 83, 49, 0.13);
+}
+.ig-project-block[data-project="lifehub"] {
+  --ig-accent: #355C40;
+  --ig-surface-tint: rgba(53, 92, 64, 0.055);
+  --ig-border-tint: rgba(53, 92, 64, 0.18);
+  --ig-shadow-tint: rgba(53, 92, 64, 0.13);
+}
+.ig-project-block[data-project="teluguva"] {
+  --ig-accent: #7E472E;
+  --ig-surface-tint: rgba(126, 71, 46, 0.055);
+  --ig-border-tint: rgba(126, 71, 46, 0.18);
+  --ig-shadow-tint: rgba(126, 71, 46, 0.13);
+}
+.ig-project-block[data-project="devyatra"] {
+  --ig-accent: #7D633A;
+  --ig-surface-tint: rgba(125, 99, 58, 0.055);
+  --ig-border-tint: rgba(125, 99, 58, 0.18);
+  --ig-shadow-tint: rgba(125, 99, 58, 0.13);
+}
+.ig-project-block[data-project="launchlens"] {
+  --ig-accent: #0369A1;
+  --ig-surface-tint: rgba(3, 105, 161, 0.055);
+  --ig-border-tint: rgba(3, 105, 161, 0.18);
+  --ig-shadow-tint: rgba(3, 105, 161, 0.13);
+}
 
 .ig-layout-left .ig-media-tile          { grid-column: 1 / span 7; }
 .ig-layout-left .ig-project-copy        { grid-column: 9 / span 4; }
@@ -1051,10 +1100,18 @@ body.theme-editorial #cmd-input-kbd {
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 10;
+  border-radius: 14px;
   background: #141715;
   border: 1px solid rgba(17, 17, 17, 0.12);
-  box-shadow: 0 24px 60px rgba(17, 17, 17, 0.08);
+  box-shadow: 0 18px 42px rgba(17, 17, 17, 0.10);
   text-decoration: none;
+  transition: border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-project-block:hover .ig-media-tile {
+  border-color: var(--ig-accent);
+  box-shadow: 0 24px 52px var(--ig-shadow-tint);
 }
 
 .ig-media-tile picture,
@@ -1076,7 +1133,8 @@ body.theme-editorial #cmd-input-kbd {
   right: 16px;
   bottom: 16px;
   padding: 7px 14px;
-  background: rgba(243, 243, 241, 0.94);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
   color: #111111;
   border: 1px solid rgba(17, 17, 17, 0.14);
   font-family: var(--font-mono, "DM Mono", monospace);
@@ -1099,15 +1157,28 @@ body.theme-editorial #cmd-input-kbd {
 .ig-project-copy {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ig-project-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono, "DM Mono", monospace);
   font-size: 0.68rem;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ig-accent);
+}
+
+.ig-project-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ig-accent);
+  flex-shrink: 0;
 }
 
 .ig-project-title {
@@ -1154,8 +1225,11 @@ body.theme-editorial #cmd-input-kbd {
 
 .ig-project-stack {
   margin: 0;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--ig-accent);
   font-family: var(--font-mono, "DM Mono", monospace);
   font-size: 0.72rem;
+  line-height: 1.5;
   color: var(--ink-muted, #565954);
 }
 
@@ -1165,6 +1239,48 @@ body.theme-editorial #cmd-input-kbd {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 18px;
+}
+
+.ig-project-block .work-action-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 9999px;
+  background: var(--ig-accent);
+  color: #FFFFFF;
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--ig-accent);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 240ms ease;
+}
+
+.ig-project-block .work-action-primary:hover,
+.ig-project-block .work-action-primary:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(0.90);
+}
+
+.ig-project-block .work-action-link {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #111111;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.28);
+  transition: color 220ms ease, border-color 220ms ease;
+}
+
+.ig-project-block .work-action-link:hover,
+.ig-project-block .work-action-link:focus-visible {
+  color: var(--ig-accent);
+  border-bottom-color: var(--ig-accent);
 }
 
 @media (max-width: 960px) {

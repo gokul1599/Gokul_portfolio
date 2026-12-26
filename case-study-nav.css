@@ -108,13 +108,14 @@ body.case-study-page[data-project="launchlens"] {
   z-index: 2;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: linear-gradient(180deg, rgba(6, 10, 9, 0.62) 0%, rgba(6, 10, 9, 0.54) 45%, rgba(6, 10, 9, 0.76) 100%);
+  background: linear-gradient(180deg, rgba(6, 10, 9, 0.42) 0%, rgba(6, 10, 9, 0.34) 45%, rgba(6, 10, 9, 0.58) 100%);
 }
 
 .cs-theme-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
+  filter: blur(24px);
+  opacity: 0.42;
   will-change: transform;
   transition: transform 180ms linear;
 }
