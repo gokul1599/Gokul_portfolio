@@ -494,6 +494,8 @@ body.case-study-page .cs-action-btn:focus-visible {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: rgba(255, 255, 255, 0.84);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -630,10 +632,13 @@ body.case-study-page .cs-action-btn:focus-visible {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     margin: 0 auto 20px;
     padding: 6px 8px;
+    width: 100%;
     max-width: 880px;
+    box-sizing: border-box;
+    overflow: hidden;
     background: rgba(11, 15, 13, 0.92) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -647,8 +652,9 @@ body.case-study-page .cs-action-btn:focus-visible {
     align-items: center;
     gap: 8px;
     min-width: 0;
-    flex: 1;
-    padding: 8px 12px;
+    flex: 1 1 auto;
+    overflow: hidden;
+    padding: 8px 10px;
     border: none;
     border-radius: 10px;
     background: transparent !important;
