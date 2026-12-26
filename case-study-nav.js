@@ -552,41 +552,14 @@
         return clamp((r - 0.5) * 0.94 + 0.5, 0.002, 0.998);
       }
 
-      vec3 sampleSoft(sampler2D tex, vec2 uv, float r) {
-        vec3 c = texture2D(tex, uv).rgb * 0.50;
-        c += texture2D(tex, clamp(uv + vec2( r,  r), 0.002, 0.998)).rgb * 0.25;
-        c += texture2D(tex, clamp(uv + vec2(-r, -r), 0.002, 0.998)).rgb * 0.25;
-        return c;
-      }
-
       void main() {
         if (uHasTex < 0.5) {
           gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
           return;
         }
-        float hC = texture2D(uRipple, vUv).r;
-        float hR = texture2D(uRipple, vUv + vec2(uTexel.x * 4.0, 0.0)).r;
-        float hL = texture2D(uRipple, vUv - vec2(uTexel.x * 4.0, 0.0)).r;
-        float hU = texture2D(uRipple, vUv + vec2(0.0, uTexel.y * 4.0)).r;
-        float hD = texture2D(uRipple, vUv - vec2(0.0, uTexel.y * 4.0)).r;
-        vec2 grad = vec2(hR - hL, hU - hD);
-
-        float waterMask = smoothstep(0.32, 0.03, vUv.y);
-        vec2 waterWave = vec2(sin(vUv.y * 58.0 - uTime * 1.3 + vUv.x * 8.0) * 0.0024, 0.0) * waterMask;
         vec2 parallax = vec2(-uPointer.x, uPointer.y) * 0.018;
-
-        float warp = 0.095 * (1.0 + uHover * 0.95);
-        vec2 baseUv = vUv - grad * warp + parallax + waterWave;
-        float chroma = 0.045 + uVel * 0.08 + uHover * 0.06;
-        float blurR = 0.0045 * (1.0 - clamp(hC * 0.65, 0.0, 0.65));
-
-        vec3 col = sampleSoft(uTex, coverUv(baseUv, uViewAspect, uImgAspect), blurR);
-        if (length(grad) > 0.002) {
-          col.r = sampleSoft(uTex, coverUv(baseUv + grad * chroma, uViewAspect, uImgAspect), blurR).r;
-          col.b = sampleSoft(uTex, coverUv(baseUv - grad * chroma, uViewAspect, uImgAspect), blurR).b;
-        }
-
-        col += vec3(0.08, 0.10, 0.09) * hC * 0.35;
+        vec2 baseUv = vUv + parallax;
+        vec3 col = texture2D(uTex, coverUv(baseUv, uViewAspect, uImgAspect)).rgb;
         gl_FragColor = vec4(col, 1.0);
       }
     `;
