@@ -31,7 +31,7 @@ body.case-study-page[data-project="aheadguard"] {
   --cs-glow-2: rgba(165, 216, 255, 0.10);
   --cs-border: rgba(122, 224, 247, 0.22);
   --cs-topbar-bg: rgba(5, 11, 20, 0.80);
-  --cs-world-img: url("assets/backgrounds/projects/aheadguard_ai_bg_1796286036527.jpg");
+  --cs-world-img: none;
 }
 body.case-study-page[data-project="valtora"] {
   --cs-accent: #E8C67A;
@@ -40,7 +40,7 @@ body.case-study-page[data-project="valtora"] {
   --cs-glow-2: rgba(158, 123, 255, 0.12);
   --cs-border: rgba(232, 198, 122, 0.22);
   --cs-topbar-bg: rgba(12, 8, 20, 0.80);
-  --cs-world-img: url("assets/backgrounds/projects/valtora_universe_bg_1796286036937.jpg");
+  --cs-world-img: none;
 }
 body.case-study-page[data-project="lifehub"] {
   --cs-accent: #94D1B4;
@@ -49,7 +49,7 @@ body.case-study-page[data-project="lifehub"] {
   --cs-glow-2: rgba(243, 239, 224, 0.10);
   --cs-border: rgba(148, 209, 180, 0.22);
   --cs-topbar-bg: rgba(7, 18, 14, 0.80);
-  --cs-world-img: url("assets/backgrounds/projects/lifehub_ecosystem_bg_1796286037564.jpg");
+  --cs-world-img: none;
 }
 body.case-study-page[data-project="teluguva"] {
   --cs-accent: #E5B464;
@@ -58,7 +58,7 @@ body.case-study-page[data-project="teluguva"] {
   --cs-glow-2: rgba(140, 63, 50, 0.14);
   --cs-border: rgba(229, 180, 100, 0.22);
   --cs-topbar-bg: rgba(17, 12, 9, 0.80);
-  --cs-world-img: url("assets/backgrounds/projects/teluguva_heritage_bg_1796286039045.jpg");
+  --cs-world-img: none;
 }
 body.case-study-page[data-project="devyatra"] {
   --cs-accent: #8ADAF4;
@@ -67,7 +67,7 @@ body.case-study-page[data-project="devyatra"] {
   --cs-glow-2: rgba(184, 196, 248, 0.12);
   --cs-border: rgba(138, 218, 244, 0.22);
   --cs-topbar-bg: rgba(5, 8, 17, 0.80);
-  --cs-world-img: url("assets/backgrounds/projects/devyatra_journey_bg_1796286039192.jpg");
+  --cs-world-img: none;
 }
 body.case-study-page[data-project="launchlens"] {
   --cs-accent: #38BDF8;
@@ -76,7 +76,7 @@ body.case-study-page[data-project="launchlens"] {
   --cs-glow-2: rgba(14, 165, 233, 0.12);
   --cs-border: rgba(56, 189, 248, 0.24);
   --cs-topbar-bg: rgba(6, 12, 20, 0.82);
-  --cs-world-img: url("assets/backgrounds/a_wide_cinematic_ultra_detailed_dark_sci_fi_ethe.png");
+  --cs-world-img: none;
 }
 
 /* Ambient Project-Themed Backdrop Layer */
@@ -90,15 +90,7 @@ body.case-study-page[data-project="launchlens"] {
 }
 
 .cs-theme-world-img {
-  position: absolute;
-  inset: -4%;
-  background-image: var(--cs-world-img);
-  background-size: cover;
-  background-position: center center;
-  opacity: 0.92;
-  transform: scale(1.04) translate3d(0, calc(var(--cs-scroll, 0) * -28px), 0);
-  transition: transform 160ms linear;
-  will-change: transform;
+  display: none;
 }
 
 .cs-theme-backdrop::after {
@@ -946,4 +938,23 @@ body.case-study-page .cs-table-scroll-wrapper::-webkit-scrollbar-thumb:hover,
 body.case-study-page .cs-search-results::-webkit-scrollbar-thumb:hover,
 body.case-study-page .cs-mobile-drawer::-webkit-scrollbar-thumb:hover {
   background: var(--cs-accent);
+}
+
+/* Case Study Inline TOC Bar Contrast on Dark Backdrop */
+body.case-study-page .cs-toc {
+  background: var(--cs-topbar-bg) !important;
+  border-bottom: 1px solid var(--cs-border) !important;
+}
+
+body.case-study-page .cs-toc-link {
+  background: rgba(18, 24, 21, 0.90) !important;
+  color: #F3F3F1 !important;
+  border-color: var(--cs-border) !important;
+}
+
+body.case-study-page .cs-toc-link.is-active {
+  background: var(--cs-accent) !important;
+  border-color: var(--cs-accent) !important;
+  color: #080B09 !important;
+  font-weight: 600;
 }
