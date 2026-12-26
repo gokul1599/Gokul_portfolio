@@ -111,11 +111,10 @@
       }
     });
 
-    // Subtle magnetic pull (<= 4.5px) on primary CTAs only (desktop fine-pointer)
+    // Subtle magnetic pull (<= 3px) on primary CTAs only (desktop fine-pointer)
     if (finePointer.matches && !reduced.matches) {
       const magneticSelectors = [
         '.hero-link-cta.is-primary',
-        '.hero-link-cta.is-featured',
         '.work-action-primary',
         '.btn-primary',
         'a.btn-primary',
@@ -127,8 +126,8 @@
           const r = el.getBoundingClientRect();
           const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
           const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-          const dx = Math.max(-4.5, Math.min(4.5, nx * 4.5));
-          const dy = Math.max(-4.5, Math.min(4.5, ny * 4.5));
+          const dx = Math.max(-3, Math.min(3, nx * 3));
+          const dy = Math.max(-3, Math.min(3, ny * 3));
           el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
         }, { passive: true });
         el.addEventListener('pointerleave', () => {
