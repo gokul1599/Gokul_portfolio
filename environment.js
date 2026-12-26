@@ -233,6 +233,7 @@
   let dragDistance = 0;
 
   let hoveredPanelIdx = -1;
+  let hasMousePointer = false;
   let hoverBoost = 0;
   let cursorTargetX = -120;
   let cursorTargetY = -120;
@@ -1423,7 +1424,7 @@
   function stepGalleryToIndex(idx) {
     const stepDeg = 360 / Math.max(1, galleryPanels.length);
     const targetBase = -idx * stepDeg;
-    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
+    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset + galleryManualDelta;
     const currentMod = ((currentTotal % 360) + 360) % 360;
     const targetMod = ((targetBase % 360) + 360) % 360;
     let diff = targetMod - currentMod;
@@ -1480,7 +1481,8 @@
     }
 
     if (Math.abs(galleryManualDelta) > 0.05) {
-      const step = galleryManualDelta * (staticMode ? 1 : 0.14);
+      const deltaBlend = staticMode ? 1 : 1 - Math.pow(1 - 0.14, clamp(dtSec * 60, 1, 8));
+      const step = galleryManualDelta * deltaBlend;
       galleryManualOffset += step;
       galleryManualDelta -= step;
     } else if (galleryManualDelta !== 0) {
@@ -1523,7 +1525,8 @@
       panel.style.setProperty('--panel-focus-z', `${focusZ.toFixed(1)}px`);
 
       const st = hoverStates[i];
-      const isHov = !staticMode && finePointer.matches && hoveredPanelIdx === i;
+      const pointerOk = finePointer.matches || hasMousePointer;
+      const isHov = !staticMode && pointerOk && hoveredPanelIdx === i;
       st.cx = lerp(st.cx, isHov ? st.tx : 0, 0.16);
       st.cy = lerp(st.cy, isHov ? st.ty : 0, 0.16);
       st.cImgX = lerp(st.cImgX, isHov ? st.tImgX : 0, 0.14);
@@ -1541,7 +1544,7 @@
       panel.style.setProperty('--img-scale', st.is.toFixed(4));
     }
 
-    if (galleryCursor && !staticMode && finePointer.matches && hoveredPanelIdx >= 0) {
+    if (galleryCursor && !staticMode && (finePointer.matches || hasMousePointer) && hoveredPanelIdx >= 0) {
       cursorX = lerp(cursorX, cursorTargetX, 0.22);
       cursorY = lerp(cursorY, cursorTargetY, 0.22);
       galleryCursor.style.transform = `translate3d(${(cursorX + 14).toFixed(1)}px, ${(cursorY + 14).toFixed(1)}px, 0) scale(1)`;
@@ -1673,6 +1676,7 @@
       const panel = galleryPanels[i];
       panel.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse' || reducedMotion.matches || document.documentElement.dataset.mode === 'read') return;
+        hasMousePointer = true;
         hoveredPanelIdx = i;
         if (galleryShell) galleryShell.classList.add('has-hover');
         for (let k = 0; k < galleryPanels.length; k++) galleryPanels[k].classList.toggle('is-hovered', k === i);
@@ -1680,7 +1684,7 @@
         cursorTargetY = e.clientY;
         cursorX = e.clientX;
         cursorY = e.clientY;
-        if (galleryCursor && finePointer.matches) galleryCursor.classList.add('is-visible');
+        if (galleryCursor && (finePointer.matches || hasMousePointer)) galleryCursor.classList.add('is-visible');
       });
       panel.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' || hoveredPanelIdx !== i) return;
