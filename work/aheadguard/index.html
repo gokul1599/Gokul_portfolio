@@ -39,17 +39,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     /* Case Study Custom Layout & Visual Enhancements */
-    .cs-hero { border-bottom: 1px solid rgba(163, 230, 53, 0.25); }
-    .cs-badge.lime { background: rgba(163, 230, 53, 0.15); color: #a3e635; border-color: rgba(163, 230, 53, 0.4); }
-    .cs-action-btn.primary.lime { background: #a3e635; color: #030507; font-weight: 700; }
-    .cs-action-btn.primary.lime:hover { background: #bef264; box-shadow: 0 4px 20px rgba(163, 230, 53, 0.4); }
+    .cs-hero { border-bottom: 1px solid rgba(15, 118, 110, 0.22); }
     .cs-screenshot-frame {
       margin: 36px 0;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(163, 230, 53, 0.25);
-      background: #06090d;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(163, 230, 53, 0.05);
     }
     .cs-screenshot-frame img {
       width: 100%;
@@ -60,9 +54,6 @@
       padding: 14px 20px;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--text-muted);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(3, 5, 7, 0.9);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -70,7 +61,7 @@
       gap: 10px;
     }
     .cs-screenshot-caption .tag {
-      color: #a3e635;
+      color: var(--cs-accent, #0F766E);
       font-weight: 600;
       letter-spacing: 0.06em;
     }
@@ -84,21 +75,17 @@
       .cs-grid-2 { grid-template-columns: 1fr; }
     }
     .cs-card-panel {
-      background: #06090e;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 24px;
     }
     .cs-card-panel h3 {
       font-family: var(--font-work);
       font-size: 18px;
       margin-bottom: 12px;
-      color: #ffffff;
     }
     .cs-card-panel p {
       font-size: 14px;
       line-height: 1.7;
-      color: var(--text-secondary);
     }
     .risk-tier-row {
       display: flex;
@@ -107,18 +94,14 @@
       margin: 28px 0;
     }
     .risk-tier-card {
-      border-left: 4px solid;
-      background: #06090e;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 4px solid !important;
       padding: 20px 24px;
-      border-radius: 0 8px 8px 0;
+      border-radius: 0 10px 10px 0;
     }
-    .risk-tier-card.tier-high { border-left-color: #ef4444; }
-    .risk-tier-card.tier-suspicious { border-left-color: #f59e0b; }
-    .risk-tier-card.tier-unknown { border-left-color: #94a3b8; }
-    .risk-tier-card.tier-low { border-left-color: #a3e635; }
+    .risk-tier-card.tier-high { border-left-color: #DC2626 !important; }
+    .risk-tier-card.tier-suspicious { border-left-color: #B45309 !important; }
+    .risk-tier-card.tier-unknown { border-left-color: #475569 !important; }
+    .risk-tier-card.tier-low { border-left-color: #0F766E !important; }
     .tier-header {
       display: flex;
       justify-content: space-between;
@@ -131,13 +114,12 @@
       font-weight: 700;
       letter-spacing: 0.08em;
     }
-    .tier-high .tier-name { color: #ef4444; }
-    .tier-suspicious .tier-name { color: #f59e0b; }
-    .tier-unknown .tier-name { color: #94a3b8; }
-    .tier-low .tier-name { color: #a3e635; }
+    .tier-high .tier-name { color: #B91C1C; }
+    .tier-suspicious .tier-name { color: #92400E; }
+    .tier-unknown .tier-name { color: #334155; }
+    .tier-low .tier-name { color: #0F766E; }
     .tier-desc {
       font-size: 14px;
-      color: var(--text-secondary);
       line-height: 1.6;
     }
     .integration-status-pill {
@@ -150,18 +132,18 @@
       border-radius: 4px;
       letter-spacing: 0.05em;
     }
-    .status-live { background: rgba(163, 230, 53, 0.15); color: #a3e635; border: 1px solid rgba(163, 230, 53, 0.3); }
-    .status-tested { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .status-configured { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-live { color: #0F766E; }
+    .status-tested { color: #0369A1; }
+    .status-configured { color: #92400E; }
     .disclaimer-banner {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 8px;
+      background: rgba(180, 83, 9, 0.08);
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      border-radius: 10px;
       padding: 16px 20px;
       margin: 24px 0;
       font-size: 13px;
       line-height: 1.6;
-      color: #fbbf24;
+      color: #78350F;
       font-family: var(--font-mono);
     }
   </style>
@@ -658,6 +640,7 @@
       <a href="../../#work">RETURN TO SELECTED WORK ↑</a>
     </div>
   </footer>
+  <script src="../../case-study-bg.js"></script>
   <script src="../../case-study-nav.js?v=20261226h"></script>
   <script src="../../redesign.js"></script>
 </body>

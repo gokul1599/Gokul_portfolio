@@ -3,146 +3,109 @@
    ========================================================================== */
 
 body.case-study-page {
-  --bg-paper: #080B09;
-  --bg-surface: rgba(12, 16, 14, 0.86);
-  --ink-primary: #F3F3F1;
-  --ink-secondary: #D4DBD3;
-  --ink-muted: #A9B3A9;
-  --border-hairline: rgba(229, 207, 160, 0.18);
-  --border-strong: rgba(229, 207, 160, 0.30);
-  --cs-accent: #9CC4A6;
-  --cs-accent-soft: rgba(156, 196, 166, 0.16);
-  --cs-bg-top: #080B09;
-  --cs-bg-mid: #0C120F;
-  --cs-bg-bot: #070A09;
-  --cs-glow-1: rgba(156, 196, 166, 0.18);
-  --cs-glow-2: rgba(229, 207, 160, 0.12);
-  --cs-border: rgba(229, 207, 160, 0.18);
-  --cs-topbar-bg: rgba(8, 11, 9, 0.78);
-  --cs-world-img: none;
-  background-color: #080B09 !important;
-  color: #F3F3F1 !important;
+  --bg-paper: #E8E8E8;
+  --bg-ivory: #F3F3F1;
+  --bg-surface: rgba(255, 255, 255, 0.84);
+  --bg-surface-strong: rgba(255, 255, 255, 0.94);
+  --ink-primary: #111111;
+  --ink-secondary: #383A37;
+  --ink-muted: #565954;
+  --border-hairline: rgba(17, 17, 17, 0.11);
+  --border-strong: rgba(17, 17, 17, 0.20);
+  --cs-accent: #2D5A47;
+  --cs-accent-soft: rgba(45, 90, 71, 0.10);
+  --cs-glow-1: rgba(45, 90, 71, 0.10);
+  --cs-glow-2: rgba(17, 17, 17, 0.05);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
+  background-color: #E8E8E8 !important;
+  color: #111111 !important;
 }
 
 body.case-study-page[data-project="aheadguard"] {
-  --cs-accent: #7AE0F7;
-  --cs-accent-soft: rgba(56, 217, 245, 0.14);
-  --cs-glow-1: rgba(56, 217, 245, 0.16);
-  --cs-glow-2: rgba(165, 216, 255, 0.10);
-  --cs-border: rgba(122, 224, 247, 0.22);
-  --cs-topbar-bg: rgba(5, 11, 20, 0.80);
-  --cs-world-img: none;
+  --cs-accent: #0D665F;
+  --cs-accent-soft: rgba(15, 118, 110, 0.10);
+  --cs-glow-1: rgba(15, 118, 110, 0.12);
+  --cs-glow-2: rgba(17, 17, 17, 0.05);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 body.case-study-page[data-project="valtora"] {
-  --cs-accent: #E8C67A;
-  --cs-accent-soft: rgba(232, 198, 122, 0.14);
-  --cs-glow-1: rgba(232, 198, 122, 0.16);
-  --cs-glow-2: rgba(158, 123, 255, 0.12);
-  --cs-border: rgba(232, 198, 122, 0.22);
-  --cs-topbar-bg: rgba(12, 8, 20, 0.80);
-  --cs-world-img: none;
+  --cs-accent: #73551D;
+  --cs-accent-soft: rgba(140, 106, 43, 0.11);
+  --cs-glow-1: rgba(140, 106, 43, 0.12);
+  --cs-glow-2: rgba(45, 90, 71, 0.07);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 body.case-study-page[data-project="lifehub"] {
-  --cs-accent: #94D1B4;
-  --cs-accent-soft: rgba(148, 209, 180, 0.14);
-  --cs-glow-1: rgba(148, 209, 180, 0.16);
-  --cs-glow-2: rgba(243, 239, 224, 0.10);
-  --cs-border: rgba(148, 209, 180, 0.22);
-  --cs-topbar-bg: rgba(7, 18, 14, 0.80);
-  --cs-world-img: none;
+  --cs-accent: #2D5A47;
+  --cs-accent-soft: rgba(45, 90, 71, 0.10);
+  --cs-glow-1: rgba(45, 90, 71, 0.11);
+  --cs-glow-2: rgba(17, 17, 17, 0.05);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 body.case-study-page[data-project="teluguva"] {
-  --cs-accent: #E5B464;
-  --cs-accent-soft: rgba(221, 168, 78, 0.14);
-  --cs-glow-1: rgba(221, 168, 78, 0.16);
-  --cs-glow-2: rgba(140, 63, 50, 0.14);
-  --cs-border: rgba(229, 180, 100, 0.22);
-  --cs-topbar-bg: rgba(17, 12, 9, 0.80);
-  --cs-world-img: none;
+  --cs-accent: #964430;
+  --cs-accent-soft: rgba(168, 80, 58, 0.10);
+  --cs-glow-1: rgba(168, 80, 58, 0.12);
+  --cs-glow-2: rgba(183, 121, 62, 0.08);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 body.case-study-page[data-project="devyatra"] {
-  --cs-accent: #8ADAF4;
-  --cs-accent-soft: rgba(126, 212, 240, 0.14);
-  --cs-glow-1: rgba(126, 212, 240, 0.16);
-  --cs-glow-2: rgba(184, 196, 248, 0.12);
-  --cs-border: rgba(138, 218, 244, 0.22);
-  --cs-topbar-bg: rgba(5, 8, 17, 0.80);
-  --cs-world-img: none;
+  --cs-accent: #8B5E34;
+  --cs-accent-soft: rgba(139, 94, 52, 0.10);
+  --cs-glow-1: rgba(139, 94, 52, 0.11);
+  --cs-glow-2: rgba(93, 107, 120, 0.08);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 body.case-study-page[data-project="launchlens"] {
-  --cs-accent: #38BDF8;
-  --cs-accent-soft: rgba(56, 189, 248, 0.14);
-  --cs-glow-1: rgba(56, 189, 248, 0.18);
-  --cs-glow-2: rgba(14, 165, 233, 0.12);
-  --cs-border: rgba(56, 189, 248, 0.24);
-  --cs-topbar-bg: rgba(6, 12, 20, 0.82);
-  --cs-world-img: none;
+  --cs-accent: #0369A1;
+  --cs-accent-soft: rgba(3, 105, 161, 0.10);
+  --cs-glow-1: rgba(3, 105, 161, 0.12);
+  --cs-glow-2: rgba(17, 17, 17, 0.05);
+  --cs-border: rgba(17, 17, 17, 0.11);
+  --cs-topbar-bg: rgba(232, 232, 232, 0.88);
 }
 
-/* Ambient Project-Themed Backdrop Layer */
+/* Unified Architectural Bas-Relief Backdrop Layer */
 .cs-theme-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--cs-bg-top) 0%, var(--cs-bg-mid) 48%, var(--cs-bg-bot) 100%);
+  background-color: #E8E8E8;
 }
 
-.cs-theme-world-img {
+.cs-relief-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cs-relief-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 520px at var(--cs-mx, 30%) var(--cs-my, 25%), rgba(255, 255, 255, 0.24) 0%, transparent 72%);
+  transition: opacity 240ms ease;
+}
+
+.cs-theme-world-img,
+.cs-theme-orb,
+.cs-theme-grid {
   display: none;
 }
 
-.cs-theme-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: linear-gradient(180deg, rgba(6, 10, 9, 0.28) 0%, rgba(6, 10, 9, 0.22) 45%, rgba(6, 10, 9, 0.44) 100%);
-}
-
-.cs-theme-orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: none;
-  opacity: 0.22;
-  will-change: transform;
-  transition: transform 180ms linear;
-}
-
-.cs-theme-orb-a {
-  width: min(62vw, 720px);
-  height: min(62vw, 720px);
-  top: -12%;
-  right: -10%;
-  background: radial-gradient(circle, var(--cs-glow-1) 0%, transparent 70%);
-  transform: translate3d(calc(var(--cs-scroll, 0) * -48px), calc(var(--cs-scroll, 0) * 90px), 0);
-}
-
-.cs-theme-orb-b {
-  width: min(56vw, 640px);
-  height: min(56vw, 640px);
-  bottom: -14%;
-  left: -10%;
-  background: radial-gradient(circle, var(--cs-glow-2) 0%, transparent 72%);
-  transform: translate3d(calc(var(--cs-scroll, 0) * 56px), calc(var(--cs-scroll, 0) * -85px), 0);
-}
-
-.cs-theme-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.36;
-  background-image:
-    linear-gradient(to right, var(--cs-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--cs-border) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
-}
-
-/* Keep Case Study Content Above Backdrop & Transparent to Project Atmosphere */
+/* Keep Case Study Content Above Backdrop & Transparent to Architectural Relief */
 body.case-study-page .cs-main,
 body.case-study-page .cs-container,
 body.case-study-page .cs-hero,
@@ -158,8 +121,8 @@ body.case-study-page .cs-site-footer {
 
 body.case-study-page .cs-topbar {
   background: var(--cs-topbar-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid var(--cs-border) !important;
   z-index: 80;
 }
@@ -201,11 +164,12 @@ body.case-study-page .cs-prose,
 body.case-study-page .cs-screenshot-caption,
 body.case-study-page .cs-side-nav,
 body.case-study-page .cs-search-modal {
-  background: rgba(11, 15, 13, 0.84) !important;
+  background: rgba(255, 255, 255, 0.84) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid var(--cs-border) !important;
-  color: #F3F3F1 !important;
+  border: 1px solid rgba(17, 17, 17, 0.11) !important;
+  color: #111111 !important;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.045);
   transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
               border-color 260ms ease;
@@ -215,9 +179,9 @@ body.case-study-page .cs-side-search-btn,
 body.case-study-page .cs-search-clear,
 body.case-study-page .cs-search-close,
 body.case-study-page .cs-action-btn {
-  background: rgba(18, 24, 21, 0.90) !important;
-  color: #F3F3F1 !important;
-  border-color: var(--cs-border) !important;
+  background: #F3F3F1 !important;
+  color: #111111 !important;
+  border-color: rgba(17, 17, 17, 0.16) !important;
 }
 
 body.case-study-page .cs-topbar a,
@@ -231,6 +195,7 @@ body.case-study-page h4,
 body.case-study-page h5,
 body.case-study-page strong,
 body.case-study-page .cs-card-panel h3,
+body.case-study-page .cs-card-panel h4,
 body.case-study-page .cs-table-scroll-wrapper th,
 body.case-study-page .cs-table-scroll-wrapper td,
 body.case-study-page .cs-screenshot-caption span,
@@ -241,7 +206,7 @@ body.case-study-page .cs-action-btn span,
 body.case-study-page .cs-footer-nav a span,
 body.case-study-page .cs-hero-actions a span,
 body.case-study-page .btn-secondary span {
-  color: #F3F3F1 !important;
+  color: #111111 !important;
 }
 
 body.case-study-page p,
@@ -253,23 +218,24 @@ body.case-study-page .m-desc,
 body.case-study-page .cs-flow-arr,
 body.case-study-page .cs-card-panel p,
 body.case-study-page .cs-search-item-snippet {
-  color: #D4DBD3 !important;
+  color: #383A37 !important;
 }
 
 body.case-study-page .cs-badge,
 body.case-study-page .cs-badge.lime,
+body.case-study-page .cs-badge.cyan,
 body.case-study-page .a-badge,
 body.case-study-page .a-badge.emerald,
 body.case-study-page .integration-status-pill {
-  background: rgba(16, 22, 19, 0.92) !important;
+  background: #F3F3F1 !important;
   color: var(--cs-accent) !important;
-  border: 1px solid var(--cs-border) !important;
+  border: 1px solid rgba(17, 17, 17, 0.14) !important;
 }
 
 body.case-study-page .cs-side-kbd {
-  background: rgba(18, 24, 21, 0.92) !important;
-  color: #F3F3F1 !important;
-  border-color: var(--cs-border) !important;
+  background: #FFFFFF !important;
+  color: #565954 !important;
+  border-color: rgba(17, 17, 17, 0.14) !important;
 }
 
 body.case-study-page .cs-footer-actions {
@@ -289,27 +255,32 @@ body.case-study-page a.btn-primary {
   gap: 8px;
   padding: 12px 24px !important;
   border-radius: 9999px !important;
-  background: var(--cs-accent) !important;
-  background-color: var(--cs-accent) !important;
-  color: #080B09 !important;
-  border: 1px solid var(--cs-accent) !important;
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #111111 !important;
   font-family: var(--font-mono, "DM Mono", monospace) !important;
   font-size: 0.76rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   text-decoration: none !important;
-  box-shadow: 0 10px 28px var(--cs-accent-soft) !important;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.12) !important;
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 240ms ease,
+              background-color 240ms ease,
+              border-color 240ms ease,
               box-shadow 240ms ease !important;
 }
 
 body.case-study-page a.btn-primary:hover,
-body.case-study-page a.btn-primary:focus-visible {
+body.case-study-page a.btn-primary:focus-visible,
+body.case-study-page .cs-action-btn.primary:hover,
+body.case-study-page .cs-action-btn.primary:focus-visible {
   transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow: 0 14px 34px var(--cs-glow-1) !important;
+  background: var(--cs-accent) !important;
+  background-color: var(--cs-accent) !important;
+  border-color: var(--cs-accent) !important;
+  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.14) !important;
 }
 
 body.case-study-page a.btn-secondary {
@@ -319,9 +290,9 @@ body.case-study-page a.btn-secondary {
   gap: 8px;
   padding: 12px 24px !important;
   border-radius: 9999px !important;
-  background: rgba(18, 24, 21, 0.90) !important;
-  color: #F3F3F1 !important;
-  border: 1px solid var(--cs-border) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #111111 !important;
+  border: 1px solid rgba(17, 17, 17, 0.18) !important;
   font-family: var(--font-mono, "DM Mono", monospace) !important;
   font-size: 0.76rem !important;
   font-weight: 500 !important;
@@ -337,7 +308,7 @@ body.case-study-page a.btn-secondary:hover,
 body.case-study-page a.btn-secondary:focus-visible {
   transform: translateY(-2px);
   border-color: var(--cs-accent) !important;
-  background: var(--cs-accent-soft) !important;
+  background: #FFFFFF !important;
 }
 
 body.case-study-page .cs-action-btn.primary span,
@@ -353,12 +324,12 @@ body.case-study-page a.btn-secondary span {
 body.case-study-page .cs-action-btn.primary span,
 body.case-study-page .cs-cta-primary span,
 body.case-study-page a.btn-primary span {
-  color: #080B09 !important;
+  color: #FFFFFF !important;
 }
 
 body.case-study-page .cs-table-scroll-wrapper th,
 body.case-study-page .cs-table-scroll-wrapper td {
-  background-color: rgba(11, 15, 13, 0.86) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
 }
 
 body.case-study-page .cs-card:hover,
@@ -373,21 +344,26 @@ body.case-study-page .cs-pipeline-node:hover,
 body.case-study-page .cs-flow-node:hover {
   transform: translateY(-4px);
   border-color: var(--cs-accent) !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 38px rgba(17, 17, 17, 0.08);
 }
 
 body.case-study-page .cs-flow-node.highlight,
 body.case-study-page .cs-flow-node.active,
 body.case-study-page .cs-callout {
-  background: linear-gradient(135deg, rgba(14, 19, 17, 0.90), var(--cs-accent-soft)) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), var(--cs-accent-soft)) !important;
 }
 
 body.case-study-page .cs-action-btn:hover,
 body.case-study-page .cs-action-btn:focus-visible {
-  background: var(--cs-accent) !important;
-  background-color: var(--cs-accent) !important;
-  color: #080B09 !important;
-  border-color: var(--cs-accent) !important;
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #FFFFFF !important;
+  border-color: #111111 !important;
+}
+
+body.case-study-page .cs-action-btn:hover span,
+body.case-study-page .cs-action-btn:focus-visible span {
+  color: #FFFFFF !important;
 }
 
 /* Scroll-Triggered Section & Staggered Card Animations */
@@ -633,12 +609,12 @@ body.case-study-page .cs-action-btn:focus-visible {
     max-width: 880px;
     box-sizing: border-box;
     overflow: hidden;
-    background: rgba(11, 15, 13, 0.92) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border: 1px solid var(--cs-border) !important;
+    border: 1px solid rgba(17, 17, 17, 0.14) !important;
     border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 28px rgba(17, 17, 17, 0.08);
   }
 
   .cs-mobile-toggle {
@@ -652,7 +628,7 @@ body.case-study-page .cs-action-btn:focus-visible {
     border: none;
     border-radius: 10px;
     background: transparent !important;
-    color: #F3F3F1 !important;
+    color: #111111 !important;
     font-family: var(--font-mono, "DM Mono", monospace);
     font-size: 0.74rem;
     letter-spacing: 0.06em;
@@ -664,7 +640,7 @@ body.case-study-page .cs-action-btn:focus-visible {
 
   .cs-mobile-toggle:hover,
   .cs-mobile-toggle:focus-visible {
-    background: rgba(255, 255, 255, 0.07) !important;
+    background: rgba(17, 17, 17, 0.05) !important;
   }
 
   .cs-mobile-current {
@@ -679,9 +655,9 @@ body.case-study-page .cs-action-btn:focus-visible {
     gap: 6px;
     padding: 8px 14px;
     border-radius: 10px;
-    border: 1px solid var(--cs-border);
-    background: rgba(255, 255, 255, 0.08);
-    color: #F3F3F1;
+    border: 1px solid rgba(17, 17, 17, 0.14);
+    background: #F3F3F1;
+    color: #111111;
     font-family: var(--font-mono, "DM Mono", monospace);
     font-size: 0.72rem;
     cursor: pointer;
@@ -940,21 +916,21 @@ body.case-study-page .cs-mobile-drawer::-webkit-scrollbar-thumb:hover {
   background: var(--cs-accent);
 }
 
-/* Case Study Inline TOC Bar Contrast on Dark Backdrop */
+/* Case Study Inline TOC Bar Contrast on Light Editorial Backdrop */
 body.case-study-page .cs-toc {
   background: var(--cs-topbar-bg) !important;
   border-bottom: 1px solid var(--cs-border) !important;
 }
 
 body.case-study-page .cs-toc-link {
-  background: rgba(18, 24, 21, 0.90) !important;
-  color: #F3F3F1 !important;
-  border-color: var(--cs-border) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #111111 !important;
+  border-color: rgba(17, 17, 17, 0.14) !important;
 }
 
 body.case-study-page .cs-toc-link.is-active {
-  background: var(--cs-accent) !important;
-  border-color: var(--cs-accent) !important;
-  color: #080B09 !important;
+  background: #111111 !important;
+  border-color: #111111 !important;
+  color: #FFFFFF !important;
   font-weight: 600;
 }

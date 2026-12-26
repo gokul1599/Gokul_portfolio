@@ -38,31 +38,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
-    .cs-hero { border-bottom: 1px solid rgba(56, 189, 248, 0.24); }
-    .cs-badge.cyan { background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-color: rgba(56, 189, 248, 0.42); }
-    .cs-action-btn.primary.cyan { background: #38BDF8; color: #061018; font-weight: 700; }
-    .cs-action-btn.primary.cyan:hover { background: #7DD3FC; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35); }
+    .cs-hero { border-bottom: 1px solid rgba(3, 105, 161, 0.22); }
     .cs-screenshot-frame {
       margin: 36px 0;
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      background: #061018;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
     }
     .cs-screenshot-frame img { width: 100%; height: auto; display: block; }
     .cs-screenshot-caption {
       padding: 14px 20px;
       font-family: var(--font-mono);
       font-size: 11px;
-      border-top: 1px solid rgba(56, 189, 248, 0.16);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .cs-screenshot-caption .tag { color: #38BDF8; font-weight: 600; letter-spacing: 0.06em; }
+    .cs-screenshot-caption .tag { color: var(--cs-accent, #0369A1); font-weight: 600; letter-spacing: 0.06em; }
     .cs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
     .cs-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0; }
     @media (max-width: 960px) { .cs-grid-3 { grid-template-columns: repeat(2, 1fr); } }
@@ -71,25 +64,23 @@
     .cs-card-panel h3, .cs-card-panel h4 { font-family: var(--font-sans); font-size: 16px; font-weight: 600; margin-bottom: 10px; }
     .cs-card-panel p, .cs-card-panel li { font-size: 14px; line-height: 1.65; }
     .cs-list { margin: 14px 0 18px 20px; line-height: 1.75; }
-    .cs-engine-meta { font-family: var(--font-mono); font-size: 11px; color: #38BDF8; margin-bottom: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
-    .cs-engine-label { font-family: var(--font-mono); font-size: 11px; color: #9CC4A6; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; display: block; }
+    .cs-engine-meta { font-family: var(--font-mono); font-size: 11px; color: #0369A1; margin-bottom: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .cs-engine-label { font-family: var(--font-mono); font-size: 11px; color: #2D5A47; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; display: block; }
     .cs-flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0; }
     .cs-flow-node { padding: 10px 14px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; }
-    .cs-flow-arr { font-family: var(--font-mono); font-size: 14px; color: #38BDF8; }
+    .cs-flow-arr { font-family: var(--font-mono); font-size: 14px; color: #0369A1; }
     .cs-code-box {
       font-family: var(--font-mono);
       font-size: 12.5px;
       line-height: 1.6;
       padding: 18px 20px;
       border-radius: 10px;
-      background: rgba(6, 16, 24, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      color: #E2F4FD;
+      background: #F3F3F1;
+      border: 1px solid rgba(17, 17, 17, 0.14);
+      color: #111111;
       overflow-x: auto;
       margin: 18px 0;
     }
-    .btn-primary.cyan-btn { background: #38BDF8 !important; color: #061018 !important; border-color: #38BDF8 !important; }
-    .btn-primary.cyan-btn span { color: #061018 !important; }
   </style>
 </head>
 <body class="case-study-page" data-project="launchlens">
@@ -564,6 +555,7 @@
       <a href="../../#work">RETURN TO SELECTED WORK ↑</a>
     </div>
   </footer>
+  <script src="../../case-study-bg.js"></script>
   <script src="../../case-study-nav.js?v=20261226h"></script>
   <script src="../../redesign.js"></script>
 </body>

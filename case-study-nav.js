@@ -28,10 +28,7 @@
       backdropTheme.className = 'cs-theme-backdrop';
       backdropTheme.setAttribute('aria-hidden', 'true');
       backdropTheme.innerHTML =
-        '<div class="cs-theme-world-img"></div>' +
-        '<div class="cs-theme-orb cs-theme-orb-a"></div>' +
-        '<div class="cs-theme-orb cs-theme-orb-b"></div>' +
-        '<div class="cs-theme-grid"></div>';
+        '<div class="cs-relief-sheen"></div>';
       document.body.insertBefore(backdropTheme, document.body.firstChild);
     }
 
@@ -445,7 +442,12 @@
   function initCaseStudyEffects(projectKey, reduced) {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const backdropEl = document.querySelector('.cs-theme-backdrop');
-    if (!backdropEl || reduced.matches) return;
+    if (!backdropEl) return;
+
+    if (typeof window.initCaseStudyReliefBackground === 'function') {
+      window.initCaseStudyReliefBackground(projectKey, backdropEl, reduced);
+    }
+    if (reduced.matches) return;
 
     // Context-aware cursor (desktop fine pointer only; background images removed)
     let csCursor = null;
