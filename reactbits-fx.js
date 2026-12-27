@@ -237,11 +237,30 @@
     window.addEventListener('pagehide', () => io.disconnect(), { once: true });
   }
 
+  /* 6. FOOTER LOGO LOOP — Seamless Marquee Track Clone */
+  function initLogoLoop() {
+    const loop = document.querySelector('.footer-links.rb-logo-loop');
+    if (!loop) return;
+    const track = loop.querySelector('.rb-logo-track');
+    if (!track || loop.querySelector('.rb-logo-marquee')) return;
+
+    const marquee = document.createElement('div');
+    marquee.className = 'rb-logo-marquee';
+    const clone = track.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+
+    marquee.appendChild(track);
+    marquee.appendChild(clone);
+    loop.appendChild(marquee);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initPillNav();
     initMobileStagger();
     initButtonsAndSparks();
     initSpotlightCards();
     initTextAndListReveals();
+    initLogoLoop();
   });
 })();

@@ -389,27 +389,79 @@
   transform: translate3d(0, -1px, 0);
 }
 
-.footer-links a {
+/* 8. LOGO LOOP — Continuous Footer Icon Marquee (React Bits Logo Loop) */
+@keyframes rbLogoLoop {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.footer-links.rb-logo-loop {
   position: relative;
-  transition: color var(--rb-fast) ease, opacity var(--rb-fast) ease;
+  display: flex;
+  align-items: center;
+  flex: 1 1 520px;
+  max-width: 720px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  padding: 4px 0;
 }
 
-.footer-links a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 220ms var(--rb-ease);
+.rb-logo-marquee {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: rbLogoLoop 30s linear infinite;
 }
 
-.footer-links a:hover::after,
-.footer-links a:focus-visible::after {
-  transform: scaleX(1);
+.footer-links.rb-logo-loop:hover .rb-logo-marquee,
+.footer-links.rb-logo-loop:focus-within .rb-logo-marquee {
+  animation-play-state: paused;
+}
+
+.rb-logo-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+}
+
+.footer-links.rb-logo-loop .rb-logo-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111111;
+  flex: 0 0 auto;
+  transition: transform var(--rb-fast) var(--rb-ease),
+              border-color var(--rb-fast) ease,
+              background-color var(--rb-fast) ease,
+              color var(--rb-fast) ease,
+              box-shadow var(--rb-fast) ease;
+}
+
+.footer-links.rb-logo-loop .rb-logo-item svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.footer-links.rb-logo-loop .rb-logo-item:hover,
+.footer-links.rb-logo-loop .rb-logo-item:focus-visible {
+  transform: scale(1.12) translate3d(0, -1px, 0);
+  border-color: var(--rb-accent);
+  background: rgba(45, 90, 71, 0.12);
+  color: var(--rb-accent);
+  box-shadow: 0 6px 14px rgba(45, 90, 71, 0.14);
+}
+
+.footer-links.rb-logo-loop .rb-logo-item::after {
+  display: none;
 }
 
 .back-top-link {
@@ -434,10 +486,26 @@
   .stack-idx-items span,
   .journey-index-row,
   .ai-prompt-chip,
-  .footer-links a::after {
+  .rb-logo-marquee,
+  .footer-links.rb-logo-loop .rb-logo-item {
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+  .footer-links.rb-logo-loop {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow: visible;
+  }
+  .rb-logo-marquee {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .rb-logo-track {
+    flex-wrap: wrap;
+  }
+  .rb-logo-track[aria-hidden="true"] {
+    display: none;
   }
   .rb-scroll-reveal {
     opacity: 1 !important;
