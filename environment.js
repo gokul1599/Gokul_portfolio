@@ -1829,7 +1829,7 @@
 
   function updateEnvCursorState(target) {
     if (!envCursor) return;
-    const inGalleryPanel = target && target.closest ? target.closest('.gallery-panel') : null;
+    const inGalleryPanel = target && target.closest ? target.closest('.gallery-3d-panel, .gallery-panel') : null;
     if (inGalleryPanel) {
       envCursor.classList.remove('is-visible', 'is-link', 'is-project');
       return;
