@@ -145,6 +145,7 @@ html.intro-active .cinematic-intro {
 .cinematic-intro.has-3d-intro.is-stage-ready {
   --ink-primary: #F8FAFC;
   --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
   --accent-sage: #9CC4A6;
   background: #04060d;
 }
@@ -293,7 +294,7 @@ html.intro-active .cinematic-intro {
   font-weight: 600;
   font-size: 0.44em;
   letter-spacing: 0.18em;
-  color: #111111;
+  color: var(--ink-primary, #111111);
 }
 
 .intro-word-portfolio {
