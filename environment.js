@@ -1447,6 +1447,7 @@
     const mobile = width < 768;
 
     let scrollProg = 0;
+    const pausedByHover = hoveredPanelIdx >= 0;
     if (!staticMode) {
       if (galleryRunway) {
         const r = galleryRunway.getBoundingClientRect();
@@ -1455,19 +1456,24 @@
       } else {
         scrollProg = clamp(smoothScrollY / Math.max(420, height * 0.9), 0, 1);
       }
-      const stepDeg = 360 / Math.max(1, galleryPanels.length);
-      scrollAngleTarget = -scrollProg * (360 - stepDeg);
-      smoothScrollAngle = galleryVisible ? lerp(smoothScrollAngle, scrollAngleTarget, 0.16) : scrollAngleTarget;
+      if (!pausedByHover) {
+        const stepDeg = 360 / Math.max(1, galleryPanels.length);
+        scrollAngleTarget = -scrollProg * (360 - stepDeg);
+        smoothScrollAngle = galleryVisible ? lerp(smoothScrollAngle, scrollAngleTarget, 0.16) : scrollAngleTarget;
+      }
     } else if (staticMode) {
       smoothScrollAngle = 0;
       clearHoverStates();
     }
 
-    if (!staticMode && galleryVisible && !dragging) {
-      galleryAutoAngle -= dtSec * 9;
+    if (!staticMode && galleryVisible && !dragging && !pausedByHover) {
+      galleryAutoAngle -= dtSec * 14;
     }
 
-    if (Math.abs(galleryManualDelta) > 0.05) {
+    if (pausedByHover) {
+      galleryManualDelta = 0;
+      galleryVelocity = 0;
+    } else if (Math.abs(galleryManualDelta) > 0.05) {
       const deltaBlend = staticMode ? 1 : 1 - Math.pow(1 - 0.14, clamp(dtSec * 60, 1, 8));
       const step = galleryManualDelta * deltaBlend;
       galleryManualOffset += step;
@@ -1504,12 +1510,19 @@
         closestAbs = absDiff;
         closestIdx = i;
       }
-      const op = absDiff <= 78 ? 1 : clamp(1 - (absDiff - 78) / 92, 0.36, 1);
+      const op = absDiff <= 72 ? 1 : clamp(1 - (absDiff - 72) / 108, 0.22, 1);
       const focusZ = staticMode ? 0 : clamp(1 - absDiff / 60, 0, 1) * (mobile ? 18 : 34);
+      const spiralStepY = mobile ? 26 : 46;
+      const spiralY = staticMode ? 0 : (diff / 60) * spiralStepY;
+      const spiralScale = staticMode ? 1 : clamp(1.06 - (absDiff / 180) * 0.28, 0.78, 1.06);
+      const spiralTilt = staticMode ? 0 : clamp(-diff * 0.04, -6, 6);
       const panel = galleryPanels[i];
       panel.style.setProperty('--panel-opacity', op.toFixed(3));
       panel.style.setProperty('--panel-pe', absDiff > 105 ? 'none' : 'auto');
       panel.style.setProperty('--panel-focus-z', `${focusZ.toFixed(1)}px`);
+      panel.style.setProperty('--panel-spiral-y', `${spiralY.toFixed(1)}px`);
+      panel.style.setProperty('--panel-spiral-scale', spiralScale.toFixed(4));
+      panel.style.setProperty('--panel-spiral-tilt', `${spiralTilt.toFixed(2)}deg`);
 
       const st = hoverStates[i];
       const pointerOk = finePointer.matches || hasMousePointer;

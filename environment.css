@@ -539,7 +539,7 @@ body.theme-editorial #cmd-input-kbd {
   height: 0;
   transform-style: preserve-3d;
   will-change: transform;
-  transform: translateZ(calc(-1 * var(--gallery-depth))) rotateX(-5deg) rotateY(var(--gallery-angle, 0deg));
+  transform: translateZ(calc(-1 * var(--gallery-depth))) rotateX(-6deg) rotateY(var(--gallery-angle, 0deg));
 }
 
 .gallery-3d-panel {
@@ -551,7 +551,7 @@ body.theme-editorial #cmd-input-kbd {
   margin-left: calc(clamp(300px, 28vw, 410px) * -0.5);
   margin-top: calc(clamp(300px, 28vw, 410px) * -0.3125);
   transform-style: preserve-3d;
-  transform: rotateY(var(--panel-base, 0deg)) translateZ(calc(var(--gallery-radius) + var(--panel-focus-z, 0px)));
+  transform: translate3d(0, var(--panel-spiral-y, 0px), 0) rotateY(var(--panel-base, 0deg)) translateZ(calc(var(--gallery-radius) + var(--panel-focus-z, 0px))) rotateZ(var(--panel-spiral-tilt, 0deg)) scale(var(--panel-spiral-scale, 1));
   border-radius: 16px;
   overflow: hidden;
   background-color: #14161B;

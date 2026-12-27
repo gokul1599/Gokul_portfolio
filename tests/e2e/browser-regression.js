@@ -470,7 +470,7 @@ server.listen(0, async () => {
       hoverActiveCheck.tiltY !== '0.00deg' &&
       hoverActiveCheck.imgPx !== '' &&
       hoverActiveCheck.imgPx !== '0.00px' &&
-      hoverActiveCheck.angle1 !== hoverAngle2 &&
+      hoverActiveCheck.angle1 === hoverAngle2 &&
       !hoverExitCheck.hovered &&
       !hoverExitCheck.cursorVisible;
 
