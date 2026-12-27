@@ -1246,8 +1246,7 @@
         bgUniforms.uTime.value = tSec;
         bgUniforms.uScroll.value = scrollNorm;
         bgUniforms.uPointer.value.set(px, py);
-        bgUniforms.uSpotUv.x = lerp(bgUniforms.uSpotUv.x, uvX, 0.16);
-        bgUniforms.uSpotUv.y = lerp(bgUniforms.uSpotUv.y, uvY, 0.16);
+        bgUniforms.uSpotUv.value.set(uvX, uvY);
         bgUniforms.uDispStrength.value = hoverUniformState.uDispStrength;
         bgUniforms.uHoverProgress.value = hoverUniformState.uHoverProgress;
         bgUniforms.uVelocity.value = vel;
@@ -1554,8 +1553,7 @@
     const dv = pointerUvY - prevUvY;
     prevUvX = pointerUvX;
     prevUvY = pointerUvY;
-    const instVel = clamp(Math.hypot(du, dv) * 22, 0, 1);
-    pointerVel = lerp(pointerVel, instVel, 0.28);
+    pointerVel = pointerVel * 0.85 + Math.min(1.0, Math.hypot(du, dv) * 28) * 0.35;
 
     const anyHover = hoveredPanelIdx >= 0 || Boolean(hoveredDomProject);
     hoverBoost = lerp(hoverBoost, anyHover ? 1 : 0, 0.1);
@@ -1652,6 +1650,12 @@
     window.addEventListener('pointerup', () => {
       dragging = false;
     }, { passive: true });
+    window.addEventListener('pointercancel', () => {
+      dragging = false;
+    }, { passive: true });
+    window.addEventListener('blur', () => {
+      dragging = false;
+    });
     galleryViewport.addEventListener('click', (e) => {
       if (dragDistance > 8) {
         e.preventDefault();
@@ -1813,8 +1817,24 @@
     document.body.appendChild(envCursor);
   }
 
+  function hideEnvCursor() {
+    if (envCursor) {
+      envCursorActive = false;
+      envCursor.classList.remove('is-visible', 'is-link', 'is-project');
+    }
+    if (galleryCursor) {
+      galleryCursor.classList.remove('is-visible');
+    }
+  }
+
   function updateEnvCursorState(target) {
     if (!envCursor) return;
+    const inGalleryPanel = target && target.closest ? target.closest('.gallery-panel') : null;
+    if (inGalleryPanel) {
+      envCursor.classList.remove('is-visible', 'is-link', 'is-project');
+      return;
+    }
+    if (envCursorActive) envCursor.classList.add('is-visible');
     const projEl = target && target.closest ? target.closest('.ig-media-tile, .orbital-card') : null;
     const linkEl = target && target.closest ? target.closest('a, button, [role="button"], input, .ig-underlined-link') : null;
     envCursor.classList.toggle('is-project', Boolean(projEl));
@@ -1828,28 +1848,30 @@
     pointerUvY = clamp(1 - e.clientY / Math.max(1, height), 0, 1);
     document.documentElement.style.setProperty('--env-mx', `${(pointerUvX * 100).toFixed(1)}%`);
     document.documentElement.style.setProperty('--env-my', `${((1 - pointerUvY) * 100).toFixed(1)}%`);
-    if (envCursor && e.pointerType === 'mouse') {
+    if (envCursor && e.pointerType !== 'touch') {
       envCursorTargetX = e.clientX;
       envCursorTargetY = e.clientY;
-      if (!envCursorActive) {
+      if (!envCursorActive || !rafId) {
         envCursorActive = true;
         envCursorX = e.clientX;
         envCursorY = e.clientY;
-        envCursor.classList.add('is-visible');
+        envCursor.style.transform = `translate3d(${envCursorX.toFixed(1)}px, ${envCursorY.toFixed(1)}px, 0)`;
       }
       updateEnvCursorState(e.target);
     }
-    if (window.innerWidth < 960) return;
     pointerX = e.clientX / Math.max(1, width) - 0.5;
     pointerY = e.clientY / Math.max(1, height) - 0.5;
   }, { passive: true });
 
-  document.addEventListener('pointerleave', () => {
-    if (envCursor) {
-      envCursorActive = false;
-      envCursor.classList.remove('is-visible', 'is-link', 'is-project');
-    }
-  });
+  window.addEventListener('scroll', () => {
+    if (!envCursor || !envCursorActive || envCursorTargetX < 0) return;
+    const hit = document.elementFromPoint(envCursorTargetX, envCursorTargetY);
+    if (hit) updateEnvCursorState(hit);
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', hideEnvCursor);
+  window.addEventListener('pointercancel', hideEnvCursor, { passive: true });
+  window.addEventListener('blur', hideEnvCursor);
 
   window.addEventListener('resize', resize, { passive: true });
   envCanvas.addEventListener('webglcontextlost', (e) => {
@@ -1858,15 +1880,16 @@
   });
   envCanvas.addEventListener('webglcontextrestored', () => kick());
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) kick();
+    if (document.hidden) hideEnvCursor();
+    else kick();
   });
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) renderFrame(0);
+    if (reducedMotion.matches) { hideEnvCursor(); renderFrame(0); }
     else kick();
   });
 
   const modeObserver = new MutationObserver(() => {
-    if (document.documentElement.dataset.mode === 'read') renderFrame(0);
+    if (document.documentElement.dataset.mode === 'read') { hideEnvCursor(); renderFrame(0); }
     else kick();
   });
   modeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
