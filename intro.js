@@ -262,7 +262,7 @@
     if (!finished) overlay.classList.add('rig-hidden');
   }, RIG_T.releaseEnd - 220);
 
-  // --- Phase 2: Current Three.js Architectural 3D Intro Scene ---
+  // --- Phase 2: React Bits Galaxy WebGL Shader Intro Scene ---
   const cameraState = {
     z: 8.4,
     y: 0.25,
@@ -280,7 +280,7 @@
       renderer = new THREE.WebGLRenderer({
         canvas: canvas3d,
         alpha: true,
-        antialias: !isMobile,
+        antialias: false,
         powerPreference: 'high-performance'
       });
     } catch (e) {
@@ -289,97 +289,173 @@
 
     overlay.classList.add('has-3d-intro');
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight), 0.1, 60);
-    camera.position.set(0, cameraState.y, cameraState.z);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    const ambient = new THREE.AmbientLight(0xf6f3ec, 0.85);
-    scene.add(ambient);
+    const uniforms = {
+      uTime: { value: 0 },
+      uResolution: { value: new THREE.Vector2(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)) },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uMouseActive: { value: 0 },
+      uDensity: { value: isMobile ? 0.85 : 1.05 },
+      uStarSpeed: { value: 0.55 },
+      uGlowIntensity: { value: 0.36 },
+      uTwinkle: { value: 0.35 }
+    };
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.15);
-    keyLight.position.set(5, 6, 6);
-    scene.add(keyLight);
+    const geo = new THREE.PlaneGeometry(2, 2);
+    const mat = new THREE.ShaderMaterial({
+      depthWrite: false,
+      depthTest: false,
+      uniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform float uTime;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        uniform float uMouseActive;
+        uniform float uDensity;
+        uniform float uStarSpeed;
+        uniform float uGlowIntensity;
+        uniform float uTwinkle;
+        varying vec2 vUv;
 
-    const sageFill = new THREE.PointLight(0x7c9880, 0.9, 24);
-    sageFill.position.set(-5, -2, 4);
-    scene.add(sageFill);
+        #define NUM_LAYERS 4.0
 
-    const archGroup = new THREE.Group();
-    scene.add(archGroup);
+        float Hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
 
-    const disposables = [];
+        float tri(float x) {
+          return abs(fract(x) * 2.0 - 1.0);
+        }
 
-    const outerGeo = new THREE.IcosahedronGeometry(2.85, 1);
-    const outerWireGeo = new THREE.WireframeGeometry(outerGeo);
-    const outerMat = new THREE.LineBasicMaterial({ color: 0x4b604f, transparent: true, opacity: 0.16 });
-    const outerMesh = new THREE.LineSegments(outerWireGeo, outerMat);
-    archGroup.add(outerMesh);
-    disposables.push(outerGeo, outerWireGeo, outerMat);
+        float trisn(float x) {
+          float t = fract(x);
+          return 2.0 * (1.0 - smoothstep(0.0, 1.0, abs(2.0 * t - 1.0))) - 1.0;
+        }
 
-    const ringGeo1 = new THREE.TorusGeometry(3.45, 0.012, 12, isMobile ? 64 : 110);
-    const ringMat1 = new THREE.MeshStandardMaterial({ color: 0x8d7b60, roughness: 0.35, metalness: 0.45, transparent: true, opacity: 0.38 });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI * 0.36;
-    ring1.rotation.y = 0.24;
-    archGroup.add(ring1);
-    disposables.push(ringGeo1, ringMat1);
+        vec3 hsv2rgb(vec3 c) {
+          vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+          vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+          return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+        }
 
-    const ringGeo2 = new THREE.TorusGeometry(4.2, 0.009, 10, isMobile ? 64 : 110);
-    const ringMat2 = new THREE.MeshStandardMaterial({ color: 0x4b604f, roughness: 0.45, metalness: 0.25, transparent: true, opacity: 0.24 });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    ring2.rotation.x = -Math.PI * 0.28;
-    ring2.rotation.z = 0.32;
-    archGroup.add(ring2);
-    disposables.push(ringGeo2, ringMat2);
+        float Star(vec2 uv, float flare) {
+          float d = length(uv);
+          float m = (0.045 * uGlowIntensity) / max(d, 0.0025);
+          float rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 900.0));
+          m += rays * flare * uGlowIntensity;
+          uv *= mat2(0.7071, -0.7071, 0.7071, 0.7071);
+          rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 900.0));
+          m += rays * 0.35 * flare * uGlowIntensity;
+          m *= smoothstep(1.0, 0.15, d);
+          return m;
+        }
 
-    const pCount = isMobile ? 70 : 150;
-    const pPositions = new Float32Array(pCount * 3);
-    for (let i = 0; i < pCount; i++) {
-      pPositions[i * 3] = (Math.random() - 0.5) * 14;
-      pPositions[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
-    }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0x4b604f, size: isMobile ? 0.045 : 0.038, transparent: true, opacity: 0.36 });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
-    disposables.push(pGeo, pMat);
+        vec3 StarLayer(vec2 uv) {
+          vec3 col = vec3(0.0);
+          vec2 gv = fract(uv) - 0.5;
+          vec2 id = floor(uv);
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 offs = vec2(float(x), float(y));
+              vec2 si = id + offs;
+              float seed = Hash21(si);
+              float size = fract(seed * 345.32);
+              float glossLocal = tri(uStarSpeed / (3.0 * seed + 1.0));
+              float flareSize = smoothstep(0.86, 1.0, size) * glossLocal;
+
+              float r = Hash21(si + 1.0);
+              float g = Hash21(si + 3.0);
+              float hue = mix(0.54, 0.78, r);
+              if (g > 0.72) hue = 0.11; // Warm gold accents among cool cosmic stars
+              vec3 base = hsv2rgb(vec3(hue, mix(0.32, 0.65, r), 0.95));
+
+              vec2 pad = vec2(
+                trisn(seed * 34.0 + uTime * 0.08),
+                trisn(seed * 38.0 + uTime * 0.06)
+              ) * 0.25;
+              float star = Star(gv - offs - pad, flareSize);
+              float twinkle = mix(1.0, sin(uTime * 2.6 + seed * 18.0) * 0.5 + 0.5, uTwinkle);
+              col += star * size * twinkle * base;
+            }
+          }
+          return col;
+        }
+
+        void main() {
+          vec2 focal = uResolution * 0.5;
+          vec2 uv = (gl_FragCoord.xy - focal) / max(1.0, uResolution.y);
+
+          // Gentle pointer repulsion & cosmic drift
+          vec2 mouseUv = (uMouse - 0.5) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
+          vec2 toCursor = uv - mouseUv;
+          float dist = length(toCursor);
+          uv += normalize(toCursor + 0.0001) * (0.045 / (dist + 0.16)) * uMouseActive;
+
+          float autoRot = uTime * 0.045;
+          float c = cos(autoRot);
+          float s = sin(autoRot);
+          uv = mat2(c, -s, s, c) * uv;
+
+          // Deep cosmic galaxy backdrop + subtle central nebula glow
+          vec3 col = mix(vec3(0.016, 0.022, 0.046), vec3(0.045, 0.065, 0.125), smoothstep(0.95, 0.0, length(uv)));
+          col += vec3(0.055, 0.095, 0.085) * exp(-length(uv) * 2.4);
+
+          for (float i = 0.0; i < 1.0; i += 1.0 / NUM_LAYERS) {
+            float depth = fract(i + uTime * uStarSpeed * 0.16);
+            float scale = mix(16.0 * uDensity, 0.6 * uDensity, depth);
+            float fade = depth * smoothstep(1.0, 0.85, depth);
+            col += StarLayer(uv * scale + i * 453.32) * fade;
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const quad = new THREE.Mesh(geo, mat);
+    scene.add(quad);
 
     const resize = () => {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+      const pr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
+      renderer.setPixelRatio(pr);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      uniforms.uResolution.value.set(w * pr, h * pr);
     };
     window.addEventListener('resize', resize, { passive: true });
     resize();
 
     const startMs = performance.now();
-    let smoothPx = 0;
-    let smoothPy = 0;
+    let smoothMx = 0.5;
+    let smoothMy = 0.5;
+    let mouseActive = 0;
+
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return;
+      mouseActive = 1;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
 
     function renderLoop(now) {
       if (finished) return;
       if (!document.hidden) {
         const t = (now - startMs) * 0.001;
-        smoothPx += (pointerX - smoothPx) * 0.06;
-        smoothPy += (pointerY - smoothPy) * 0.06;
-
-        archGroup.rotation.y = cameraState.rotY + t * 0.14 + smoothPx * 0.18;
-        archGroup.rotation.x = Math.sin(t * 0.35) * 0.08 - smoothPy * 0.12;
-        archGroup.scale.setScalar(cameraState.ringScale);
-
-        ring1.rotation.z = t * 0.12;
-        ring2.rotation.y = -t * 0.1;
-        particles.rotation.y = t * 0.03;
-
-        camera.position.z = cameraState.z;
-        camera.position.y = cameraState.y - smoothPy * 0.25;
-        camera.position.x = smoothPx * 0.35;
-        camera.lookAt(0, 0, 0);
-
+        smoothMx += ((pointerX + 0.5) - smoothMx) * 0.08;
+        smoothMy += ((0.5 - pointerY) - smoothMy) * 0.08;
+        uniforms.uTime.value = t;
+        uniforms.uMouse.value.set(smoothMx, smoothMy);
+        uniforms.uMouseActive.value += (mouseActive - uniforms.uMouseActive.value) * 0.06;
         renderer.render(scene, camera);
       }
       rafId = window.requestAnimationFrame(renderLoop);
@@ -389,11 +465,9 @@
 
     threeCleanup = () => {
       window.removeEventListener('resize', resize);
-      for (let i = 0; i < disposables.length; i++) {
-        if (disposables[i] && typeof disposables[i].dispose === 'function') {
-          disposables[i].dispose();
-        }
-      }
+      window.removeEventListener('pointermove', onMove);
+      geo.dispose();
+      mat.dispose();
       renderer.dispose();
     };
   }
