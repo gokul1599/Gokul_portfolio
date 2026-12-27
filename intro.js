@@ -296,10 +296,10 @@
       uResolution: { value: new THREE.Vector2(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uMouseActive: { value: 0 },
-      uDensity: { value: isMobile ? 0.85 : 1.05 },
-      uStarSpeed: { value: 0.55 },
-      uGlowIntensity: { value: 0.36 },
-      uTwinkle: { value: 0.35 }
+      uDensity: { value: isMobile ? 0.9 : 1.15 },
+      uStarSpeed: { value: 0.6 },
+      uGlowIntensity: { value: 0.78 },
+      uTwinkle: { value: 0.4 }
     };
 
     const geo = new THREE.PlaneGeometry(2, 2);
@@ -315,7 +315,6 @@
         }
       `,
       fragmentShader: `
-        precision highp float;
         uniform float uTime;
         uniform vec2 uResolution;
         uniform vec2 uMouse;
@@ -351,13 +350,14 @@
 
         float Star(vec2 uv, float flare) {
           float d = length(uv);
-          float m = (0.045 * uGlowIntensity) / max(d, 0.0025);
-          float rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 900.0));
+          float m = (0.055 * uGlowIntensity) / max(d, 0.004);
+          m += smoothstep(0.075, 0.0, d) * 1.15;
+          float rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 700.0));
           m += rays * flare * uGlowIntensity;
           uv *= mat2(0.7071, -0.7071, 0.7071, 0.7071);
-          rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 900.0));
-          m += rays * 0.35 * flare * uGlowIntensity;
-          m *= smoothstep(1.0, 0.15, d);
+          rays = smoothstep(0.0, 1.0, 1.0 - abs(uv.x * uv.y * 700.0));
+          m += rays * 0.4 * flare * uGlowIntensity;
+          m *= smoothstep(1.0, 0.12, d);
           return m;
         }
 
@@ -372,21 +372,21 @@
               float seed = Hash21(si);
               float size = fract(seed * 345.32);
               float glossLocal = tri(uStarSpeed / (3.0 * seed + 1.0));
-              float flareSize = smoothstep(0.86, 1.0, size) * glossLocal;
+              float flareSize = smoothstep(0.68, 1.0, size) * glossLocal;
 
               float r = Hash21(si + 1.0);
               float g = Hash21(si + 3.0);
               float hue = mix(0.54, 0.78, r);
-              if (g > 0.72) hue = 0.11; // Warm gold accents among cool cosmic stars
-              vec3 base = hsv2rgb(vec3(hue, mix(0.32, 0.65, r), 0.95));
+              if (g > 0.72) hue = 0.11;
+              vec3 base = hsv2rgb(vec3(hue, mix(0.18, 0.62, r), 1.0));
 
               vec2 pad = vec2(
                 trisn(seed * 34.0 + uTime * 0.08),
                 trisn(seed * 38.0 + uTime * 0.06)
               ) * 0.25;
               float star = Star(gv - offs - pad, flareSize);
-              float twinkle = mix(1.0, sin(uTime * 2.6 + seed * 18.0) * 0.5 + 0.5, uTwinkle);
-              col += star * size * twinkle * base;
+              float twinkle = mix(1.0, sin(uTime * 2.6 + seed * 18.0) * 0.45 + 0.55, uTwinkle);
+              col += star * (0.35 + size * 0.95) * twinkle * base;
             }
           }
           return col;
@@ -396,7 +396,6 @@
           vec2 focal = uResolution * 0.5;
           vec2 uv = (gl_FragCoord.xy - focal) / max(1.0, uResolution.y);
 
-          // Gentle pointer repulsion & cosmic drift
           vec2 mouseUv = (uMouse - 0.5) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0);
           vec2 toCursor = uv - mouseUv;
           float dist = length(toCursor);
@@ -407,13 +406,12 @@
           float s = sin(autoRot);
           uv = mat2(c, -s, s, c) * uv;
 
-          // Deep cosmic galaxy backdrop + subtle central nebula glow
-          vec3 col = mix(vec3(0.016, 0.022, 0.046), vec3(0.045, 0.065, 0.125), smoothstep(0.95, 0.0, length(uv)));
-          col += vec3(0.055, 0.095, 0.085) * exp(-length(uv) * 2.4);
+          vec3 col = mix(vec3(0.014, 0.020, 0.048), vec3(0.045, 0.072, 0.155), smoothstep(0.95, 0.0, length(uv)));
+          col += vec3(0.05, 0.10, 0.09) * exp(-length(uv) * 2.2);
 
           for (float i = 0.0; i < 1.0; i += 1.0 / NUM_LAYERS) {
             float depth = fract(i + uTime * uStarSpeed * 0.16);
-            float scale = mix(16.0 * uDensity, 0.6 * uDensity, depth);
+            float scale = mix(12.0 * uDensity, 0.65 * uDensity, depth);
             float fade = depth * smoothstep(1.0, 0.85, depth);
             col += StarLayer(uv * scale + i * 453.32) * fade;
           }

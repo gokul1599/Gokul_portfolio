@@ -138,6 +138,10 @@ html.intro-active .cinematic-intro {
   transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.cinematic-intro.has-3d-intro .intro-stage-glow {
+  display: none;
+}
+
 .cinematic-intro.has-3d-intro.is-stage-ready {
   --ink-primary: #F8FAFC;
   --ink-secondary: #CBD5E1;
