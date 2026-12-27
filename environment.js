@@ -1004,8 +1004,10 @@
 
           // Non-repeating clamped UV mapping across the tall 2048x4096 museum mural
           float viewSpan = uViewportAspect < 1.0 ? 0.36 : 0.27;
-          float qx = clamp((vUv.x - 0.5) * 0.90 + 0.5 + uPointer.x * 0.014, 0.002, 0.998);
-          float qy = clamp((1.0 - uScroll) * (1.0 - viewSpan) + vUv.y * viewSpan - uPointer.y * 0.012, 0.002, 0.998);
+          float driftX = sin(uTime * 0.14) * 0.004;
+          float driftY = cos(uTime * 0.11) * 0.003;
+          float qx = clamp((vUv.x - 0.5) * 0.90 + 0.5 + uPointer.x * 0.014 + driftX, 0.002, 0.998);
+          float qy = clamp((1.0 - uScroll) * (1.0 - viewSpan) + vUv.y * viewSpan - uPointer.y * 0.012 + driftY, 0.002, 0.998);
           vec2 rUv = vec2(qx, qy);
 
           float epsX = 0.0026;
@@ -1020,20 +1022,18 @@
           float rimLight = smoothstep(0.18, 0.92, hC);
           float ao = 1.0 - smoothstep(0.04, 0.42, hC) * 0.045;
 
-          // Soft smoke-like FBO brush trail + active cursor flashlight/spotlight mask
+          // Soft smoke-like FBO brush trail + active cursor spotlight (exact match to case-study-bg.js)
           vec2 spotDelta = (vUv - uSpotUv) * vec2(uViewportAspect, 1.0);
           float spotDist = length(spotDelta);
           float spotNoise = texture2D(uNoiseTex, vUv * 2.2 + vec2(uTime * 0.03, -uTime * 0.02)).r;
-          float spotRadius = mix(0.32, 0.44, uHoverProgress);
-          float spotBeam = smoothstep(spotRadius, 0.01, spotDist + (spotNoise - 0.5) * 0.05);
+          float spotBeam = smoothstep(0.32, 0.01, spotDist + (spotNoise - 0.5) * 0.05);
           float trailMask = clamp(texture2D(uRippleTex, vUv).r * 1.45, 0.0, 1.0);
-          float revealMask = clamp(max(spotBeam * 0.98, trailMask), 0.0, 1.0);
+          float revealMask = clamp(max(spotBeam * 0.96, trailMask), 0.0, 1.0);
 
-          // Monochrome architectural relief: quiet at rest (~0.07), crisp ivory/shadow sculpture inside flashlight beam
-          float vis = mix(0.07, 1.0, revealMask);
-          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.38 + rimLight * 0.14;
+          float vis = mix(0.20, 1.0, revealMask);
+          vec3 sculpted = plasterBase * ao + (keyLight - 0.32) * 0.36 + rimLight * 0.13;
+          sculpted = mix(sculpted, vec3(0.176, 0.353, 0.278), rimLight * 0.045);
           col = mix(col, sculpted, vis);
-          col += vec3(0.032) * spotBeam;
 
           col += filmGrain(vUv, uTime) * 0.007;
           gl_FragColor = vec4(col, 1.0);
