@@ -255,7 +255,7 @@
     loop.appendChild(marquee);
   }
 
-  /* 7. SELECTED WORK — Dark-Card Cascade + Black-Pill Selector Split Showcase */
+  /* 7. SELECTED WORK — React Bits Card Swap (Autoplay + Pause on Hover) */
   function initWorkDeck() {
     const reel = document.querySelector('#work .ig-projects-reel');
     if (!reel) return;
@@ -268,18 +268,22 @@
     if (blocks.length < 2 || !prevBtn || !nextBtn) return;
 
     reel.classList.add('is-deck');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mobileQuery = window.matchMedia('(max-width: 960px)');
     let activeIdx = 0;
+    let isHovered = false;
+    let swapTimer = null;
+    let dropTimeout = null;
 
     function renderDeck() {
       const n = blocks.length;
-      const nextIdx = (activeIdx + 1) % n;
-      const prevIdx = (activeIdx - 1 + n) % n;
       blocks.forEach((block, i) => {
-        block.classList.remove('is-deck-active', 'is-deck-next', 'is-deck-prev', 'is-deck-far');
-        if (i === activeIdx) block.classList.add('is-deck-active');
-        else if (i === nextIdx) block.classList.add('is-deck-next');
-        else if (i === prevIdx) block.classList.add('is-deck-prev');
-        else block.classList.add('is-deck-far');
+        const offset = (i - activeIdx + n) % n;
+        block.classList.remove('is-swap-slot-0', 'is-swap-slot-1', 'is-swap-slot-2', 'is-swap-slot-back', 'is-swap-dropping');
+        if (offset === 0) block.classList.add('is-swap-slot-0');
+        else if (offset === 1) block.classList.add('is-swap-slot-1');
+        else if (offset === 2) block.classList.add('is-swap-slot-2');
+        else block.classList.add('is-swap-slot-back');
       });
 
       rows.forEach((row, i) => {
@@ -302,30 +306,104 @@
       }
     }
 
-    function goTo(idx) {
-      const n = blocks.length;
-      activeIdx = ((idx % n) + n) % n;
-      renderDeck();
+    function stopAutoSwap() {
+      if (swapTimer) {
+        clearInterval(swapTimer);
+        swapTimer = null;
+      }
     }
 
-    prevBtn.addEventListener('click', () => goTo(activeIdx - 1));
-    nextBtn.addEventListener('click', () => goTo(activeIdx + 1));
+    function startAutoSwap() {
+      stopAutoSwap();
+      if (reducedMotion || mobileQuery.matches || isHovered) return;
+      swapTimer = setInterval(() => {
+        if (!isHovered && !document.hidden) {
+          goTo(activeIdx + 1, true);
+        }
+      }, 3800);
+    }
+
+    function goTo(idx, animateDrop = false) {
+      const n = blocks.length;
+      const targetIdx = ((idx % n) + n) % n;
+      if (targetIdx === activeIdx) return;
+
+      if (dropTimeout) {
+        clearTimeout(dropTimeout);
+        dropTimeout = null;
+      }
+
+      if (animateDrop && !reducedMotion && !mobileQuery.matches) {
+        const outgoing = blocks[activeIdx];
+        outgoing.classList.add('is-swap-dropping');
+        dropTimeout = setTimeout(() => {
+          activeIdx = targetIdx;
+          renderDeck();
+        }, 280);
+      } else {
+        activeIdx = targetIdx;
+        renderDeck();
+      }
+    }
+
+    prevBtn.addEventListener('click', () => {
+      goTo(activeIdx - 1, false);
+      startAutoSwap();
+    });
+    nextBtn.addEventListener('click', () => {
+      goTo(activeIdx + 1, true);
+      startAutoSwap();
+    });
     rows.forEach((row, i) => {
       const btn = row.querySelector('.work-selector-item');
-      if (btn) btn.addEventListener('click', () => goTo(i));
+      if (btn) {
+        btn.addEventListener('click', () => {
+          goTo(i, false);
+          startAutoSwap();
+        });
+      }
     });
 
     blocks.forEach((block, i) => {
+      block.addEventListener('mouseenter', () => {
+        isHovered = true;
+        reel.classList.add('is-swap-paused');
+        stopAutoSwap();
+      });
+      block.addEventListener('mouseleave', () => {
+        isHovered = false;
+        reel.classList.remove('is-swap-paused');
+        startAutoSwap();
+      });
       block.addEventListener('click', (e) => {
-        if (window.matchMedia('(max-width: 960px)').matches) return;
+        if (mobileQuery.matches) return;
         if (i !== activeIdx) {
           e.preventDefault();
-          goTo(i);
+          goTo(i, false);
+          startAutoSwap();
         }
       });
     });
 
+    const selectorList = reel.querySelector('.work-selector-list');
+    if (selectorList) {
+      selectorList.addEventListener('mouseenter', () => {
+        isHovered = true;
+        stopAutoSwap();
+      });
+      selectorList.addEventListener('mouseleave', () => {
+        isHovered = false;
+        startAutoSwap();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAutoSwap();
+      else startAutoSwap();
+    });
+
     renderDeck();
+    startAutoSwap();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
