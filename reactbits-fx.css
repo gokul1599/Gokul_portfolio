@@ -1244,3 +1244,62 @@
     transition: none !important;
   }
 }
+
+/* 11. PAGE-WIDE — React Bits Star Border (Orbiting Light Trail) */
+@property --rb-star-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes rb-star-orbit {
+  from {
+    --rb-star-angle: 0deg;
+  }
+  to {
+    --rb-star-angle: 360deg;
+  }
+}
+
+.rb-star-border {
+  position: relative;
+  isolation: isolate;
+}
+
+.rb-star-border::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.75px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--rb-star-angle),
+    transparent 0deg 250deg,
+    rgba(56, 189, 248, 0.28) 295deg,
+    rgba(45, 90, 71, 0.85) 336deg,
+    rgba(255, 255, 255, 0.96) 354deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.88;
+  animation: rb-star-orbit 4.2s linear infinite;
+  transition: opacity 220ms ease;
+}
+
+.rb-star-border:hover::after,
+.rb-star-border:focus-visible::after {
+  opacity: 1;
+  animation-duration: 2.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-star-border::after {
+    animation: none !important;
+    opacity: 0.45;
+  }
+}

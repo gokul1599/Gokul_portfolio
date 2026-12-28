@@ -532,8 +532,17 @@
     });
   }
 
+    /* 9. PAGE-WIDE — React Bits Star Border */
+  function initStarBorders() {
+    const targets = document.querySelectorAll(
+      '.hero-link-cta, #work-active-detail, .work-detail-primary, .btn-primary, #cinematic-intro-skip'
+    );
+    targets.forEach((el) => el.classList.add('rb-star-border'));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initIntroTechText();
+    initStarBorders();
     initPillNav();
     initMobileStagger();
     initButtonsAndSparks();
