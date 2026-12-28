@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="redesign.css">
   <link rel="stylesheet" href="environment.css?v=20261227g">
-  <link rel="stylesheet" href="reactbits-fx.css?v=20261228b">
+  <link rel="stylesheet" href="reactbits-fx.css?v=20261228c">
   <link rel="stylesheet" href="intro.css?v=20261227k">
   <script>
     try {
@@ -744,6 +744,7 @@
             <article class="ig-project-block ig-layout-left" data-project="aheadguard">
               <a href="work/aheadguard/index.html" class="ig-media-tile" aria-label="Explore AheadGuard AI case study">
                 <picture><source srcset="assets/projects/aheadguard/aheadguard-evidence-ledger.webp" type="image/webp"><img src="assets/projects/aheadguard/aheadguard-evidence-ledger.png" alt="AheadGuard AI pre-action digital trust evidence ledger" width="1418" height="862" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">6-Signal Trust</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
               <div class="ig-project-copy">
@@ -788,6 +789,7 @@
               </div>
               <a href="work/valtora/index.html" class="ig-media-tile" aria-label="Explore VALTORA case study">
                 <picture><source srcset="assets/projects/valtora/valtora-cover.webp" type="image/webp"><img src="assets/projects/valtora/valtora-cover.png" alt="VALTORA AI Co-Founder startup strategy workspace" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">12-Module Plan</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
             </article>
@@ -796,6 +798,7 @@
             <article class="ig-project-block ig-layout-left" data-project="lifehub">
               <a href="work/lifehub/index.html" class="ig-media-tile" aria-label="Explore LifeHub case study">
                 <picture><source srcset="assets/projects/lifehub/lifehub-cover.webp" type="image/webp"><img src="assets/projects/lifehub/lifehub-cover.png" alt="LifeHub personal productivity operating system" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">Daily OS</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
               <div class="ig-project-copy">
@@ -840,6 +843,7 @@
               </div>
               <a href="work/teluguva/index.html" class="ig-media-tile" aria-label="Explore Teluguva case study">
                 <picture><source srcset="assets/projects/teluguva/teluguva-cover.webp" type="image/webp"><img src="assets/projects/teluguva/teluguva-cover.png" alt="Teluguva bilingual English-to-Telugu OCR and voice assistant" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">OCR + Voice</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
             </article>
@@ -848,6 +852,7 @@
             <article class="ig-project-block ig-layout-left" data-project="devyatra">
               <a href="work/devyatra/index.html" class="ig-media-tile" aria-label="Explore DevYatra / Templeora case study">
                 <picture><source srcset="assets/projects/devyatra/devyatra-cover.webp" type="image/webp"><img src="assets/projects/devyatra/devyatra-cover.png" alt="DevYatra / Templeora Indian sacred heritage atlas" width="1280" height="860" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">36 States &amp; UTs</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
               <div class="ig-project-copy">
@@ -892,21 +897,73 @@
               </div>
               <a href="work/launchlens/index.html" class="ig-media-tile" aria-label="Explore LaunchLens case study">
                 <picture><source srcset="assets/projects/launchlens/launchlens-cover.webp" type="image/webp"><img src="assets/projects/launchlens/launchlens-cover.png" alt="LaunchLens open-source website quality intelligence platform" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <span class="work-metric-pill">6 Audit Engines</span>
                 <span class="ig-discover-badge" aria-hidden="true">Discover ↗</span>
               </a>
             </article>
 
             <div class="work-deck-controls" aria-label="Selected work project switcher">
-              <button type="button" class="work-deck-btn" id="work-deck-prev" aria-label="Previous project">←</button>
-              <div class="work-deck-dots" role="tablist" aria-label="Select project in showcase">
-                <button type="button" class="work-deck-dot is-active" data-deck-index="0" aria-label="AheadGuard AI" aria-selected="true">01</button>
-                <button type="button" class="work-deck-dot" data-deck-index="1" aria-label="VALTORA" aria-selected="false">02</button>
-                <button type="button" class="work-deck-dot" data-deck-index="2" aria-label="LifeHub" aria-selected="false">03</button>
-                <button type="button" class="work-deck-dot" data-deck-index="3" aria-label="Teluguva" aria-selected="false">04</button>
-                <button type="button" class="work-deck-dot" data-deck-index="4" aria-label="DevYatra / Templeora" aria-selected="false">05</button>
-                <button type="button" class="work-deck-dot" data-deck-index="5" aria-label="LaunchLens" aria-selected="false">06</button>
+              <div class="work-panel-head">
+                <span class="work-panel-eyebrow">SCROLL · OR TAP A PROJECT</span>
+                <h3 class="work-panel-title">Selected work</h3>
+                <p class="work-panel-sub">Six independently engineered products across AI, digital trust, productivity, language, heritage, and web quality.</p>
               </div>
-              <button type="button" class="work-deck-btn" id="work-deck-next" aria-label="Next project">→</button>
+              <div class="work-selector-list" role="tablist" aria-label="Select project in showcase">
+                <div class="work-selector-row is-active" data-deck-row="0">
+                  <button type="button" class="work-selector-item" data-deck-index="0" role="tab" aria-selected="true">
+                    <span class="work-item-glyph" aria-hidden="true">←</span>
+                    <span class="work-item-name">AheadGuard AI</span>
+                  </button>
+                  <a href="work/aheadguard/index.html" class="work-item-open">Open →</a>
+                </div>
+                <div class="work-selector-row is-upcoming" data-deck-row="1">
+                  <button type="button" class="work-selector-item" data-deck-index="1" role="tab" aria-selected="false">
+                    <span class="work-item-glyph" aria-hidden="true">☐</span>
+                    <span class="work-item-name">VALTORA</span>
+                  </button>
+                  <a href="work/valtora/index.html" class="work-item-open">Open →</a>
+                </div>
+                <div class="work-selector-row is-upcoming" data-deck-row="2">
+                  <button type="button" class="work-selector-item" data-deck-index="2" role="tab" aria-selected="false">
+                    <span class="work-item-glyph" aria-hidden="true">☐</span>
+                    <span class="work-item-name">LifeHub</span>
+                  </button>
+                  <a href="work/lifehub/index.html" class="work-item-open">Open →</a>
+                </div>
+                <div class="work-selector-row is-upcoming" data-deck-row="3">
+                  <button type="button" class="work-selector-item" data-deck-index="3" role="tab" aria-selected="false">
+                    <span class="work-item-glyph" aria-hidden="true">☐</span>
+                    <span class="work-item-name">Teluguva</span>
+                  </button>
+                  <a href="work/teluguva/index.html" class="work-item-open">Open →</a>
+                </div>
+                <div class="work-selector-row is-upcoming" data-deck-row="4">
+                  <button type="button" class="work-selector-item" data-deck-index="4" role="tab" aria-selected="false">
+                    <span class="work-item-glyph" aria-hidden="true">☐</span>
+                    <span class="work-item-name">DevYatra / Templeora</span>
+                  </button>
+                  <a href="work/devyatra/index.html" class="work-item-open">Open →</a>
+                </div>
+                <div class="work-selector-row is-upcoming" data-deck-row="5">
+                  <button type="button" class="work-selector-item" data-deck-index="5" role="tab" aria-selected="false">
+                    <span class="work-item-glyph" aria-hidden="true">☐</span>
+                    <span class="work-item-name">LaunchLens</span>
+                  </button>
+                  <a href="work/launchlens/index.html" class="work-item-open">Open →</a>
+                </div>
+              </div>
+              <div class="work-panel-footer">
+                <div class="work-progress-meta">
+                  <span class="work-progress-count" id="work-deck-counter">01 / 06</span>
+                  <div class="work-progress-track" aria-hidden="true">
+                    <span class="work-progress-fill" id="work-deck-progress"></span>
+                  </div>
+                </div>
+                <div class="work-nav-arrows">
+                  <button type="button" class="work-deck-btn" id="work-deck-prev" aria-label="Previous project">←</button>
+                  <button type="button" class="work-deck-btn" id="work-deck-next" aria-label="Next project">→</button>
+                </div>
+              </div>
             </div>
 
           </div>
@@ -1682,6 +1739,6 @@
   <!-- Editorial Redesign Theme & Living Environment Layer -->
   <script src="redesign.js"></script>
   <script src="environment.js?v=20261227g"></script>
-  <script src="reactbits-fx.js?v=20261228b"></script>
+  <script src="reactbits-fx.js?v=20261228c"></script>
 </body>
 </html>

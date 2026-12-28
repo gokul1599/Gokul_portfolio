@@ -255,12 +255,14 @@
     loop.appendChild(marquee);
   }
 
-  /* 7. SELECTED WORK — Interactive Stacked-Card Split Showcase */
+  /* 7. SELECTED WORK — Dark-Card Cascade + Black-Pill Selector Split Showcase */
   function initWorkDeck() {
     const reel = document.querySelector('#work .ig-projects-reel');
     if (!reel) return;
     const blocks = Array.from(reel.querySelectorAll('.ig-project-block'));
-    const dots = Array.from(reel.querySelectorAll('.work-deck-dot'));
+    const rows = Array.from(reel.querySelectorAll('.work-selector-row'));
+    const counter = document.getElementById('work-deck-counter');
+    const progress = document.getElementById('work-deck-progress');
     const prevBtn = document.getElementById('work-deck-prev');
     const nextBtn = document.getElementById('work-deck-next');
     if (blocks.length < 2 || !prevBtn || !nextBtn) return;
@@ -279,11 +281,25 @@
         else if (i === prevIdx) block.classList.add('is-deck-prev');
         else block.classList.add('is-deck-far');
       });
-      dots.forEach((dot, i) => {
-        const active = i === activeIdx;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+
+      rows.forEach((row, i) => {
+        const isActive = i === activeIdx;
+        const isDone = i < activeIdx;
+        row.classList.toggle('is-active', isActive);
+        row.classList.toggle('is-done', isDone);
+        row.classList.toggle('is-upcoming', i > activeIdx);
+        const btn = row.querySelector('.work-selector-item');
+        const glyph = row.querySelector('.work-item-glyph');
+        if (btn) btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (glyph) glyph.textContent = isActive ? '←' : (isDone ? '✓' : '☐');
       });
+
+      if (counter) {
+        counter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+      }
+      if (progress) {
+        progress.style.width = `${((activeIdx + 1) / n) * 100}%`;
+      }
     }
 
     function goTo(idx) {
@@ -294,12 +310,14 @@
 
     prevBtn.addEventListener('click', () => goTo(activeIdx - 1));
     nextBtn.addEventListener('click', () => goTo(activeIdx + 1));
-    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+    rows.forEach((row, i) => {
+      const btn = row.querySelector('.work-selector-item');
+      if (btn) btn.addEventListener('click', () => goTo(i));
+    });
 
     blocks.forEach((block, i) => {
-      const tile = block.querySelector('.ig-media-tile');
-      if (!tile) return;
-      tile.addEventListener('click', (e) => {
+      block.addEventListener('click', (e) => {
+        if (window.matchMedia('(max-width: 960px)').matches) return;
         if (i !== activeIdx) {
           e.preventDefault();
           goTo(i);
