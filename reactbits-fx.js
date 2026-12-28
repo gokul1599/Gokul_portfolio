@@ -538,6 +538,7 @@
       '.hero-link-cta, #work-active-detail, .work-detail-primary, .btn-primary, #cinematic-intro-skip'
     );
     targets.forEach((el) => el.classList.add('rb-star-border'));
+    document.querySelectorAll('.hero-link-cta').forEach((el) => el.classList.add('rb-specular'));
   }
 
   document.addEventListener('DOMContentLoaded', () => {
