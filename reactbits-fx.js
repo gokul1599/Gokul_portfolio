@@ -328,7 +328,7 @@
         if (!isHovered && !document.hidden) {
           goTo(activeIdx + 1, true);
         }
-      }, 2400);
+      }, 1500);
     }
 
     function goTo(idx, animateDrop = false) {
@@ -347,7 +347,7 @@
         dropTimeout = setTimeout(() => {
           activeIdx = targetIdx;
           renderDeck();
-        }, 280);
+        }, 180);
       } else {
         activeIdx = targetIdx;
         renderDeck();

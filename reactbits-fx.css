@@ -610,10 +610,10 @@
   border: 1px solid rgba(255, 255, 255, 0.20);
   box-shadow: 0 22px 48px rgba(17, 17, 17, 0.26);
   transform-style: preserve-3d;
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 520ms ease,
-              filter 520ms ease,
-              box-shadow 520ms ease;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 320ms ease,
+              filter 320ms ease,
+              box-shadow 320ms ease;
   will-change: transform, opacity;
 }
 
@@ -663,7 +663,7 @@
   opacity: 0 !important;
   transform: translate3d(-56px, 165px, 24px) skewY(6deg) scale(0.95) !important;
   pointer-events: none;
-  transition: transform 360ms cubic-bezier(0.4, 0, 1, 1), opacity 320ms ease;
+  transition: transform 220ms cubic-bezier(0.4, 0, 1, 1), opacity 200ms ease;
 }
 
 .ig-projects-reel.is-deck .ig-media-tile {
