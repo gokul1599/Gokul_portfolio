@@ -1409,6 +1409,7 @@
   }
 
   function stepGalleryToIndex(idx) {
+    clearHoverStates();
     const stepDeg = 360 / Math.max(1, galleryPanels.length);
     const targetBase = -idx * stepDeg;
     const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
@@ -1488,6 +1489,10 @@
       galleryVelocity *= 0.91;
     } else if (!dragging) {
       galleryVelocity = 0;
+    }
+
+    if (!staticMode && !galleryVisible && galleryManualDelta === 0 && Math.abs(galleryVelocity) <= 0.01) {
+      return;
     }
 
     galleryAngle = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
