@@ -553,6 +553,7 @@
 
 .ig-projects-reel.is-deck .ig-project-block {
   display: contents;
+  opacity: 1 !important;
 }
 
 .ig-projects-reel.is-deck .ig-media-tile {
@@ -562,6 +563,7 @@
   max-width: 610px;
   margin: 30px auto;
   border-radius: 18px;
+  background: #0F1319;
   transition: transform 520ms var(--rb-ease),
               opacity 420ms ease,
               filter 420ms ease,
@@ -571,7 +573,7 @@
 
 .ig-projects-reel.is-deck .ig-project-block.is-deck-active .ig-media-tile {
   z-index: 6;
-  opacity: 1;
+  opacity: 1 !important;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
   box-shadow: 0 28px 64px rgba(17, 17, 17, 0.20);
@@ -616,7 +618,7 @@
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-deck-active .ig-project-copy {
-  opacity: 1;
+  opacity: 1 !important;
   visibility: visible;
   pointer-events: auto;
   transform: translate3d(0, 0, 0);
