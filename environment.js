@@ -220,6 +220,7 @@
   let dragDistance = 0;
 
   let hoveredPanelIdx = -1;
+  let manualNavLockUntil = 0;
   let hasMousePointer = false;
   let hoverBoost = 0;
   let cursorTargetX = -120;
@@ -1410,6 +1411,7 @@
 
   function stepGalleryToIndex(idx) {
     clearHoverStates();
+    manualNavLockUntil = performance.now() + 450;
     const stepDeg = 360 / Math.max(1, galleryPanels.length);
     const targetBase = -idx * stepDeg;
     const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
@@ -1471,7 +1473,7 @@
       galleryAutoAngle -= dtSec * 14;
     }
 
-    if (pausedByHover && Math.abs(galleryManualDelta) <= 0.5) {
+    if (pausedByHover) {
       galleryManualDelta = 0;
       galleryVelocity = 0;
     } else if (Math.abs(galleryManualDelta) > 0.05) {
@@ -1686,6 +1688,7 @@
       const panel = galleryPanels[i];
       panel.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse' || reducedMotion.matches || document.documentElement.dataset.mode === 'read') return;
+        if (performance.now() < manualNavLockUntil) return;
         hasMousePointer = true;
         hoveredPanelIdx = i;
         if (galleryShell) galleryShell.classList.add('has-hover');
