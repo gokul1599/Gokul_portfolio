@@ -1411,21 +1411,18 @@
 
   function stepGalleryToIndex(idx) {
     clearHoverStates();
-    manualNavLockUntil = performance.now() + 1200;
+    manualNavLockUntil = performance.now() + 80;
     const stepDeg = 360 / Math.max(1, galleryPanels.length);
     const targetBase = -idx * stepDeg;
-    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset + galleryManualDelta;
+    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
     const currentMod = ((currentTotal % 360) + 360) % 360;
     const targetMod = ((targetBase % 360) + 360) % 360;
     let diff = targetMod - currentMod;
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
-    galleryManualDelta = diff;
-    if (reducedMotion.matches || document.documentElement.dataset.mode === 'read') {
-      galleryManualOffset += galleryManualDelta;
-      galleryManualDelta = 0;
-      applyGalleryFrame(0, true);
-    }
+    galleryManualOffset += diff;
+    galleryManualDelta = 0;
+    applyGalleryFrame(0, false);
   }
 
   function stepGalleryBy(step) {
