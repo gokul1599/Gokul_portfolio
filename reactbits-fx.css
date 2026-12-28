@@ -1168,3 +1168,79 @@
     transition: none !important;
   }
 }
+
+/* 10. INTRO — React Bits Tech Text (Blueprint Guides + Interactive Vector Outline) */
+#cinematic-intro .intro-stage.has-tech-text {
+  --tech-guide: rgba(203, 213, 225, 0.24);
+  --tech-stroke: rgba(248, 250, 252, 0.92);
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-scene {
+  position: relative;
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-scene::before,
+#cinematic-intro .intro-stage.has-tech-text .intro-scene::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--tech-guide) 0 6px,
+    transparent 6px 12px
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-scene::before {
+  top: -10px;
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-scene::after {
+  bottom: -10px;
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-scene.is-active::before,
+#cinematic-intro .intro-stage.has-tech-text .intro-scene.is-active::after {
+  opacity: 1;
+}
+
+.rb-tech-char {
+  display: inline-block;
+  position: relative;
+  color: #F8FAFC;
+  transition: color 220ms ease,
+              -webkit-text-stroke-color 220ms ease,
+              transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              text-shadow 220ms ease;
+  -webkit-text-stroke: 1.35px transparent;
+}
+
+#cinematic-intro .intro-stage.has-tech-text .intro-word-sage .rb-tech-char {
+  color: #A7F3D0;
+}
+
+.rb-tech-char.is-tech-outline {
+  color: transparent !important;
+  -webkit-text-stroke: 1.45px var(--tech-stroke, rgba(248, 250, 252, 0.92));
+  transform: translate3d(0, -3px, 0) scale(1.04);
+  text-shadow: 0 0 18px rgba(148, 197, 255, 0.32);
+}
+
+.rb-tech-char.is-tech-ripple {
+  color: transparent !important;
+  -webkit-text-stroke: 1.5px rgba(167, 243, 208, 0.95);
+  transform: translate3d(0, -4px, 0) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-tech-char,
+  #cinematic-intro .intro-stage.has-tech-text .intro-scene::before,
+  #cinematic-intro .intro-stage.has-tech-text .intro-scene::after {
+    transition: none !important;
+  }
+}

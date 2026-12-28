@@ -448,7 +448,92 @@
     startAutoSwap();
   }
 
+  /* 8. INTRO — React Bits Tech Text (Blueprint Guides + Vector Outline Sweep & Cursor) */
+  function initIntroTechText() {
+    const intro = document.getElementById('cinematic-intro');
+    const stage = intro ? intro.querySelector('.intro-stage') : null;
+    if (!intro || !stage) return;
+
+    stage.classList.add('has-tech-text');
+
+    const wrapWordToChars = (el) => {
+      if (!el || el.dataset.techWrapped === '1') return;
+      const text = el.textContent;
+      if (!text || !text.trim()) return;
+      el.dataset.techWrapped = '1';
+      el.textContent = '';
+      for (const ch of text) {
+        if (ch === ' ') {
+          el.appendChild(document.createTextNode(' '));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'rb-tech-char';
+          span.textContent = ch;
+          el.appendChild(span);
+        }
+      }
+    };
+
+    stage.querySelectorAll('.intro-word-to, .intro-word-my, .intro-phil-word').forEach(wrapWordToChars);
+    stage.querySelectorAll('.intro-char').forEach((el) => el.classList.add('rb-tech-char'));
+
+    const allChars = Array.from(stage.querySelectorAll('.rb-tech-char'));
+    if (!allChars.length) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reducedMotion) {
+      // Initial blueprint vector-outline sweep across scenes as they appear
+      const runSweep = (sceneSelector, delayMs) => {
+        window.setTimeout(() => {
+          const scene = stage.querySelector(sceneSelector);
+          if (!scene) return;
+          const chars = Array.from(scene.querySelectorAll('.rb-tech-char'));
+          chars.forEach((ch, idx) => {
+            window.setTimeout(() => {
+              ch.classList.add('is-tech-outline');
+              window.setTimeout(() => ch.classList.remove('is-tech-outline'), 220);
+            }, idx * 45);
+          });
+        }, delayMs);
+      };
+
+      runSweep('.intro-scene-1', 650);
+      runSweep('.intro-scene-2', 2350);
+      runSweep('.intro-scene-3', 4200);
+    }
+
+    // Interactive cursor tracking: letters near cursor become vector outlines
+    intro.addEventListener('pointermove', (e) => {
+      if (reducedMotion || intro.classList.contains('is-leaving')) return;
+      const mx = e.clientX;
+      const my = e.clientY;
+      allChars.forEach((ch) => {
+        const rect = ch.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const dist = Math.hypot(mx - cx, my - cy);
+        ch.classList.toggle('is-tech-outline', dist < 68);
+      });
+    });
+
+    // Click ripple across active scene letters
+    intro.addEventListener('click', (e) => {
+      if (reducedMotion || e.target.closest('#cinematic-intro-skip')) return;
+      const activeScene = stage.querySelector('.intro-scene.is-active') || stage;
+      const chars = Array.from(activeScene.querySelectorAll('.rb-tech-char'));
+      chars.forEach((ch, idx) => {
+        window.setTimeout(() => {
+          ch.classList.add('is-tech-ripple');
+          window.setTimeout(() => ch.classList.remove('is-tech-ripple'), 240);
+        }, idx * 35);
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initIntroTechText();
     initPillNav();
     initMobileStagger();
     initButtonsAndSparks();
