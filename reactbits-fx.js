@@ -263,6 +263,12 @@
     const rows = Array.from(reel.querySelectorAll('.work-selector-row'));
     const counter = document.getElementById('work-deck-counter');
     const progress = document.getElementById('work-deck-progress');
+    const detailEyebrow = document.getElementById('work-detail-eyebrow');
+    const detailDesc = document.getElementById('work-detail-desc');
+    const detailStack = document.getElementById('work-detail-stack');
+    const detailCase = document.getElementById('work-detail-case');
+    const detailLive = document.getElementById('work-detail-live');
+    const detailGithub = document.getElementById('work-detail-github');
     const prevBtn = document.getElementById('work-deck-prev');
     const nextBtn = document.getElementById('work-deck-next');
     if (blocks.length < 2 || !prevBtn || !nextBtn) return;
@@ -274,6 +280,21 @@
     let isHovered = false;
     let swapTimer = null;
     let dropTimeout = null;
+
+    function syncActiveDetails(block) {
+      if (!block) return;
+      const eyebrow = block.querySelector('.ig-project-eyebrow');
+      const desc = block.querySelector('.ig-project-desc');
+      const stack = block.querySelector('.ig-project-stack');
+      const caseLink = block.querySelector('.work-action-primary');
+      const links = block.querySelectorAll('.work-action-link');
+      if (detailEyebrow && eyebrow) detailEyebrow.textContent = eyebrow.textContent.trim();
+      if (detailDesc && desc) detailDesc.textContent = desc.textContent.trim();
+      if (detailStack && stack) detailStack.textContent = stack.textContent.trim();
+      if (detailCase && caseLink) detailCase.setAttribute('href', caseLink.getAttribute('href') || '#');
+      if (detailLive && links[0]) detailLive.setAttribute('href', links[0].getAttribute('href') || '#');
+      if (detailGithub && links[1]) detailGithub.setAttribute('href', links[1].getAttribute('href') || '#');
+    }
 
     function renderDeck() {
       const n = blocks.length;
@@ -297,14 +318,19 @@
       rows.forEach((row, i) => {
         const isActive = i === activeIdx;
         const isDone = i < activeIdx;
+        const dist = Math.min(Math.abs(i - activeIdx), n - Math.abs(i - activeIdx));
         row.classList.toggle('is-active', isActive);
         row.classList.toggle('is-done', isDone);
         row.classList.toggle('is-upcoming', i > activeIdx);
+        row.classList.remove('is-curve-0', 'is-curve-1', 'is-curve-2', 'is-curve-3');
+        row.classList.add(`is-curve-${Math.min(dist, 3)}`);
         const btn = row.querySelector('.work-selector-item');
         const glyph = row.querySelector('.work-item-glyph');
         if (btn) btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         if (glyph) glyph.textContent = isActive ? '←' : (isDone ? '✓' : '☐');
       });
+
+      syncActiveDetails(blocks[activeIdx]);
 
       if (counter) {
         counter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
