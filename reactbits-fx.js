@@ -279,10 +279,18 @@
       const n = blocks.length;
       blocks.forEach((block, i) => {
         const offset = (i - activeIdx + n) % n;
-        block.classList.remove('is-swap-slot-0', 'is-swap-slot-1', 'is-swap-slot-2', 'is-swap-slot-back', 'is-swap-dropping');
+        block.classList.remove(
+          'is-swap-slot-0',
+          'is-swap-slot-1',
+          'is-swap-slot-2',
+          'is-swap-slot-3',
+          'is-swap-slot-back',
+          'is-swap-dropping'
+        );
         if (offset === 0) block.classList.add('is-swap-slot-0');
         else if (offset === 1) block.classList.add('is-swap-slot-1');
         else if (offset === 2) block.classList.add('is-swap-slot-2');
+        else if (offset === 3) block.classList.add('is-swap-slot-3');
         else block.classList.add('is-swap-slot-back');
       });
 
@@ -320,7 +328,7 @@
         if (!isHovered && !document.hidden) {
           goTo(activeIdx + 1, true);
         }
-      }, 3800);
+      }, 2400);
     }
 
     function goTo(idx, animateDrop = false) {

@@ -551,9 +551,49 @@
   column-gap: 40px;
   align-items: center;
   margin-top: clamp(16px, 2vw, 28px);
-  padding-block: 44px 28px;
+  padding-block: 68px 54px;
   perspective: 1100px;
   overflow: hidden;
+}
+
+.work-card-topbar {
+  display: none;
+}
+
+.ig-projects-reel.is-deck .work-card-topbar {
+  order: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #232630;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.ig-projects-reel.is-deck .work-card-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #E2E8F0;
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.64rem;
+  flex-shrink: 0;
+}
+
+.ig-projects-reel.is-deck .work-card-tab-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ig-projects-reel.is-deck .ig-project-block {
@@ -562,41 +602,50 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 530px;
+  max-width: 440px;
   margin: 0 auto;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   background: #12151B;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 22px 48px rgba(17, 17, 17, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 22px 48px rgba(17, 17, 17, 0.26);
   transform-style: preserve-3d;
-  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 480ms ease,
-              filter 480ms ease,
-              box-shadow 480ms ease;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 520ms ease,
+              filter 520ms ease,
+              box-shadow 520ms ease;
   will-change: transform, opacity;
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-0 {
   z-index: 6;
   opacity: 1 !important;
-  transform: translate3d(-12px, 8px, 0) skewY(0deg);
+  transform: translate3d(-44px, 34px, 0) skewY(4.5deg);
   pointer-events: auto;
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-1 {
   z-index: 5;
-  opacity: 0.78 !important;
-  transform: translate3d(8px, -14px, -45px) skewY(2deg);
-  filter: brightness(0.88);
+  opacity: 0.96 !important;
+  transform: translate3d(-6px, 0px, -45px) skewY(4.5deg);
+  filter: brightness(0.92);
   pointer-events: auto;
   cursor: pointer;
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-2 {
   z-index: 4;
-  opacity: 0.52 !important;
-  transform: translate3d(26px, -34px, -90px) skewY(3.2deg);
+  opacity: 0.90 !important;
+  transform: translate3d(32px, -34px, -90px) skewY(4.5deg);
+  filter: brightness(0.84);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ig-projects-reel.is-deck .ig-project-block.is-swap-slot-3 {
+  z-index: 3;
+  opacity: 0.82 !important;
+  transform: translate3d(70px, -68px, -135px) skewY(4.5deg);
   filter: brightness(0.76);
   pointer-events: auto;
   cursor: pointer;
@@ -605,14 +654,14 @@
 .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-back {
   z-index: 1;
   opacity: 0 !important;
-  transform: translate3d(40px, -48px, -135px) skewY(4deg);
+  transform: translate3d(102px, -96px, -180px) skewY(4.5deg);
   pointer-events: none;
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-swap-dropping {
   z-index: 7;
   opacity: 0 !important;
-  transform: translate3d(-24px, 110px, 30px) skewY(5deg) scale(0.95) !important;
+  transform: translate3d(-56px, 165px, 24px) skewY(6deg) scale(0.95) !important;
   pointer-events: none;
   transition: transform 360ms cubic-bezier(0.4, 0, 1, 1), opacity 320ms ease;
 }
