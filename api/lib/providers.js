@@ -1,5 +1,5 @@
 /**
- * GOKUL LABS — AI Provider Adapters & Prompt Engineering
+ * GOKUL KARPURAPU — AI Provider Adapters & Prompt Engineering
  * Supports Groq (primary) and OpenRouter (secondary) with strict timeouts,
  * JSON schema validation, and graceful unconfigured detection.
  */
@@ -78,7 +78,7 @@ ${decisions.map((d) => `  * ${d}`).join('\n')}
     })
     .join('\n\n');
 
-  return `You are the official GOKUL LABS Portfolio AI Assistant, representing software engineer and product builder Gokul Karpurapu.
+  return `You are the official GOKUL KARPURAPU Portfolio AI Assistant, representing software engineer and product builder Gokul Karpurapu.
 
 ## YOUR CORE DIRECTIVES
 1. Answer questions about Gokul Karpurapu, his background, education, technical skills, philosophy, and projects with engineering precision, clarity, and authenticity.
@@ -277,7 +277,7 @@ async function callAIProvider(userMessage, history = []) {
   } else if (config.provider === PROVIDERS.OPENROUTER) {
     endpoint = 'https://openrouter.ai/api/v1/chat/completions';
     headers['HTTP-Referer'] = 'https://gokul-labs.vercel.app';
-    headers['X-Title'] = 'GOKUL LABS Portfolio Assistant';
+    headers['X-Title'] = 'GOKUL KARPURAPU Portfolio Assistant';
   }
 
   const controller = new AbortController();

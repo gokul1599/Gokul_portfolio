@@ -255,6 +255,61 @@
     loop.appendChild(marquee);
   }
 
+  /* 7. SELECTED WORK — Interactive Stacked-Card Split Showcase */
+  function initWorkDeck() {
+    const reel = document.querySelector('#work .ig-projects-reel');
+    if (!reel) return;
+    const blocks = Array.from(reel.querySelectorAll('.ig-project-block'));
+    const dots = Array.from(reel.querySelectorAll('.work-deck-dot'));
+    const prevBtn = document.getElementById('work-deck-prev');
+    const nextBtn = document.getElementById('work-deck-next');
+    if (blocks.length < 2 || !prevBtn || !nextBtn) return;
+
+    reel.classList.add('is-deck');
+    let activeIdx = 0;
+
+    function renderDeck() {
+      const n = blocks.length;
+      const nextIdx = (activeIdx + 1) % n;
+      const prevIdx = (activeIdx - 1 + n) % n;
+      blocks.forEach((block, i) => {
+        block.classList.remove('is-deck-active', 'is-deck-next', 'is-deck-prev', 'is-deck-far');
+        if (i === activeIdx) block.classList.add('is-deck-active');
+        else if (i === nextIdx) block.classList.add('is-deck-next');
+        else if (i === prevIdx) block.classList.add('is-deck-prev');
+        else block.classList.add('is-deck-far');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === activeIdx;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    function goTo(idx) {
+      const n = blocks.length;
+      activeIdx = ((idx % n) + n) % n;
+      renderDeck();
+    }
+
+    prevBtn.addEventListener('click', () => goTo(activeIdx - 1));
+    nextBtn.addEventListener('click', () => goTo(activeIdx + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+    blocks.forEach((block, i) => {
+      const tile = block.querySelector('.ig-media-tile');
+      if (!tile) return;
+      tile.addEventListener('click', (e) => {
+        if (i !== activeIdx) {
+          e.preventDefault();
+          goTo(i);
+        }
+      });
+    });
+
+    renderDeck();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initPillNav();
     initMobileStagger();
@@ -262,5 +317,6 @@
     initSpotlightCards();
     initTextAndListReveals();
     initLogoLoop();
+    initWorkDeck();
   });
 })();

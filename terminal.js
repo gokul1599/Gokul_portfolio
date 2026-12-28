@@ -1,5 +1,5 @@
 /**
- * GOKUL LABS — Developer Terminal & Grounded AI Assistant Engine
+ * GOKUL KARPURAPU — Developer Terminal & Grounded AI Assistant Engine
  * Pure client-side interactive CLI.
  * Features: Rich commands, history navigation, tab completion,
  * WebGL 3D mode bridge, audio feedback, and grounded AI assistant.
@@ -229,7 +229,7 @@
     overlay.className = 'terminal-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Gokul Labs Developer Terminal');
+    overlay.setAttribute('aria-label', 'Gokul Karpurapu Developer Terminal');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.inert = true;
 
@@ -254,7 +254,7 @@
     \\/_____/ \\/_____/ \\/_/\\/_/ \\/_____/ \\/_____/    \\/_____/ \\/_/\\/_/ \\/_____/ \\/_____/
           </div>
           <div class="term-welcome">
-            Welcome to the <strong>GOKUL LABS</strong> interactive shell &amp; <strong>AI Portfolio Assistant</strong>.<br>
+            Welcome to the <strong>GOKUL KARPURAPU</strong> interactive shell &amp; <strong>AI Portfolio Assistant</strong>.<br>
             Automated knowledge engine grounded in Gokul's verified portfolio (not live human chat). Type <span class="term-highlight">help</span> or <span class="term-highlight">ask &lt;query&gt;</span>.
           </div>
         </div>
@@ -864,7 +864,7 @@
       return `
         <div class="term-cmd-result">
           <strong class="term-highlight">Portfolio Motion &amp; Interactive Architecture:</strong><br>
-          GOKUL LABS opens with a rope-pulled SVG theatre curtain &amp; articulated character intro, transitioning into a Canvas 2D warm editorial sky backdrop and a concave CSS 3D 5-project carousel with autoplay and pause/resume controls.<br>
+          GOKUL KARPURAPU opens with a rope-pulled SVG theatre curtain &amp; articulated character intro, transitioning into a Canvas 2D warm editorial sky backdrop and a concave CSS 3D 5-project carousel with autoplay and pause/resume controls.<br>
           • Try terminal command: <span class="term-highlight">mode read</span> or <span class="term-highlight">mode experience</span>
         </div>
       `;

@@ -1,5 +1,5 @@
 /**
- * GOKUL LABS — Living Digital Architecture Engine v8.5
+ * GOKUL KARPURAPU — Living Digital Architecture Engine v8.5
  * 
  * Production-Grade Interactive System:
  *  - Signature 3D Living Digital Artifact (Three.js WebGL)
@@ -1247,7 +1247,7 @@
   /* ============================================================
      17. LOG INITIALIZATION STATUS
      ============================================================ */
-  console.log("%cGOKUL LABS %cv9.0 — Living Digital Architecture Engine Active (04 Products)", 
+  console.log("%cGOKUL KARPURAPU %cv9.0 — Living Digital Architecture Engine Active (04 Products)", 
     "color: #a3e635; font-weight: bold; font-family: monospace; font-size: 13px;",
     "color: #94a3b8; font-family: monospace; font-size: 11px;"
   );
