@@ -1296,13 +1296,13 @@
 }
 
 /* Uniform dark pill + Star Border across all hero CTAs (matching Explore My Work) */
-.hero-actions .hero-link-cta,
-.hero-actions .hero-link-cta.is-featured,
-.hero-actions .hero-link-cta.is-primary {
+.hero-cta-group .hero-link-cta,
+.hero-cta-group .hero-link-cta.is-featured,
+.hero-cta-group .hero-link-cta.is-primary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 22px;
+  padding: 10px 18px;
   border-radius: 9999px;
   background: #111111 !important;
   color: #FFFFFF !important;
@@ -1314,12 +1314,12 @@
               box-shadow 220ms ease;
 }
 
-.hero-actions .hero-link-cta .hero-link-num {
+.hero-cta-group .hero-link-cta .hero-link-num {
   color: rgba(255, 255, 255, 0.68) !important;
 }
 
-.hero-actions .hero-link-cta:hover,
-.hero-actions .hero-link-cta:focus-visible {
+.hero-cta-group .hero-link-cta:hover,
+.hero-cta-group .hero-link-cta:focus-visible {
   background: #1D2120 !important;
   transform: translate3d(0, -2px, 0);
   box-shadow: 0 14px 28px rgba(17, 17, 17, 0.18);
