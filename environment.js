@@ -1471,7 +1471,7 @@
       galleryAutoAngle -= dtSec * 14;
     }
 
-    if (pausedByHover) {
+    if (pausedByHover && Math.abs(galleryManualDelta) <= 0.5) {
       galleryManualDelta = 0;
       galleryVelocity = 0;
     } else if (Math.abs(galleryManualDelta) > 0.05) {
