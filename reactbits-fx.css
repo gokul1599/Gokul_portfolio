@@ -1212,14 +1212,22 @@
 .rb-tech-char {
   display: inline-block;
   position: relative;
-  color: #F8FAFC;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
               text-shadow 220ms ease;
   -webkit-text-stroke: 1.35px transparent;
 }
 
-#cinematic-intro .intro-stage.has-tech-text .intro-word-sage .rb-tech-char {
+#cinematic-intro.has-3d-intro .intro-scene.is-active .rb-tech-char {
+  color: #F8FAFC;
+}
+
+#cinematic-intro.has-3d-intro .intro-scene.is-active .intro-word-sage .rb-tech-char {
   color: #A7F3D0;
+}
+
+#cinematic-intro[aria-hidden="true"] .rb-tech-char,
+#cinematic-intro.is-leaving .rb-tech-char {
+  visibility: hidden;
 }
 
 .rb-tech-char.is-tech-outline {
