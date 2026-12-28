@@ -1411,10 +1411,10 @@
 
   function stepGalleryToIndex(idx) {
     clearHoverStates();
-    manualNavLockUntil = performance.now() + 450;
+    manualNavLockUntil = performance.now() + 1200;
     const stepDeg = 360 / Math.max(1, galleryPanels.length);
     const targetBase = -idx * stepDeg;
-    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset;
+    const currentTotal = galleryAutoAngle + smoothScrollAngle + galleryManualOffset + galleryManualDelta;
     const currentMod = ((currentTotal % 360) + 360) % 360;
     const targetMod = ((targetBase % 360) + 360) % 360;
     let diff = targetMod - currentMod;
