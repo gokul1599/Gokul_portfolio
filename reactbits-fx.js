@@ -263,8 +263,12 @@
     const rows = Array.from(reel.querySelectorAll('.work-selector-row'));
     const counter = document.getElementById('work-deck-counter');
     const progress = document.getElementById('work-deck-progress');
+    const detailPanel = document.getElementById('work-active-detail');
     const detailEyebrow = document.getElementById('work-detail-eyebrow');
-    const detailDesc = document.getElementById('work-detail-desc');
+    const detailTitle = document.getElementById('work-detail-title');
+    const detailProblem = document.getElementById('work-detail-problem');
+    const detailSolution = document.getElementById('work-detail-solution');
+    const detailHelps = document.getElementById('work-detail-helps');
     const detailStack = document.getElementById('work-detail-stack');
     const detailCase = document.getElementById('work-detail-case');
     const detailLive = document.getElementById('work-detail-live');
@@ -284,12 +288,15 @@
     function syncActiveDetails(block) {
       if (!block) return;
       const eyebrow = block.querySelector('.ig-project-eyebrow');
-      const desc = block.querySelector('.ig-project-desc');
+      const title = block.querySelector('.ig-u-text');
       const stack = block.querySelector('.ig-project-stack');
       const caseLink = block.querySelector('.work-action-primary');
       const links = block.querySelectorAll('.work-action-link');
       if (detailEyebrow && eyebrow) detailEyebrow.textContent = eyebrow.textContent.trim();
-      if (detailDesc && desc) detailDesc.textContent = desc.textContent.trim();
+      if (detailTitle && title) detailTitle.textContent = title.textContent.trim();
+      if (detailProblem) detailProblem.textContent = block.dataset.problem || '';
+      if (detailSolution) detailSolution.textContent = block.dataset.solution || '';
+      if (detailHelps) detailHelps.textContent = block.dataset.helps || '';
       if (detailStack && stack) detailStack.textContent = stack.textContent.trim();
       if (detailCase && caseLink) detailCase.setAttribute('href', caseLink.getAttribute('href') || '#');
       if (detailLive && links[0]) detailLive.setAttribute('href', links[0].getAttribute('href') || '#');
@@ -419,14 +426,15 @@
       });
     });
 
-    const selectorList = reel.querySelector('.work-selector-list');
-    if (selectorList) {
-      selectorList.addEventListener('mouseenter', () => {
+    if (detailPanel) {
+      detailPanel.addEventListener('mouseenter', () => {
         isHovered = true;
+        reel.classList.add('is-swap-paused');
         stopAutoSwap();
       });
-      selectorList.addEventListener('mouseleave', () => {
+      detailPanel.addEventListener('mouseleave', () => {
         isHovered = false;
+        reel.classList.remove('is-swap-paused');
         startAutoSwap();
       });
     }
