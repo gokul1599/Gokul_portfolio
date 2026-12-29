@@ -581,6 +581,198 @@
       window.addEventListener('pagehide', () => panelObserver.disconnect(), { once: true });
       syncAtButtons();
     }
+
+    // Kinetic monospace scramble + chromatic split on active card title when scrolling
+    let lastAngleStr = track ? track.style.getPropertyValue('--gallery-angle') : '';
+    let scrambleTimer = null;
+    const triggerKineticScramble = () => {
+      const activePanel = shell.querySelector('.gallery-3d-panel.is-active');
+      const nameEl = activePanel ? activePanel.querySelector('.gallery-panel-name') : null;
+      if (!nameEl || reduced.matches) return;
+      nameEl.classList.add('is-kinetic-scramble');
+      if (scrambleTimer) window.clearTimeout(scrambleTimer);
+      scrambleTimer = window.setTimeout(() => {
+        shell.querySelectorAll('.gallery-panel-name.is-kinetic-scramble').forEach((n) => {
+          n.classList.remove('is-kinetic-scramble');
+        });
+      }, 190);
+    };
+
+    if (track && 'MutationObserver' in window && !reduced.matches) {
+      const angleObs = new MutationObserver(() => {
+        const cur = track.style.getPropertyValue('--gallery-angle');
+        if (cur && cur !== lastAngleStr) {
+          lastAngleStr = cur;
+          triggerKineticScramble();
+        }
+      });
+      angleObs.observe(track, { attributes: true, attributeFilter: ['style'] });
+      window.addEventListener('pagehide', () => angleObs.disconnect(), { once: true });
+    }
+
+    // Three.js Active Theory Central Iridescent 3D Spine + Volumetric Bokeh Particles
+    if (typeof window.THREE !== 'undefined' && !reduced.matches) {
+      const THREE = window.THREE;
+      let renderer = null;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        renderer = null;
+      }
+      if (!renderer) return;
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 0, 11.5);
+
+      const spineGroup = new THREE.Group();
+      scene.add(spineGroup);
+
+      const segGeo = new THREE.TorusGeometry(0.88, 0.19, 10, 28);
+      const segMat = new THREE.MeshPhysicalMaterial({
+        color: 0x1e293b,
+        metalness: 0.78,
+        roughness: 0.18,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.12,
+        emissive: 0x0f172a,
+        emissiveIntensity: 0.35
+      });
+
+      const segments = [];
+      const segCount = 16;
+      for (let i = 0; i < segCount; i++) {
+        const mesh = new THREE.Mesh(segGeo, segMat);
+        const y = (i - (segCount - 1) / 2) * 0.62;
+        const scale = 0.72 + Math.sin((i / (segCount - 1)) * Math.PI) * 0.48;
+        mesh.position.set(0, y, 0);
+        mesh.scale.set(scale, scale * 0.78, scale);
+        mesh.rotation.x = Math.PI * 0.38;
+        mesh.rotation.z = i * 0.28;
+        spineGroup.add(mesh);
+        segments.push(mesh);
+      }
+
+      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
+      scene.add(ambientLight);
+
+      const cyanLight = new THREE.PointLight(0x22d3ee, 5.5, 22);
+      cyanLight.position.set(-4.2, 3.2, 5.0);
+      scene.add(cyanLight);
+
+      const violetLight = new THREE.PointLight(0xc084fc, 5.0, 22);
+      violetLight.position.set(4.2, -2.6, 4.6);
+      scene.add(violetLight);
+
+      const mintLight = new THREE.PointLight(0x34d399, 3.2, 18);
+      mintLight.position.set(0, 4.5, 3.5);
+      scene.add(mintLight);
+
+      // Soft circular sprite texture for bokeh particles
+      const spriteCanvas = document.createElement('canvas');
+      spriteCanvas.width = 64;
+      spriteCanvas.height = 64;
+      const sctx = spriteCanvas.getContext('2d');
+      const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 64, 64);
+      const spriteTex = new THREE.CanvasTexture(spriteCanvas);
+
+      const particleCount = window.innerWidth < 768 ? 48 : 96;
+      const pPos = new Float32Array(particleCount * 3);
+      const pCol = new Float32Array(particleCount * 3);
+      const palette = [
+        new THREE.Color(0x22d3ee),
+        new THREE.Color(0xc084fc),
+        new THREE.Color(0xa7f3d0),
+        new THREE.Color(0xfbbf24)
+      ];
+      for (let i = 0; i < particleCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 14;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        const c = palette[i % palette.length];
+        pCol[i * 3] = c.r;
+        pCol[i * 3 + 1] = c.g;
+        pCol[i * 3 + 2] = c.b;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+      const pMat = new THREE.PointsMaterial({
+        size: 0.24,
+        map: spriteTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      let ptrX = 0;
+      let ptrY = 0;
+      let curX = 0;
+      let curY = 0;
+      const onPtrMove = (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = shell.getBoundingClientRect();
+        ptrX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        ptrY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      };
+      shell.addEventListener('pointermove', onPtrMove, { passive: true });
+
+      const resizeCanvas = () => {
+        const w = Math.max(1, shell.clientWidth);
+        const h = Math.max(1, shell.clientHeight);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      let rafId = 0;
+      const startTime = performance.now();
+      const renderFrame = (now) => {
+        rafId = window.requestAnimationFrame(renderFrame);
+        if (document.hidden) return;
+        const t = (now - startTime) * 0.001;
+        curX += (ptrX - curX) * 0.06;
+        curY += (ptrY - curY) * 0.06;
+
+        const angleDeg = parseFloat(track ? track.style.getPropertyValue('--gallery-angle') : '0') || 0;
+        const angleRad = (angleDeg * Math.PI) / 180;
+
+        spineGroup.rotation.y = angleRad * 1.15 + curX * 0.28;
+        spineGroup.rotation.x = -curY * 0.18;
+        for (let i = 0; i < segments.length; i++) {
+          segments[i].rotation.z = i * 0.28 + angleRad * 0.65 + Math.sin(t * 0.7 + i * 0.35) * 0.14;
+        }
+
+        particles.rotation.y = angleRad * 0.35 + t * 0.03;
+        particles.position.y = Math.sin(t * 0.45) * 0.18;
+        renderer.render(scene, camera);
+      };
+      rafId = window.requestAnimationFrame(renderFrame);
+
+      window.addEventListener('pagehide', () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resizeCanvas);
+        shell.removeEventListener('pointermove', onPtrMove);
+        segGeo.dispose();
+        segMat.dispose();
+        pGeo.dispose();
+        pMat.dispose();
+        spriteTex.dispose();
+        renderer.dispose();
+      }, { once: true });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
