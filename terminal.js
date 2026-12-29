@@ -468,7 +468,7 @@
       case 'work': {
         resultHtml = `
           <div class="term-cmd-result">
-            <span class="term-highlight">PRODUCTION WORK (05 PRODUCTS):</span><br><br>
+            <span class="term-highlight">PRODUCTION WORK (06 PRODUCTS):</span><br><br>
             ${PORTFOLIO_DATA.projects.map((p, idx) => `
               <div>
                 <strong>[0${idx + 1}] ${p.name}</strong> — <span class="term-dim">${p.category}</span><br>
