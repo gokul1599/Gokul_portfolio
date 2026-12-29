@@ -541,9 +541,167 @@
     document.querySelectorAll('.hero-link-cta').forEach((el) => el.classList.add('rb-specular'));
   }
 
+  /* 10. ACTIVE THEORY-INSPIRED 3D WEBGL SPINE + BOKEH STAGE */
+  function initActiveTheoryGallery() {
+    const shell = document.getElementById('immersive-3d-gallery');
+    const canvas = document.getElementById('gallery-webgl-canvas');
+    const track = document.getElementById('gallery-3d-track');
+    if (!shell || !canvas) return;
+
+    shell.classList.add('is-active-theory');
+
+    const atButtons = Array.from(shell.querySelectorAll('.gallery-at-item'));
+    const dots = Array.from(shell.querySelectorAll('.gallery-dot'));
+
+    const syncAtButtons = () => {
+      const activeIdx = dots.findIndex((d) => d.classList.contains('is-active'));
+      atButtons.forEach((btn, idx) => {
+        btn.classList.toggle('is-active', idx === activeIdx);
+      });
+    };
+
+    atButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.atIndex || 0);
+        const dot = dots[idx];
+        if (dot) dot.click();
+        syncAtButtons();
+      });
+    });
+
+    if (dots.length) {
+      const dotObserver = new MutationObserver(syncAtButtons);
+      dots.forEach((d) => dotObserver.observe(d, { attributes: true, attributeFilter: ['class'] }));
+      syncAtButtons();
+    }
+
+    if (typeof window.THREE === 'undefined') return;
+    const probe = document.createElement('canvas');
+    if (!probe.getContext('webgl2') && !probe.getContext('webgl')) return;
+
+    const THREE = window.THREE;
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      return;
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
+    camera.position.set(0, 0, 11.5);
+
+    const resize = () => {
+      const w = Math.max(1, shell.clientWidth);
+      const h = Math.max(1, shell.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    // Iridescent 3D central spine vertebrae
+    const spineGroup = new THREE.Group();
+    const segGeo = new THREE.TorusGeometry(0.95, 0.24, 12, 28);
+    const segMat = new THREE.MeshNormalMaterial({ wireframe: false, transparent: true, opacity: 0.72 });
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.22 });
+    for (let i = -5; i <= 5; i++) {
+      const seg = new THREE.Mesh(segGeo, segMat);
+      seg.position.set(Math.sin(i * 0.45) * 0.28, i * 0.78, Math.cos(i * 0.45) * 0.2);
+      seg.rotation.set(Math.PI * 0.38 + i * 0.08, i * 0.34, i * 0.12);
+      const s = 0.72 + Math.cos(i * 0.3) * 0.24;
+      seg.scale.set(s, s * 0.85, s);
+      const wire = new THREE.Mesh(segGeo, wireMat);
+      seg.add(wire);
+      spineGroup.add(seg);
+    }
+    scene.add(spineGroup);
+
+    // Floating multi-color bokeh particles
+    const count = 95;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const palette = [
+      new THREE.Color(0x38bdf8),
+      new THREE.Color(0xa78bfa),
+      new THREE.Color(0xf472b6),
+      new THREE.Color(0xfbbf24),
+      new THREE.Color(0x34d399)
+    ];
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 16;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
+      const c = palette[i % palette.length];
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.16,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    let px = 0;
+    let py = 0;
+    let targetPx = 0;
+    let targetPy = 0;
+    let isVisible = true;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    shell.addEventListener('pointermove', (e) => {
+      const r = shell.getBoundingClientRect();
+      targetPx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+      targetPy = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        isVisible = entries[0] ? entries[0].isIntersecting : true;
+      }, { threshold: 0.05 });
+      io.observe(shell);
+    }
+
+    const start = performance.now();
+    function tick(now) {
+      window.requestAnimationFrame(tick);
+      if (!isVisible || document.hidden || document.documentElement.dataset.mode === 'read') return;
+      const t = (now - start) * 0.001;
+      px += (targetPx - px) * 0.08;
+      py += (targetPy - py) * 0.08;
+
+      const angleStr = track ? track.style.getPropertyValue('--gallery-angle') : '0';
+      const angleRad = (parseFloat(angleStr) || 0) * (Math.PI / 180);
+
+      if (!reducedMotion.matches) {
+        spineGroup.rotation.y = angleRad * 0.35 + t * 0.22 + px * 0.35;
+        spineGroup.rotation.x = -py * 0.18;
+        particles.rotation.y = t * 0.05 + px * 0.22;
+        particles.rotation.x = -py * 0.12;
+      }
+      camera.position.x = px * 0.65;
+      camera.position.y = -py * 0.45;
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    }
+    window.requestAnimationFrame(tick);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initIntroTechText();
     initStarBorders();
+    initActiveTheoryGallery();
     initPillNav();
     initMobileStagger();
     initButtonsAndSparks();

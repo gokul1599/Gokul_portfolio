@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="redesign.css">
   <link rel="stylesheet" href="environment.css?v=20261227g">
-  <link rel="stylesheet" href="reactbits-fx.css?v=20261228n">
+  <link rel="stylesheet" href="reactbits-fx.css?v=20261229a">
   <link rel="stylesheet" href="intro.css?v=20261227k">
   <script>
     try {
@@ -555,7 +555,19 @@
         <div class="gallery-3d-shell" id="immersive-3d-gallery" role="region" aria-label="Continuous 3D rotating project gallery">
           <div class="gallery-3d-viewport" id="gallery-3d-viewport" tabindex="0" aria-roledescription="3D rotating gallery" aria-label="Use left and right arrow keys or drag to rotate projects">
             <div class="gallery-cursor" id="gallery-cursor" aria-hidden="true">EXPLORE ↗</div>
+            <div class="gallery-at-prompt" aria-label="Quick 3D project selector">
+              <span class="gallery-at-heading">EXPLORE 3D PREVIEW</span>
+              <div class="gallery-at-list">
+                <button type="button" class="gallery-at-item is-active" data-at-index="0">-&gt; AHEADGUARD AI</button>
+                <button type="button" class="gallery-at-item" data-at-index="1">-&gt; VALTORA</button>
+                <button type="button" class="gallery-at-item" data-at-index="2">-&gt; LIFEHUB</button>
+                <button type="button" class="gallery-at-item" data-at-index="3">-&gt; TELUGUVA</button>
+                <button type="button" class="gallery-at-item" data-at-index="4">-&gt; DEVYATRA</button>
+                <button type="button" class="gallery-at-item" data-at-index="5">-&gt; LAUNCHLENS</button>
+              </div>
+            </div>
             <div class="gallery-3d-stage">
+              <canvas id="gallery-webgl-canvas" class="gallery-webgl-canvas" aria-hidden="true"></canvas>
               <div class="gallery-3d-track" id="gallery-3d-track">
 
                 <!-- 01: AheadGuard AI -->
@@ -1738,6 +1750,6 @@
   <!-- Editorial Redesign Theme & Living Environment Layer -->
   <script src="redesign.js"></script>
   <script src="environment.js?v=20261227g"></script>
-  <script src="reactbits-fx.js?v=20261228m"></script>
+  <script src="reactbits-fx.js?v=20261229a"></script>
 </body>
 </html>
