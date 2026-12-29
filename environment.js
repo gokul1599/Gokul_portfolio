@@ -26,12 +26,11 @@
   const chapters = [
     { id: 'hero', label: '00 · LIVING ENVIRONMENT', motif: 'hero' },
     { id: 'work', label: '01 · SELECTED WORK', motif: 'aheadguard' },
-    { id: 'projects', label: '02 · INTERACTIVE 3D PROJECTS', motif: 'aheadguard' },
-    { id: 'about', label: '03 · ABOUT THE BUILDER', motif: 'about' },
-    { id: 'learn', label: '04 · BUILD → LEARN → REPEAT', motif: 'learn' },
-    { id: 'ai-assistant', label: '04 · AI PORTFOLIO ASSISTANT', motif: 'learn' },
-    { id: 'studio-architecture', label: '04 · STUDIO ARCHITECTURE', motif: 'learn' },
-    { id: 'contact', label: '05 · CONNECT', motif: 'contact' }
+    { id: 'about', label: '02 · ABOUT THE BUILDER', motif: 'about' },
+    { id: 'learn', label: '03 · BUILD → LEARN → REPEAT', motif: 'learn' },
+    { id: 'ai-assistant', label: '03 · AI PORTFOLIO ASSISTANT', motif: 'learn' },
+    { id: 'studio-architecture', label: '03 · STUDIO ARCHITECTURE', motif: 'learn' },
+    { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
   ];
 
   // Continuous environment palettes synced with tokens.css custom properties

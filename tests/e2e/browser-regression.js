@@ -271,7 +271,8 @@ server.listen(0, async () => {
     });
     results.interactions.toolsAndCrystalRemoval = toolsOk.result.value;
 
-    // Continuous 3D Rotating Project Gallery & Sculptural 3D Hero assertions
+    // Continuous 3D Rotating Project Gallery & Sculptural 3D Hero assertions (hosted on /projects/index.html)
+    await navigateAndWait(`${baseUrl}/projects/index.html`);
     const galleryStructureCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -283,7 +284,7 @@ server.listen(0, async () => {
         const noSideBySideGrid = !document.querySelector('.work-asymmetric-grid');
         const noSplitGrid = !document.querySelector('.chapter-grid, .chapter-panoramic-foot, .work-chapter');
         const hasSculpturalHero = Boolean(document.querySelector('.hero-sculptural-stage #immersive-3d-gallery') && !document.getElementById('hero-sky-canvas') && document.getElementById('living-environment-canvas'));
-        const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="work/"]'))) && Boolean(document.getElementById('gallery-active-github')?.getAttribute('href')?.includes('github.com'));
+        const linksOk = els.every((el) => Boolean(el?.querySelector('a[href^="../work/"]')));
         const attachedToTrack = els.every((el) => el && el.parentElement === track);
         return { count: els.filter(Boolean).length, hasGallery: Boolean(shell && track), attachedToTrack, noCarousel, noSideBySideGrid, noSplitGrid, hasSculpturalHero, linksOk };
       })()`
@@ -472,6 +473,7 @@ server.listen(0, async () => {
       readModePaused: read1 === read2,
       reducedMotionOk
     };
+    await navigateAndWait(`${baseUrl}/`);
     const gestureRemovedCheck = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => ({

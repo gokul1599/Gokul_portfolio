@@ -1741,15 +1741,94 @@
   }
 }
 
-/* 12. ACTIVE THEORY-INSPIRED INTERACTIVE 3D PROJECTS SECTION (#projects) */
-.projects-3d-section {
-  padding: clamp(48px, 5vw, 76px) 0 !important;
+/* 12. ACTIVE THEORY-INSPIRED INTERACTIVE 3D PROJECTS PAGE (projects/index.html) */
+body.projects-standalone-page {
+  margin: 0;
+  min-height: 100vh;
+  background: #06080E;
+  color: #F8FAFC;
+  overflow-x: hidden;
 }
 
-.projects-3d-section .avi-hero-stage.hero-sculptural-stage {
-  margin-top: 20px;
+.projects-standalone-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 60px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(6, 8, 14, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.projects-back-link,
+.projects-work-link {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: #E2E8F0;
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.55);
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.projects-back-link:hover,
+.projects-work-link:hover {
+  border-color: rgba(167, 243, 208, 0.6);
+  background: rgba(15, 23, 42, 0.9);
+  color: #FFFFFF;
+}
+
+.projects-kicker {
+  font-family: var(--font-mono, "DM Mono", monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: #94A3B8;
+}
+
+.projects-standalone-main {
+  padding-top: 60px;
+  min-height: 100vh;
+}
+
+.projects-fullscreen-stage.avi-hero-stage.hero-sculptural-stage {
+  margin: 0;
   padding: 0;
-  min-height: 0;
+  min-height: calc(100vh - 60px);
+}
+
+body.projects-standalone-page #immersive-3d-gallery.is-active-theory,
+body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-viewport,
+body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
+  min-height: calc(100vh - 60px);
+  border-radius: 0;
+  border: none !important;
+}
+
+@media (max-width: 767px) {
+  .projects-standalone-header {
+    padding: 0 14px;
+  }
+
+  .projects-standalone-title {
+    display: none;
+  }
+
+  .projects-back-link,
+  .projects-work-link {
+    font-size: 0.68rem;
+    padding: 6px 11px;
+  }
 }
 
 #immersive-3d-gallery.is-active-theory {
