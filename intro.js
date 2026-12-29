@@ -88,10 +88,15 @@
     isActive: () => !finished && document.documentElement.classList.contains('intro-active')
   };
 
+  const navEntry = window.performance && window.performance.getEntriesByType
+    ? window.performance.getEntriesByType('navigation')[0]
+    : null;
+  const isReload = Boolean(navEntry && navEntry.type === 'reload');
+
   if (
     reducedMotion.matches ||
     document.documentElement.dataset.mode === 'read' ||
-    isSessionSeen() ||
+    (!isReload && isSessionSeen()) ||
     !panelLeft ||
     !panelRight
   ) {
