@@ -2691,3 +2691,158 @@ html[data-mode="read"] #immersive-3d-gallery.is-active-theory .gallery-active-de
   background: #FFFFFF !important;
   color: #111111 !important;
 }
+
+/* ============================================================================
+   11. WHOLE-PORTFOLIO POLISH (HERO MASKED REVEAL, JOURNEY RAIL, CHIPS, CARDS)
+   ============================================================================ */
+.hero-identity-name.rb-masked-ready {
+  animation: rbMaskedUp 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rbMaskedUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+.hero-stage-philosophy span {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease, letter-spacing 240ms ease;
+}
+
+.hero-stage-philosophy:hover .hero-phil-accent {
+  letter-spacing: 0.22em;
+}
+
+.selected-index a {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease;
+}
+
+.selected-index a:hover,
+.selected-index a:focus-visible {
+  transform: translate3d(0, -2px, 0);
+}
+
+.selected-index a strong span {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.selected-index a:hover strong span,
+.selected-index a:focus-visible strong span {
+  transform: translate3d(3px, -3px, 0);
+}
+
+.stack-idx-items span {
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 190ms ease,
+    background-color 190ms ease,
+    color 190ms ease,
+    box-shadow 220ms ease;
+}
+
+.stack-idx-items span.rb-chip-stagger {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.stack-idx-items span.rb-chip-stagger.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.stack-idx-items span:hover {
+  transform: translate3d(0, -2px, 0) !important;
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.08);
+}
+
+.journey-editorial-index.has-scroll-rail {
+  position: relative;
+  padding-left: 24px;
+}
+
+.journey-editorial-index.has-scroll-rail::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(17, 17, 17, 0.10);
+  border-radius: 9999px;
+}
+
+.journey-editorial-index.has-scroll-rail::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  width: 2px;
+  height: calc((100% - 24px) * var(--journey-progress, 0.25));
+  background: linear-gradient(180deg, #111111 0%, #475569 100%);
+  border-radius: 9999px;
+  transition: height 180ms ease-out;
+}
+
+.journey-editorial-index.has-scroll-rail .journey-index-row {
+  position: relative;
+}
+
+.journey-editorial-index.has-scroll-rail .journey-index-row::before {
+  content: "";
+  position: absolute;
+  left: -23px;
+  top: 1.35rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #F4F4F2;
+  border: 2px solid rgba(17, 17, 17, 0.28);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease, border-color 240ms ease;
+}
+
+.journey-editorial-index.has-scroll-rail .journey-index-row.is-milestone-active::before {
+  background: #111111;
+  border-color: #111111;
+  transform: scale(1.28);
+}
+
+.ai-prompt-chip {
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease, box-shadow 220ms ease;
+}
+
+.ai-prompt-chip:hover,
+.ai-prompt-chip:focus-visible {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.08);
+}
+
+.channel-unit {
+  position: relative;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+.channel-unit:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-identity-name.rb-masked-ready {
+    animation: none;
+  }
+
+  .stack-idx-items span.rb-chip-stagger {
+    opacity: 1;
+    transform: none;
+  }
+}

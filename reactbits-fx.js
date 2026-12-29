@@ -898,6 +898,109 @@
     }
   }
 
+  /* 11. WHOLE-PORTFOLIO POLISH (COUNT-UP KPIS, STACK CHIPS, JOURNEY RAIL, SPOTLIGHT INDEX) */
+  function initPortfolioPolish() {
+    // A. Masked Hero Heading & Count-Up KPIs
+    const heroName = document.querySelector('.hero-identity-name');
+    if (heroName && !reduced.matches) {
+      heroName.classList.add('rb-masked-ready');
+    }
+
+    const kpiVals = Array.from(document.querySelectorAll('.hero-kpi-val'));
+    if (kpiVals.length && !reduced.matches) {
+      kpiVals.forEach((el) => {
+        const raw = (el.textContent || '').trim();
+        const target = parseInt(raw, 10);
+        if (!Number.isFinite(target) || target <= 0) return;
+        const padLen = raw.length;
+        const startVal = target > 100 ? target - 6 : 0;
+        const t0 = performance.now();
+        const dur = 720;
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const cur = Math.round(startVal + (target - startVal) * eased);
+          el.textContent = String(cur).padStart(padLen, '0');
+          if (p < 1) window.requestAnimationFrame(tick);
+          else el.textContent = raw;
+        };
+        window.requestAnimationFrame(tick);
+      });
+    }
+
+    // B. Spotlight on Quick Project Index + Contact Channel Units + Extra Case Study Panels
+    const extraSpotlight = document.querySelectorAll(
+      '.selected-index a, .channel-unit, .cs-evidence-card, .cs-metric-card, .cs-insight-card'
+    );
+    extraSpotlight.forEach((el) => {
+      el.classList.add('rb-spotlight');
+      if (finePointer.matches && !reduced.matches) {
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = el.getBoundingClientRect();
+          const sx = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+          const sy = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+          el.style.setProperty('--sx', `${sx.toFixed(1)}%`);
+          el.style.setProperty('--sy', `${sy.toFixed(1)}%`);
+        }, { passive: true });
+      }
+    });
+
+    // C. Staggered Stack Chip Entrance
+    const stackRows = Array.from(document.querySelectorAll('.stack-index-row'));
+    if (stackRows.length && !reduced.matches && 'IntersectionObserver' in window) {
+      const chipIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const chips = entry.target.querySelectorAll('.stack-idx-items span');
+          chips.forEach((chip, i) => {
+            window.setTimeout(() => chip.classList.add('is-in'), Math.min(i * 32, 260));
+          });
+          chipIo.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px 80px 0px', threshold: 0.05 });
+
+      stackRows.forEach((row) => {
+        const rect = row.getBoundingClientRect();
+        const chips = row.querySelectorAll('.stack-idx-items span');
+        if (rect.top < window.innerHeight * 0.95) {
+          chips.forEach((c) => c.classList.add('rb-chip-stagger', 'is-in'));
+        } else {
+          chips.forEach((c) => c.classList.add('rb-chip-stagger'));
+          chipIo.observe(row);
+        }
+      });
+      window.addEventListener('pagehide', () => chipIo.disconnect(), { once: true });
+    }
+
+    // D. Scroll-Linked Journey Timeline Rail & Active Milestone Indicator
+    const journeyList = document.querySelector('.journey-editorial-index');
+    const journeyRows = journeyList ? Array.from(journeyList.querySelectorAll('.journey-index-row')) : [];
+    if (journeyList && journeyRows.length) {
+      journeyList.classList.add('has-scroll-rail');
+      const updateJourneyRail = () => {
+        const rect = journeyList.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const rawProg = (vh * 0.68 - rect.top) / Math.max(1, rect.height);
+        const prog = Math.max(0.08, Math.min(1, rawProg));
+        journeyList.style.setProperty('--journey-progress', prog.toFixed(3));
+
+        journeyRows.forEach((row) => {
+          const rr = row.getBoundingClientRect();
+          const mid = rr.top + rr.height * 0.4;
+          row.classList.toggle('is-milestone-active', mid <= vh * 0.72 && rr.bottom >= 60);
+        });
+      };
+      updateJourneyRail();
+      window.addEventListener('scroll', updateJourneyRail, { passive: true });
+      window.addEventListener('resize', updateJourneyRail, { passive: true });
+      window.addEventListener('pagehide', () => {
+        window.removeEventListener('scroll', updateJourneyRail);
+        window.removeEventListener('resize', updateJourneyRail);
+      }, { once: true });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initIntroTechText();
     initStarBorders();
@@ -909,5 +1012,6 @@
     initTextAndListReveals();
     initLogoLoop();
     initWorkDeck();
+    initPortfolioPolish();
   });
 })();
