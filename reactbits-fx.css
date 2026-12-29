@@ -1170,6 +1170,10 @@
 }
 
 /* 10. INTRO — React Bits Tech Text (Blueprint Guides + Interactive Vector Outline) */
+#cinematic-intro.has-3d-intro {
+  background: #090C12;
+}
+
 #cinematic-intro .intro-stage.has-tech-text {
   --tech-guide: rgba(203, 213, 225, 0.24);
   --tech-stroke: rgba(248, 250, 252, 0.92);

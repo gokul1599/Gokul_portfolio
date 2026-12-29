@@ -271,6 +271,10 @@
   };
 
   function initThreeIntro() {
+    if (!canvas3d) return;
+    overlay.classList.add('has-3d-intro');
+    threeCleanup = () => {};
+    return;
     if (!canvas3d || typeof window.THREE === 'undefined') return;
     const probe = document.createElement('canvas');
     if (!probe.getContext('webgl2') && !probe.getContext('webgl')) return;
