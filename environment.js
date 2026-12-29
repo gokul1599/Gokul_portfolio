@@ -219,6 +219,7 @@
   let dragging = false;
   let dragStartX = 0;
   let dragLastX = 0;
+  let dragLastY = 0;
   let dragDistance = 0;
 
   let hoveredPanelIdx = -1;
@@ -1472,9 +1473,7 @@
       clearHoverStates();
     }
 
-    if (!staticMode && galleryVisible && !dragging && !pausedByHover) {
-      galleryAutoAngle -= dtSec * 14;
-    }
+    // Auto-rotation disabled: gallery rotates strictly on scroll/wheel, drag, arrows, or selector click
 
     if (pausedByHover) {
       galleryManualDelta = 0;
@@ -1655,18 +1654,37 @@
       dragging = true;
       dragStartX = e.clientX;
       dragLastX = e.clientX;
+      dragLastY = e.clientY;
       dragDistance = 0;
       galleryVelocity = 0;
     });
     window.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - dragLastX;
+      const dy = e.clientY - dragLastY;
       dragLastX = e.clientX;
-      dragDistance += Math.abs(dx);
-      const deg = dx * 0.24;
+      dragLastY = e.clientY;
+      dragDistance += Math.abs(dx) + Math.abs(dy);
+      const isStandalone = document.body.classList.contains('projects-standalone-page');
+      const deg = (isStandalone ? (dx - dy * 0.65) : dx) * 0.24;
       galleryManualOffset += deg;
       galleryVelocity = deg * 0.7;
     }, { passive: true });
+    const onWheelRotate = (e) => {
+      if (reducedMotion.matches || document.documentElement.dataset.mode === 'read') return;
+      const isStandalone = document.body.classList.contains('projects-standalone-page');
+      if (!isStandalone && !galleryViewport.contains(e.target)) return;
+      if (isStandalone) e.preventDefault();
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 0.5) return;
+      manualNavLockUntil = performance.now() + 250;
+      galleryManualDelta -= clamp(delta, -140, 140) * 0.22;
+    };
+    if (document.body.classList.contains('projects-standalone-page')) {
+      window.addEventListener('wheel', onWheelRotate, { passive: false });
+    } else {
+      galleryViewport.addEventListener('wheel', onWheelRotate, { passive: true });
+    }
     window.addEventListener('pointerup', () => {
       dragging = false;
     }, { passive: true });

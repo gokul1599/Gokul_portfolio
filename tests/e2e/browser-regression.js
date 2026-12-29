@@ -303,6 +303,16 @@ server.listen(0, async () => {
       })`
     })).result.value;
     await new Promise((r) => setTimeout(r, 600));
+    const rotIdle = (await send('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `({
+        angle: document.getElementById('gallery-3d-track')?.style.getPropertyValue('--gallery-angle') || ''
+      })`
+    })).result.value;
+    await send('Runtime.evaluate', {
+      expression: `window.dispatchEvent(new WheelEvent('wheel', { deltaY: 220, bubbles: true, cancelable: true }));`
+    });
+    await new Promise((r) => setTimeout(r, 450));
     const rotEnd = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `({
@@ -442,6 +452,7 @@ server.listen(0, async () => {
 
     const rotationOk =
       Boolean(rotStart.angle) &&
+      rotStart.angle === rotIdle.angle &&
       Boolean(rotEnd.angle) &&
       rotStart.angle !== rotEnd.angle &&
       offscreen1 === offscreen2 &&
