@@ -651,7 +651,7 @@
 }
 
 @media (min-width: 768px) {
-  .hero-hl-link {
+  .hero-headline .ed-u {
     white-space: nowrap;
   }
 }
