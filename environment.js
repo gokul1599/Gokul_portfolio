@@ -1475,10 +1475,7 @@
 
     // Auto-rotation disabled: gallery rotates strictly on scroll/wheel, drag, arrows, or selector click
 
-    if (pausedByHover) {
-      galleryManualDelta = 0;
-      galleryVelocity = 0;
-    } else if (Math.abs(galleryManualDelta) > 0.05) {
+    if (Math.abs(galleryManualDelta) > 0.05) {
       const deltaBlend = staticMode ? 1 : 1 - Math.pow(1 - 0.14, clamp(dtSec * 60, 1, 8));
       const step = galleryManualDelta * deltaBlend;
       galleryManualOffset += step;
@@ -1678,7 +1675,8 @@
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (Math.abs(delta) < 0.5) return;
       manualNavLockUntil = performance.now() + 250;
-      galleryManualDelta -= clamp(delta, -140, 140) * 0.22;
+      clearHoverStates();
+      galleryManualDelta -= clamp(delta, -240, 240) * 0.28;
     };
     if (document.body.classList.contains('projects-standalone-page')) {
       window.addEventListener('wheel', onWheelRotate, { passive: false });
