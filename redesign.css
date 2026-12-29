@@ -413,11 +413,12 @@ button:focus-visible {
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
+  width: 100% !important;
   margin: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   z-index: 120 !important;
-  background: rgba(243, 243, 241, 0.9) !important;
+  background: rgba(243, 243, 241, 0.96) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   border-bottom: 1px solid var(--border-hairline) !important;
@@ -1054,8 +1055,8 @@ button:focus-visible {
   border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
   display: grid;
-  grid-template-columns: 1.3fr repeat(5, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1.35fr repeat(6, minmax(0, 1fr));
+  gap: 14px;
   align-items: center;
 }
 
@@ -1679,7 +1680,7 @@ input:focus-visible {
 }
 
 .learn-journey-block {
-  margin-top: 72px;
+  margin-top: 52px;
 }
 
 .journey-editorial-index {

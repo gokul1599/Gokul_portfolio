@@ -41,7 +41,11 @@
     }
 
     function syncActive() {
-      const target = hoveredLink || navList.querySelector('.nav-link.active') || links[0];
+      const target = hoveredLink || navList.querySelector('.nav-link.active');
+      if (!target) {
+        pill.classList.remove('is-ready');
+        return;
+      }
       moveTo(target);
     }
 
@@ -218,7 +222,7 @@
           io.unobserve(entry.target);
         });
       },
-      { rootMargin: '0px 0px -40px 0px', threshold: 0.08 }
+      { rootMargin: '0px 0px 120px 0px', threshold: 0.01 }
     );
 
     revealTargets.forEach((el, idx) => {

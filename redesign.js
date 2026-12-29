@@ -551,7 +551,7 @@
 
   function initActiveNavTracking() {
     const navLinks = Array.from(document.querySelectorAll('.nav-desktop .nav-link[href^="#"]'));
-    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+    if (!navLinks.length) return;
 
     const sections = navLinks
       .map((link) => {
@@ -562,7 +562,10 @@
       .filter(Boolean);
     if (!sections.length) return;
 
+    let lastActiveId = null;
     const setActive = (activeId) => {
+      if (activeId === lastActiveId) return;
+      lastActiveId = activeId;
       sections.forEach(({ id, link }) => {
         const isActive = id === activeId;
         link.classList.toggle('active', isActive);
@@ -571,20 +574,22 @@
       });
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length) {
-          setActive(visible[0].target.id);
+    const updateActiveFromScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const marker = scrollY + 180;
+      let activeId = null;
+      for (let i = 0; i < sections.length; i++) {
+        const top = sections[i].el.getBoundingClientRect().top + scrollY;
+        if (marker >= top) {
+          activeId = sections[i].id;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
+      }
+      setActive(activeId);
+    };
 
-    sections.forEach(({ el }) => observer.observe(el));
-    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+    window.addEventListener('scroll', updateActiveFromScroll, { passive: true });
+    window.addEventListener('resize', updateActiveFromScroll, { passive: true });
+    updateActiveFromScroll();
   }
 
   function initAiDiscovery() {

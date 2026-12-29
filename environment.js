@@ -1330,9 +1330,12 @@
     }
 
     if (chapterPill && chapterText) {
+      const nearFooter =
+        smoothScrollY + window.innerHeight >= document.documentElement.scrollHeight - 240;
       const showPill =
         smoothScrollY > 240 &&
         best.motif !== 'contact' &&
+        !nearFooter &&
         !reducedMotion.matches &&
         document.documentElement.dataset.mode !== 'read';
       chapterPill.classList.toggle('is-visible', showPill);

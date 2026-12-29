@@ -156,25 +156,7 @@
       }
     }
 
-    // Active Section Tracking
-    let foundSection = "hero";
-    sections.forEach((sec) => {
-      const top = sec.offsetTop - 180;
-      const height = sec.offsetHeight;
-      if (scrollTop >= top && scrollTop < top + height) {
-        foundSection = sec.getAttribute("id") || "hero";
-      }
-    });
-
-    if (foundSection !== currentSectionId) {
-      currentSectionId = foundSection;
-      navLinks.forEach((link) => {
-        const active = link.getAttribute("data-nav") === currentSectionId;
-        link.classList.toggle("active", active);
-        if (active) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    }
+    // Active Section Tracking delegated to redesign.js (single source of truth)
 
     // Project Navigator Dock Visibility (Visible exclusively within Work section)
     const workSection = $("#work");

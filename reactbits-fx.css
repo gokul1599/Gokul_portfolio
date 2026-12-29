@@ -61,6 +61,10 @@
   color: var(--rb-accent);
 }
 
+.nav-desktop .nav-link::after {
+  display: none !important;
+}
+
 .nav-desktop .nav-link:focus-visible {
   outline: 2px solid var(--rb-accent);
   outline-offset: 4px;
@@ -606,7 +610,7 @@
   margin: 0 auto;
   border-radius: 16px;
   overflow: hidden;
-  background: #12151B;
+  background: #12151B !important;
   border: 1px solid rgba(255, 255, 255, 0.20);
   box-shadow: 0 22px 48px rgba(17, 17, 17, 0.26);
   transform-style: preserve-3d;
@@ -615,6 +619,43 @@
               filter 320ms ease,
               box-shadow 320ms ease;
   will-change: transform, opacity;
+}
+
+.ig-projects-reel.is-deck .ig-media-tile {
+  background: #12151B !important;
+  opacity: 1 !important;
+}
+
+#work:has(.ig-projects-reel.is-deck) .gallery-active-info {
+  display: none !important;
+}
+
+.back-to-top-btn {
+  background: #111111 !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+}
+
+.back-to-top-btn:hover {
+  background: #1F2937 !important;
+  color: #A7F3D0 !important;
+  border-color: rgba(167, 243, 208, 0.45) !important;
+}
+
+.gallery-panel-scrim {
+  background: linear-gradient(180deg, rgba(12, 16, 15, 0.0) 48%, rgba(12, 16, 15, 0.88) 84%, rgba(12, 16, 15, 0.96) 100%) !important;
+}
+
+.gallery-panel-meta {
+  left: 16px !important;
+  right: 16px !important;
+  bottom: 12px !important;
+  gap: 2px !important;
+}
+
+.gallery-panel-name {
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem) !important;
 }
 
 .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-0 {
