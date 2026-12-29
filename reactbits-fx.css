@@ -1745,7 +1745,7 @@
 body.projects-standalone-page {
   margin: 0;
   min-height: 100vh;
-  background: #06080E;
+  background: #06080E !important;
   color: #F8FAFC;
   overflow-x: hidden;
 }
@@ -1804,12 +1804,17 @@ body.projects-standalone-page::before {
 .projects-standalone-main {
   padding-top: 60px;
   min-height: 100vh;
+  background: #06080E !important;
 }
 
 .projects-fullscreen-stage.avi-hero-stage.hero-sculptural-stage {
   margin: 0;
   padding: 0;
   min-height: calc(100vh - 60px);
+  background: #06080E !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 body.projects-standalone-page #immersive-3d-gallery.is-active-theory,
