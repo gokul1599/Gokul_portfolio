@@ -178,3 +178,21 @@ test('existing terminal commands (help, projects, skills, education) continue to
   await runCommand('education');
   assert.ok(termBody.children[termBody.children.length - 1].innerHTML.includes('BITS Pilani'));
 });
+
+test('natural language questions and follow-up aspect queries (problem statement, solution) explain cleanly', async () => {
+  const { termBody, runCommand } = createTerminalSandbox(async () => ({ ok: false }));
+
+  await runCommand('what is the problem statement');
+  const allProblems = termBody.children[termBody.children.length - 1].innerHTML;
+  assert.ok(allProblems.includes('Problem Statements Across All 6 Projects'));
+  assert.ok(allProblems.includes('LaunchLens'));
+
+  await runCommand('explain LaunchLens');
+  const launchOut = termBody.children[termBody.children.length - 1].innerHTML;
+  assert.ok(launchOut.includes('LaunchLens'));
+  assert.ok(launchOut.includes('Problem:'));
+
+  await runCommand('what is the problem statement');
+  const followUpProblem = termBody.children[termBody.children.length - 1].innerHTML;
+  assert.ok(followUpProblem.includes('LaunchLens — Problem Statement'));
+});

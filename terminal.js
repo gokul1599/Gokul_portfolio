@@ -173,6 +173,7 @@
   let commandHistory = [];
   let historyIndex = -1;
   let aiHistory = [];
+  let lastProjectSlug = null;
   let isAiPending = false;
   let isOpen = false;
   let lastActiveElement = null;
@@ -501,6 +502,7 @@
         const slug = args.toLowerCase();
         const project = PORTFOLIO_DATA.projects.find((p) => p.slug === slug || p.id === slug);
         if (project) {
+          lastProjectSlug = project.slug;
           resultHtml = `
             <div class="term-cmd-result">
               <strong class="term-highlight">${project.title}</strong><br>
@@ -647,6 +649,7 @@
 
       case 'forget': {
         aiHistory = [];
+        lastProjectSlug = null;
         resultHtml = `<div class="term-cmd-result"><span class="term-highlight">Conversation context cleared.</span> Starting fresh.</div>`;
         break;
       }
@@ -662,7 +665,7 @@
           Boolean(directProject) ||
           raw.includes(' ') ||
           raw.includes('?') ||
-          /^(explain|describe|who|what|how|why|which|where|tell|show|summarize)\b/i.test(raw);
+          /^(explain|describe|who|what|how|why|which|where|tell|show|summarize|problem|solution|stack|architecture|overview|compare)\b/i.test(raw);
         if (looksLikeQuestion) {
           handleAskCommand(raw, raw);
           return;
@@ -841,6 +844,78 @@
     `;
   }
 
+  function detectProjectFromQuery(q) {
+    const bySlug = (slug) => PORTFOLIO_DATA.projects.find((p) => p.slug === slug);
+    if (q.includes('aheadguard') || q.includes('ahead guard') || q.includes('trust') || q.includes('recruitment') || q.includes('scam') || q.includes('fraud') || q.includes('phishing') || /\bproject\s*1\b/.test(q)) {
+      return bySlug('aheadguard');
+    }
+    if (q.includes('valtora') || q.includes('venture') || q.includes('startup') || q.includes('market') || q.includes('tam') || q.includes('strategy') || q.includes('co-founder') || q.includes('cofounder') || /\bproject\s*2\b/.test(q)) {
+      return bySlug('valtora');
+    }
+    if (q.includes('lifehub') || q.includes('life hub') || q.includes('productivity') || q.includes('habit') || q.includes('offline') || q.includes('indexeddb') || q.includes('timer') || /\bproject\s*3\b/.test(q)) {
+      return bySlug('lifehub');
+    }
+    if (q.includes('teluguva') || q.includes('telugu') || q.includes('ocr') || q.includes('tesseract') || q.includes('translat') || q.includes('voice') || q.includes('linguistic') || /\bproject\s*4\b/.test(q)) {
+      return bySlug('teluguva');
+    }
+    if (q.includes('devyatra') || q.includes('templeora') || q.includes('temple') || q.includes('heritage') || q.includes('pilgrimage') || q.includes('maplibre') || q.includes('sanctuary') || /\bproject\s*5\b/.test(q)) {
+      return bySlug('devyatra');
+    }
+    if (q.includes('launchlens') || q.includes('launch lens') || q.includes('audit') || q.includes('lighthouse') || q.includes('playwright') || q.includes('seo') || q.includes('web quality') || q.includes('broken link') || /\bproject\s*6\b/.test(q)) {
+      return bySlug('launchlens');
+    }
+    return null;
+  }
+
+  function detectAspectFromQuery(q) {
+    if (q.includes('problem') || q.includes('challenge') || q.includes('pain point') || q.includes('why build') || q.includes('why was') || q.includes('issue')) {
+      return 'problem';
+    }
+    if (q.includes('solution') || q.includes('approach') || q.includes('what does it do')) {
+      return 'solution';
+    }
+    if (q.includes('help') || q.includes('impact') || q.includes('benefit') || q.includes('value') || q.includes('outcome') || q.includes('who is it for')) {
+      return 'helps';
+    }
+    if (q.includes('stack') || q.includes('tech') || q.includes('framework') || q.includes('database') || q.includes('backend') || q.includes('frontend')) {
+      return 'stack';
+    }
+    if (q.includes('architecture') || q.includes('how does it work') || q.includes('how it works') || q.includes('feature') || q.includes('capabilit') || q.includes('highlight')) {
+      return 'architecture';
+    }
+    if (q.includes('link') || q.includes('url') || q.includes('demo') || q.includes('live') || q.includes('github') || q.includes('repo') || q.includes('case study')) {
+      return 'links';
+    }
+    return null;
+  }
+
+  function formatProjectAspect(project, aspect) {
+    const labels = {
+      problem: 'Problem Statement',
+      solution: 'Solution',
+      helps: 'How It Helps',
+      stack: 'Tech Stack',
+      architecture: 'Architecture & Key Capabilities',
+      links: 'Live Demo, Source & Case Study'
+    };
+    const bodyMap = {
+      problem: project.problem,
+      solution: project.solution,
+      helps: project.helps,
+      stack: project.stack,
+      architecture: `${project.solution} Key capabilities: ${project.highlights}`,
+      links: `Live Demo: <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="term-url">${project.url} ↗</a> · Source: <a href="${project.github}" target="_blank" rel="noopener noreferrer" class="term-url">${project.github} ↗</a> · Case Study: <a href="${project.caseStudy}" class="term-url">${project.caseStudy} ↗</a>`
+    };
+    return `
+      <div class="term-cmd-result">
+        <strong class="term-highlight">${project.name} — ${labels[aspect]}:</strong><br><br>
+        ${bodyMap[aspect]}<br><br>
+        <span class="term-dim">Related:</span> <a href="${project.caseStudy}" class="term-url">Case Study ↗</a> · <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="term-url">Live Demo ↗</a><br>
+        <em>Follow up with "solution", "how does it help?", "tech stack", or "architecture".</em>
+      </div>
+    `;
+  }
+
   // Grounded AI Query Resolver (Zero Hallucinations)
   function handleGroundedQuery(query) {
     if (!query || !query.trim()) {
@@ -848,40 +923,44 @@
     }
 
     const q = query.toLowerCase().trim();
-    const bySlug = (slug) => PORTFOLIO_DATA.projects.find((p) => p.slug === slug);
+    const explicitProject = detectProjectFromQuery(q);
+    const aspect = detectAspectFromQuery(q);
 
-    // 1. AheadGuard AI
-    if (q.includes('aheadguard') || q.includes('ahead guard') || q.includes('trust') || q.includes('recruitment') || q.includes('scam') || q.includes('fraud') || q.includes('phishing')) {
-      return formatProjectExplanation(bySlug('aheadguard'));
+    if (explicitProject) {
+      lastProjectSlug = explicitProject.slug;
+      return aspect ? formatProjectAspect(explicitProject, aspect) : formatProjectExplanation(explicitProject);
     }
 
-    // 2. VALTORA
-    if (q.includes('valtora') || q.includes('venture') || q.includes('startup') || q.includes('market') || q.includes('tam') || q.includes('strategy') || q.includes('co-founder') || q.includes('cofounder')) {
-      return formatProjectExplanation(bySlug('valtora'));
+    // Follow-up aspect question about the most recently discussed project
+    if (aspect && lastProjectSlug) {
+      const ctxProject = PORTFOLIO_DATA.projects.find((p) => p.slug === lastProjectSlug);
+      if (ctxProject) {
+        return formatProjectAspect(ctxProject, aspect);
+      }
     }
 
-    // 3. LifeHub
-    if (q.includes('lifehub') || q.includes('life hub') || q.includes('productivity') || q.includes('habit') || q.includes('offline') || q.includes('indexeddb') || q.includes('timer')) {
-      return formatProjectExplanation(bySlug('lifehub'));
-    }
-
-    // 4. Teluguva
-    if (q.includes('teluguva') || q.includes('telugu') || q.includes('ocr') || q.includes('tesseract') || q.includes('translat') || q.includes('voice') || q.includes('linguistic')) {
-      return formatProjectExplanation(bySlug('teluguva'));
-    }
-
-    // 5. DevYatra / Templeora
-    if (q.includes('devyatra') || q.includes('templeora') || q.includes('temple') || q.includes('heritage') || q.includes('pilgrimage') || q.includes('maplibre') || q.includes('sanctuary')) {
-      return formatProjectExplanation(bySlug('devyatra'));
-    }
-
-    // 6. LaunchLens
-    if (q.includes('launchlens') || q.includes('launch lens') || q.includes('audit') || q.includes('lighthouse') || q.includes('playwright') || q.includes('seo') || q.includes('web quality') || q.includes('broken link')) {
-      return formatProjectExplanation(bySlug('launchlens'));
+    // Aspect question across all 6 projects when no specific project is in context yet
+    if (aspect && ['problem', 'solution', 'helps'].includes(aspect)) {
+      const headingMap = {
+        problem: 'Problem Statements Across All 6 Projects',
+        solution: 'Solutions Across All 6 Projects',
+        helps: 'How Each of the 6 Projects Helps'
+      };
+      return `
+        <div class="term-cmd-result">
+          <strong class="term-highlight">${headingMap[aspect]}:</strong><br><br>
+          ${PORTFOLIO_DATA.projects.map((p, idx) => `
+            <div>
+              <strong>0${idx + 1}. ${p.name}:</strong> ${p[aspect]} <a href="${p.caseStudy}" class="term-url">Case Study ↗</a>
+            </div>
+          `).join('<br>')}
+          <br><em>Ask about a specific project (e.g. "explain LaunchLens" or "AheadGuard problem statement") for a deeper breakdown.</em>
+        </div>
+      `;
     }
 
     // All Projects / AI Work Overview
-    if (q.includes('project') || q.includes('built') || q.includes('build') || q.includes('product') || q.includes('work') || q.includes('ai ')) {
+    if (q.includes('project') || q.includes('built') || q.includes('build') || q.includes('product') || q.includes('work') || q.includes('ai ') || q.includes('compare') || q.includes('summar')) {
       return `
         <div class="term-cmd-result">
           <strong class="term-highlight">All 6 Shipped Products by Gokul Karpurapu:</strong><br><br>
@@ -892,13 +971,13 @@
               <span class="term-dim">Stack: ${p.stack}</span> · <a href="${p.caseStudy}" class="term-url">Case Study ↗</a> · <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="term-url">Live ↗</a>
             </div>
           `).join('<br>')}
-          <br><em>Ask about any project by name (e.g. "explain LaunchLens" or "how does AheadGuard AI work?") for its full problem, solution, stack, and links.</em>
+          <br><em>Ask about any project by name (e.g. "explain LaunchLens" or "what is the problem statement?") for its full breakdown.</em>
         </div>
       `;
     }
 
     // Stack / Technologies
-    if (q.includes('stack') || q.includes('tech') || q.includes('skill') || q.includes('language') || q.includes('framework') || q.includes('database') || q.includes('tool')) {
+    if (aspect === 'stack' || q.includes('skill') || q.includes('language') || q.includes('tool')) {
       return `
         <div class="term-cmd-result">
           <strong class="term-highlight">Gokul's Technical Stack:</strong><br><br>
@@ -922,19 +1001,8 @@
       `;
     }
 
-    // Portfolio Motion, Intro & Interactive Engineering
-    if (q.includes('three.js') || q.includes('webgl') || q.includes('3d') || q.includes('graphics') || q.includes('shader') || q.includes('motion') || q.includes('intro') || q.includes('carousel')) {
-      return `
-        <div class="term-cmd-result">
-          <strong class="term-highlight">Portfolio Motion &amp; Interactive Architecture:</strong><br>
-          Gokul's portfolio opens with a GSAP 3D Architectural Portal reveal, backed by a Three.js embossed technology relief shader, an interactive 3D project preview stage, and a 3D Card Swap showcase for all 6 products.<br>
-          • Try terminal command: <span class="term-highlight">mode read</span> or <span class="term-highlight">mode experience</span>
-        </div>
-      `;
-    }
-
-    // Hire / Internship / Roles / About
-    if (q.includes('hire') || q.includes('intern') || q.includes('job') || q.includes('work with') || q.includes('available') || q.includes('contact') || q.includes('email')) {
+    // Hire / Internship / Roles
+    if (q.includes('hire') || q.includes('intern') || q.includes('job') || q.includes('work with') || q.includes('available') || q.includes('contact') || q.includes('email') || q.includes('resume')) {
       return `
         <div class="term-cmd-result">
           <strong class="term-highlight">Availability &amp; Contact:</strong><br>
@@ -946,12 +1014,24 @@
       `;
     }
 
+    // About Gokul / Philosophy / Journey
+    if (q.includes('who is') || q.includes('about') || q.includes('gokul') || q.includes('philosophy') || q.includes('journey')) {
+      return `
+        <div class="term-cmd-result">
+          <strong class="term-highlight">About ${PORTFOLIO_DATA.name} (${PORTFOLIO_DATA.role}):</strong><br><br>
+          ${PORTFOLIO_DATA.tagline} Gokul is a computer science student at <strong>BITS Pilani</strong> and <strong>Scaler School of Technology</strong> focused on AI, software engineering, and real-world product development.<br>
+          • <strong>Philosophy:</strong> ${PORTFOLIO_DATA.philosophy} (${PORTFOLIO_DATA.doctrine})<br>
+          • <strong>Shipped Work:</strong> 6 live products across digital trust, venture strategy, productivity, language accessibility, geospatial heritage, and web quality.
+        </div>
+      `;
+    }
+
     // General Fallback
     return `
       <div class="term-cmd-result">
         <span class="term-highlight">Portfolio Knowledge Assistant:</span><br>
-        Ask me about any of Gokul's 6 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>, <strong>LaunchLens</strong>), his tech stack, or his education at BITS Pilani &amp; Scaler.<br><br>
-        <em>Examples: "Explain LaunchLens", "How does AheadGuard AI work?", "What stack does Gokul use?", or "Where did Gokul study?"</em>
+        Ask me about any of Gokul's 6 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>, <strong>LaunchLens</strong>), their problem statements, solutions, tech stack, or education.<br><br>
+        <em>Examples: "Explain LaunchLens", "What is the problem statement?", "What stack does Gokul use?", or "Who is Gokul?"</em>
       </div>
     `;
   }
