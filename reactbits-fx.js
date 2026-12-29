@@ -555,6 +555,7 @@
     shell.classList.add('is-active-theory');
 
     const atButtons = Array.from(shell.querySelectorAll('.gallery-at-item'));
+    const railDots = Array.from(shell.querySelectorAll('.at-rail-dot'));
     const panels = Array.from(shell.querySelectorAll('.gallery-3d-panel'));
     const hudEl = document.getElementById('projects-at-hud');
     const hudIndex = document.getElementById('at-hud-index');
@@ -636,6 +637,12 @@
       atButtons.forEach((btn, idx) => {
         btn.classList.toggle('is-active', idx === activeIdx);
       });
+      railDots.forEach((dot, idx) => {
+        const isCurrent = idx === activeIdx;
+        dot.classList.toggle('is-active', isCurrent);
+        if (isCurrent) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
       const meta = PROJECTS_META[activeIdx];
       if (meta) {
         shell.dataset.activeProject = meta.slug;
@@ -677,6 +684,28 @@
       });
     });
 
+    railDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = Number(dot.dataset.railIndex || 0);
+        if (typeof window.gokulGalleryStepTo === 'function') {
+          window.gokulGalleryStepTo(idx);
+        }
+      });
+    });
+
+    const onGalleryKeyDown = (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = Number(e.key) - 1;
+        if (typeof window.gokulGalleryStepTo === 'function') window.gokulGalleryStepTo(idx);
+      }
+    };
+    if (document.body.classList.contains('projects-standalone-page')) {
+      window.addEventListener('keydown', onGalleryKeyDown);
+      window.addEventListener('pagehide', () => window.removeEventListener('keydown', onGalleryKeyDown), { once: true });
+    }
+
     if (panels.length && 'MutationObserver' in window) {
       const panelObserver = new MutationObserver(syncAtButtons);
       panels.forEach((p) => panelObserver.observe(p, { attributes: true, attributeFilter: ['class'] }));
@@ -686,19 +715,16 @@
 
     // Kinetic monospace glyph-scramble + RGB chromatic split on card titles when scrolling
     let lastAngleStr = track ? track.style.getPropertyValue('--gallery-angle') : '';
-    let scrambleRaf = 0;
+    const scrambleMap = new WeakMap();
     const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/[]';
-    const triggerKineticScramble = () => {
-      if (reduced.matches) return;
-      const activePanel = shell.querySelector('.gallery-3d-panel.is-active');
-      const nameEl = activePanel ? activePanel.querySelector('.gallery-panel-name') : null;
+    const scrambleNameEl = (nameEl, dur) => {
       if (!nameEl) return;
       const orig = nameEl.dataset.origText || nameEl.textContent || '';
       nameEl.dataset.origText = orig;
       nameEl.classList.add('is-kinetic-scramble');
-      if (scrambleRaf) window.cancelAnimationFrame(scrambleRaf);
+      const prevRaf = scrambleMap.get(nameEl);
+      if (prevRaf) window.cancelAnimationFrame(prevRaf);
       const t0 = performance.now();
-      const dur = 280;
       const step = (now) => {
         const p = Math.min(1, (now - t0) / dur);
         const locked = Math.floor(p * orig.length);
@@ -710,14 +736,27 @@
         }
         nameEl.textContent = out;
         if (p < 1) {
-          scrambleRaf = window.requestAnimationFrame(step);
+          scrambleMap.set(nameEl, window.requestAnimationFrame(step));
         } else {
           nameEl.textContent = orig;
           nameEl.classList.remove('is-kinetic-scramble');
-          scrambleRaf = 0;
+          scrambleMap.delete(nameEl);
         }
       };
-      scrambleRaf = window.requestAnimationFrame(step);
+      scrambleMap.set(nameEl, window.requestAnimationFrame(step));
+    };
+
+    const triggerKineticScramble = () => {
+      if (reduced.matches) return;
+      const activeIdx = panels.findIndex((p) => p.classList.contains('is-active'));
+      if (activeIdx < 0) return;
+      const prevIdx = (activeIdx - 1 + panels.length) % panels.length;
+      const nextIdx = (activeIdx + 1) % panels.length;
+      [activeIdx, prevIdx, nextIdx].forEach((idx, order) => {
+        const panel = panels[idx];
+        const nameEl = panel ? panel.querySelector('.gallery-panel-name') : null;
+        if (nameEl) scrambleNameEl(nameEl, order === 0 ? 280 : 210);
+      });
     };
 
     if (track && 'MutationObserver' in window && !reduced.matches) {
@@ -818,6 +857,8 @@
       window.addEventListener('resize', resizeCanvas, { passive: true });
 
       let rafId = 0;
+      let prevAngleDeg = parseFloat(track ? track.style.getPropertyValue('--gallery-angle') : '0') || 0;
+      let swirlBoost = 0;
       const startTime = performance.now();
       const renderFrame = (now) => {
         rafId = window.requestAnimationFrame(renderFrame);
@@ -827,10 +868,19 @@
         curY += (ptrY - curY) * 0.06;
 
         const angleDeg = parseFloat(track ? track.style.getPropertyValue('--gallery-angle') : '0') || 0;
+        const angleDelta = Math.abs(angleDeg - prevAngleDeg);
+        prevAngleDeg = angleDeg;
+        swirlBoost = Math.min(1.8, swirlBoost * 0.91 + angleDelta * 0.065);
         const angleRad = (angleDeg * Math.PI) / 180;
 
+        const targetFov = 42 - Math.min(3.5, swirlBoost * 1.9);
+        if (Math.abs(camera.fov - targetFov) > 0.02) {
+          camera.fov += (targetFov - camera.fov) * 0.12;
+          camera.updateProjectionMatrix();
+        }
+
         particles.rotation.y = angleRad * 0.35 + curX * 0.16 + t * 0.03;
-        particles.rotation.x = -curY * 0.08;
+        particles.rotation.x = -curY * 0.08 + swirlBoost * 0.025;
         particles.position.y = Math.sin(t * 0.45) * 0.18;
         renderer.render(scene, camera);
       };

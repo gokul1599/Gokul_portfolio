@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../redesign.css">
   <link rel="stylesheet" href="../environment.css">
-  <link rel="stylesheet" href="../reactbits-fx.css?v=20261229aj">
+  <link rel="stylesheet" href="../reactbits-fx.css?v=20261229ak">
 </head>
 <body class="theme-editorial projects-standalone-page">
   <canvas id="living-environment-canvas" aria-hidden="true"></canvas>
@@ -32,6 +32,15 @@
       <div class="gallery-3d-shell" id="immersive-3d-gallery" role="region" aria-label="Continuous 3D rotating project gallery">
         <div class="gallery-3d-viewport" id="gallery-3d-viewport" tabindex="0" aria-roledescription="3D rotating gallery" aria-label="Use left and right arrow keys or drag to rotate projects">
           <div class="gallery-cursor" id="gallery-cursor" aria-hidden="true">EXPLORE ↗</div>
+
+          <nav class="projects-at-rail" id="projects-at-rail" aria-label="Jump to project">
+            <button type="button" class="at-rail-dot is-active" data-rail-index="0" aria-label="Project 1: AheadGuard AI" aria-current="true">01</button>
+            <button type="button" class="at-rail-dot" data-rail-index="1" aria-label="Project 2: VALTORA">02</button>
+            <button type="button" class="at-rail-dot" data-rail-index="2" aria-label="Project 3: LifeHub">03</button>
+            <button type="button" class="at-rail-dot" data-rail-index="3" aria-label="Project 4: Teluguva">04</button>
+            <button type="button" class="at-rail-dot" data-rail-index="4" aria-label="Project 5: DevYatra / Templeora">05</button>
+            <button type="button" class="at-rail-dot" data-rail-index="5" aria-label="Project 6: LaunchLens">06</button>
+          </nav>
 
           <aside class="projects-at-hud" id="projects-at-hud" aria-live="polite" aria-label="Active 3D project details">
             <div class="at-hud-meta">
@@ -154,7 +163,7 @@
   </main>
 
   <script src="../vendor/three.min.js"></script>
-  <script src="../environment.js?v=20261229aj"></script>
-  <script src="../reactbits-fx.js?v=20261229aj"></script>
+  <script src="../environment.js?v=20261229ak"></script>
+  <script src="../reactbits-fx.js?v=20261229ak"></script>
 </body>
 </html>
