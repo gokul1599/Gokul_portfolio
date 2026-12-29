@@ -1350,12 +1350,48 @@
 .pk-br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
 .portal-kinetic-bar {
+  position: relative;
   display: block;
-  width: min(220px, 52vw);
+  width: min(240px, 54vw);
   height: 1.5px;
-  margin-top: 2px;
-  background: linear-gradient(90deg, transparent, rgba(248, 250, 252, 0.72), rgba(167, 243, 208, 0.85), transparent);
-  transform-origin: left center;
+  margin-top: 4px;
+  background: linear-gradient(90deg, transparent, rgba(248, 250, 252, 0.78), rgba(167, 243, 208, 0.9), rgba(248, 250, 252, 0.78), transparent);
+  transform-origin: center center;
+}
+
+.portal-kinetic-bar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #A7F3D0;
+  box-shadow: 0 0 12px rgba(167, 243, 208, 0.85);
+}
+
+.portal-anamorphic-sweep {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center center;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(248, 250, 252, 0.08) 25%,
+    rgba(167, 243, 208, 0.55) 50%,
+    rgba(248, 250, 252, 0.08) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 28px 4px rgba(167, 243, 208, 0.14);
 }
 
 .portal-line-mask {
@@ -1417,15 +1453,18 @@
 }
 
 .portal-shiny-active .rb-split-char {
-  animation: rb-portal-shine 1.5s ease-in-out 1;
+  animation: rb-portal-shine 1.6s ease-in-out 1;
+  animation-delay: calc(var(--char-idx, 0) * 28ms);
 }
 
 @keyframes rb-portal-shine {
   0%, 100% {
+    color: #F8FAFC;
     text-shadow: 0 0 0 transparent;
   }
-  50% {
-    text-shadow: 0 0 22px rgba(248, 250, 252, 0.36), 0 0 8px rgba(167, 243, 208, 0.22);
+  45% {
+    color: #FFFFFF;
+    text-shadow: 0 0 24px rgba(248, 250, 252, 0.45), 0 0 10px rgba(167, 243, 208, 0.34);
   }
 }
 
