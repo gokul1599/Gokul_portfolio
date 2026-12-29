@@ -1750,7 +1750,8 @@ body.projects-standalone-page {
   overflow-x: hidden;
 }
 
-body.projects-standalone-page #living-environment-canvas {
+body.projects-standalone-page #living-environment-canvas,
+body.projects-standalone-page::before {
   display: none !important;
 }
 
