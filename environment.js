@@ -25,12 +25,13 @@
 
   const chapters = [
     { id: 'hero', label: '00 · LIVING ENVIRONMENT', motif: 'hero' },
-    { id: 'work', label: '01 · 3D PROJECT GALLERY', motif: 'aheadguard' },
-    { id: 'about', label: '02 · ABOUT THE BUILDER', motif: 'about' },
-    { id: 'learn', label: '03 · BUILD → LEARN → REPEAT', motif: 'learn' },
-    { id: 'ai-assistant', label: '03 · AI PORTFOLIO ASSISTANT', motif: 'learn' },
-    { id: 'studio-architecture', label: '03 · STUDIO ARCHITECTURE', motif: 'learn' },
-    { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
+    { id: 'work', label: '01 · SELECTED WORK', motif: 'aheadguard' },
+    { id: 'projects', label: '02 · INTERACTIVE 3D PROJECTS', motif: 'aheadguard' },
+    { id: 'about', label: '03 · ABOUT THE BUILDER', motif: 'about' },
+    { id: 'learn', label: '04 · BUILD → LEARN → REPEAT', motif: 'learn' },
+    { id: 'ai-assistant', label: '04 · AI PORTFOLIO ASSISTANT', motif: 'learn' },
+    { id: 'studio-architecture', label: '04 · STUDIO ARCHITECTURE', motif: 'learn' },
+    { id: 'contact', label: '05 · CONNECT', motif: 'contact' }
   ];
 
   // Continuous environment palettes synced with tokens.css custom properties
@@ -1593,10 +1594,7 @@
       envCursor.style.transform = `translate3d(${envCursorX.toFixed(1)}px, ${envCursorY.toFixed(1)}px, 0)`;
     }
 
-    if (heroStage && !mobile && !reducedMotion.matches && document.documentElement.dataset.mode !== 'read') {
-      const heroShift = clamp(smoothScrollY * 0.07, 0, 32);
-      heroStage.style.transform = `translate3d(0, ${heroShift.toFixed(1)}px, 0)`;
-    } else if (heroStage) {
+    if (heroStage) {
       heroStage.style.transform = '';
     }
 

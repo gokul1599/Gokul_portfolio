@@ -1741,10 +1741,20 @@
   }
 }
 
-/* 12. ACTIVE THEORY-INSPIRED INTERACTIVE 3D PREVIEW STAGE */
+/* 12. ACTIVE THEORY-INSPIRED INTERACTIVE 3D PROJECTS SECTION (#projects) */
+.projects-3d-section {
+  padding: clamp(48px, 5vw, 76px) 0 !important;
+}
+
+.projects-3d-section .avi-hero-stage.hero-sculptural-stage {
+  margin-top: 20px;
+  padding: 0;
+  min-height: 0;
+}
+
 #immersive-3d-gallery.is-active-theory {
   position: relative;
-  min-height: calc(100vh - 80px);
+  min-height: clamp(540px, 76vh, 780px);
   display: flex;
   flex-direction: column;
   border-radius: 26px;
@@ -1757,7 +1767,7 @@
 #immersive-3d-gallery.is-active-theory .gallery-3d-viewport {
   position: relative;
   flex: 1 1 auto;
-  min-height: calc(100vh - 80px);
+  min-height: clamp(540px, 76vh, 780px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1766,10 +1776,18 @@
 
 #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
   width: 100%;
-  min-height: calc(100vh - 80px);
+  min-height: clamp(540px, 76vh, 780px);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 767px) {
+  #immersive-3d-gallery.is-active-theory,
+  #immersive-3d-gallery.is-active-theory .gallery-3d-viewport,
+  #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
+    min-height: 440px;
+  }
 }
 
 .gallery-webgl-canvas {
