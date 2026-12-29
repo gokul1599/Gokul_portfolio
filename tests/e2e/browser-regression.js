@@ -114,8 +114,8 @@ server.listen(0, async () => {
 
     const results = { viewports: [], routes: [], interactions: {}, consoleErrors: [] };
 
-    // 0. Cinematic 3-Scene Intro Sequence Verification
-    const waitForEval = async (expr, timeoutMs = 6000) => {
+    // 0. Cinematic Architectural 3D Portal Intro Verification
+    const waitForEval = async (expr, timeoutMs = 6500) => {
       const start = Date.now();
       while (Date.now() - start < timeoutMs) {
         const res = await send('Runtime.evaluate', { returnByValue: true, expression: expr });
@@ -127,62 +127,25 @@ server.listen(0, async () => {
 
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `${baseUrl}/` });
-    await waitForEval(`Boolean(document.getElementById('boy-root'))`);
-    const initialRigSnap = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `({
-        hasBoy: Boolean(document.getElementById('boy-root')),
-        hasRope: Boolean(document.getElementById('intro-rope-path')),
-        curtainsInitiallyClosed: !document.getElementById('cinematic-intro')?.classList.contains('curtains-open')
-      })`
-    });
-    await waitForEval(`document.getElementById('cinematic-intro')?.classList.contains('curtains-open')`);
-    const curtainsOpenedAfterPull = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `Boolean(document.getElementById('cinematic-intro')?.classList.contains('curtains-open'))`
-    });
-    await waitForEval(`document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active')`);
-    const s1Snap = await send('Runtime.evaluate', {
+    await waitForEval(`Boolean(document.getElementById('portal-panel-left')) && document.documentElement.classList.contains('intro-active')`);
+    const initialPortalSnap = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `({
         introActive: document.documentElement.classList.contains('intro-active'),
-        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
-        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
-        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
-        sceneCount: document.querySelectorAll('[data-intro-scene]').length,
-        hasGokulBrandScene: Boolean(document.querySelector('[data-intro-scene]') && /gokul labs/i.test(document.getElementById('cinematic-intro')?.innerText || ''))
+        hasLeftPanel: Boolean(document.getElementById('portal-panel-left')),
+        hasRightPanel: Boolean(document.getElementById('portal-panel-right')),
+        hasSeam: Boolean(document.getElementById('portal-seam')),
+        hasKicker: /PERSONAL PORTFOLIO\\s*·\\s*2026/i.test(document.getElementById('portal-kicker')?.innerText || ''),
+        hasGokulPortfolio: /GOKUL'S\\s*PORTFOLIO/i.test(document.querySelector('.portal-heading')?.getAttribute('aria-label') || ''),
+        hasRole: /AI DEVELOPER\\s*·\\s*PRODUCT BUILDER/i.test(document.getElementById('portal-role')?.innerText || ''),
+        hasPhilosophy: /LEARN\\.\\s*BUILD\\.\\s*REPEAT\\./i.test(document.getElementById('portal-philosophy')?.getAttribute('aria-label') || ''),
+        hasLegacyBoy: Boolean(document.getElementById('boy-root'))
       })`
     });
-    await waitForEval(`document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active')`);
-    const s2Snap = await send('Runtime.evaluate', {
+    await waitForEval(`document.getElementById('cinematic-intro')?.classList.contains('is-portal-open')`);
+    const portalOpened = await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `({
-        s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
-        s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
-        s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
-        hasGokulPortfolio: /GOKUL\\s*PORTFOLIO/i.test(document.querySelector('[data-intro-scene="2"] .intro-heading-2')?.getAttribute('aria-label') || ''),
-        has3dCanvas: Boolean(document.getElementById('intro-3d-canvas')) && document.getElementById('cinematic-intro')?.classList.contains('has-3d-intro')
-      })`
-    });
-    await waitForEval(`document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active')`);
-    await new Promise((r) => setTimeout(r, 750));
-    const s3Snap = await send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const w1 = document.querySelector('.intro-phil-word[data-step="1"]')?.getBoundingClientRect();
-        const a1 = document.querySelector('.intro-phil-arrow[data-step="2"]')?.getBoundingClientRect();
-        const w2 = document.querySelector('.intro-phil-word[data-step="3"]')?.getBoundingClientRect();
-        const a2 = document.querySelector('.intro-phil-arrow[data-step="4"]')?.getBoundingClientRect();
-        const w3 = document.querySelector('.intro-phil-word[data-step="5"]')?.getBoundingClientRect();
-        const noArrowOverlap = Boolean(w1 && a1 && w2 && a2 && w3 && w1.right <= a1.left + 1 && a1.right <= w2.left + 1 && w2.right <= a2.left + 1 && a2.right <= w3.left + 1);
-        return {
-          s1: document.querySelector('[data-intro-scene="1"]')?.classList.contains('is-active'),
-          s2: document.querySelector('[data-intro-scene="2"]')?.classList.contains('is-active'),
-          s3: document.querySelector('[data-intro-scene="3"]')?.classList.contains('is-active'),
-          noArrowOverlap,
-          gapBeforeRepeat: a2 && w3 ? Number((w3.left - a2.right).toFixed(2)) : -1
-        };
-      })()`
+      expression: `Boolean(document.getElementById('cinematic-intro')?.classList.contains('is-portal-open'))`
     });
     await waitForEval(`!document.documentElement.classList.contains('intro-active')`);
     const postIntroSnap = await send('Runtime.evaluate', {
@@ -229,17 +192,16 @@ server.listen(0, async () => {
     await send('Runtime.evaluate', { expression: `sessionStorage.setItem('gokul_intro_seen', '1')` });
 
     const introOk =
-      initialRigSnap.result.value.hasBoy === true &&
-      initialRigSnap.result.value.hasRope === true &&
-      initialRigSnap.result.value.curtainsInitiallyClosed === true &&
-      curtainsOpenedAfterPull.result.value === true &&
-      s1Snap.result.value.introActive === true &&
-      s1Snap.result.value.s1 === true && s1Snap.result.value.s2 === false && s1Snap.result.value.s3 === false &&
-      s1Snap.result.value.sceneCount === 3 && s1Snap.result.value.hasGokulBrandScene === false &&
-      s2Snap.result.value.s1 === false && s2Snap.result.value.s2 === true && s2Snap.result.value.s3 === false &&
-      s2Snap.result.value.hasGokulPortfolio === true && s2Snap.result.value.has3dCanvas === true &&
-      s3Snap.result.value.s1 === false && s3Snap.result.value.s2 === false && s3Snap.result.value.s3 === true &&
-      s3Snap.result.value.noArrowOverlap === true &&
+      initialPortalSnap.result.value.introActive === true &&
+      initialPortalSnap.result.value.hasLeftPanel === true &&
+      initialPortalSnap.result.value.hasRightPanel === true &&
+      initialPortalSnap.result.value.hasSeam === true &&
+      initialPortalSnap.result.value.hasKicker === true &&
+      initialPortalSnap.result.value.hasGokulPortfolio === true &&
+      initialPortalSnap.result.value.hasRole === true &&
+      initialPortalSnap.result.value.hasPhilosophy === true &&
+      initialPortalSnap.result.value.hasLegacyBoy === false &&
+      portalOpened.result.value === true &&
       postIntroSnap.result.value.introActive === false && postIntroSnap.result.value.seenFlag === '1' &&
       revisitSnap.result.value.introActive === false &&
       skipSnap.result.value.introActive === false && skipSnap.result.value.seenFlag === '1' && skipSnap.result.value.overflowY !== 'hidden' &&
@@ -247,9 +209,8 @@ server.listen(0, async () => {
 
     results.interactions.cinematicIntro = {
       passed: introOk,
-      s1: s1Snap.result.value,
-      s2: s2Snap.result.value,
-      s3: s3Snap.result.value,
+      initialPortal: initialPortalSnap.result.value,
+      portalOpened: portalOpened.result.value,
       postIntro: postIntroSnap.result.value,
       revisit: revisitSnap.result.value,
       skip: skipSnap.result.value,
