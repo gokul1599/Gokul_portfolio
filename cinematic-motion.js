@@ -80,9 +80,10 @@
       if (bridge.scrollTrigger) createdTriggers.push(bridge.scrollTrigger);
     }
 
-    // Project-to-Project Scroll Transformations (skipped when 3D Card Swap deck is active)
+    // Project-to-Project Scroll Transformations (skipped when 3D Card Swap deck is present)
     const workReel = document.querySelector('#work .ig-projects-reel');
-    if (!workReel || !workReel.classList.contains('is-deck')) {
+    const hasCardSwapDeck = Boolean(document.getElementById('work-deck-prev')) || (workReel && workReel.classList.contains('is-deck'));
+    if (!hasCardSwapDeck) {
       document.querySelectorAll('.ig-project-block').forEach((block) => {
         const tile = block.querySelector('.ig-media-tile');
         const copy = block.querySelector('.ig-project-copy');
