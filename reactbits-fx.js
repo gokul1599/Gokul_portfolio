@@ -551,7 +551,7 @@
     shell.classList.add('is-active-theory');
 
     const atButtons = Array.from(shell.querySelectorAll('.gallery-at-item'));
-    const dots = Array.from(shell.querySelectorAll('.gallery-dot'));
+    const dots = Array.from(document.querySelectorAll('#gallery-active-info .gallery-dot'));
 
     const syncAtButtons = () => {
       const activeIdx = dots.findIndex((d) => d.classList.contains('is-active'));

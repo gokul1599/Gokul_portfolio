@@ -1367,6 +1367,7 @@
 #immersive-3d-gallery.is-active-theory .gallery-3d-track {
   position: relative;
   z-index: 2;
+  margin-top: -12px;
 }
 
 #immersive-3d-gallery.is-active-theory .gallery-3d-panel {
