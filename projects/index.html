@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --deep:#071C18;
+    --deep:#070B12;
     --jade:#14503F;
     --print:#E9E6D4;
     --koi:#E8602C;
@@ -112,8 +112,6 @@
   <a href="../index.html" class="brand" aria-label="Back to Gokul Karpurapu portfolio">← Portfolio</a>
 
   <div class="tools">
-    <button type="button" id="rainBtn" aria-pressed="false">Rain</button>
-    <button type="button" id="soundBtn" aria-pressed="false">Sound</button>
     <label class="time">
       <span class="time-name" id="timeName">Morning</span>
       <input type="range" id="timeSlider" min="0" max="1" step="0.005" value="0.12" aria-label="Time of day">
@@ -247,8 +245,6 @@ const ART_IDS = {
 const R = 6.4;
 const html = document.documentElement;
 const canvas = document.getElementById('gl');
-const rainBtn = document.getElementById('rainBtn');
-const soundBtn = document.getElementById('soundBtn');
 const timeSlider = document.getElementById('timeSlider');
 const timeNameEl = document.getElementById('timeName');
 const tipEl = document.getElementById('tip');
@@ -273,13 +269,13 @@ const fmtTime = (sec) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/* ---------- Image Loader (WebP first -> PNG fallback) ---------- */
-function loadPair(primary, fallback) {
+/* ---------- Image Loader (WebP first -> PNG fallback, progressive callback) ---------- */
+function loadPair(primary, fallback, onReady) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     let triedFallback = false;
-    img.onload = () => resolve(img);
+    img.onload = () => { if (onReady) onReady(img); resolve(img); };
     img.onerror = () => {
       if (!triedFallback && fallback) {
         triedFallback = true;
@@ -521,75 +517,104 @@ class SoundEngine {
 
 const audio = new SoundEngine();
 
-/* ---------- Main Async Boot ---------- */
+/* ---------- Main Boot (renders immediately, textures stream in) ---------- */
 async function boot() {
-  const projectPairs = MOMENTS.map((m) => [m.webp, m.png]);
-  const extraPairs = WALL_EXTRAS.map((w) => [w.webp, w.png]);
-  const artPairs = [
-    [urlW(ART_IDS.bed), urlP(ART_IDS.bed)],
-    [urlW(ART_IDS.koi), urlP(ART_IDS.koi)],
-    [urlW(ART_IDS.lily), urlP(ART_IDS.lily)],
-    [urlW(ART_IDS.jetty), urlP(ART_IDS.jetty)]
-  ];
-  const imgs = await Promise.all([...projectPairs, ...extraPairs, ...artPairs].map(([p, f]) => loadPair(p, f)));
-  const momentImgs = imgs.slice(0, MOMENTS.length);
-  const wallExtraImgs = imgs.slice(MOMENTS.length, MOMENTS.length + WALL_EXTRAS.length);
-  const artOffset = MOMENTS.length + WALL_EXTRAS.length;
-  const bedImg = imgs[artOffset];
-  const koiImg = imgs[artOffset + 1];
-  const lilyImg = imgs[artOffset + 2];
-  const jettyImg = imgs[artOffset + 3];
-
-  // Build sRGB CanvasTextures at spec resolutions
-  const photoTexs = momentImgs.map((img) => {
-    const { tex, canvas: c } = makeCanvasTex((ctx, w, h) => {
-      ctx.drawImage(img, 0, 0, w, h);
+  const photoTexs = MOMENTS.map(() => {
+    const obj = makeCanvasTex((ctx, w, h) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
     }, 1680, 945);
-    return { tex, url: c.toDataURL('image/jpeg', 0.72) };
+    return obj;
   });
+  const wallExtraImgs = new Array(WALL_EXTRAS.length).fill(null);
 
-  const bedTex = makeCanvasTex((ctx, w, h) => {
-    ctx.drawImage(bedImg, 584, 0, 1520, 1520, 0, 0, w, h);
-  }, 1400, 1400).tex;
+  const bedObj = makeCanvasTex((ctx, w, h) => {
+    ctx.fillStyle = '#071c18';
+    ctx.fillRect(0, 0, w, h);
+  }, 1400, 1400);
+  const bedTex = bedObj.tex;
 
-  const jettyTex = makeCanvasTex((ctx, w, h) => {
-    ctx.drawImage(jettyImg, 0, 0, w, h);
-  }, 1800, Math.round(1800 * (1520 / 2688))).tex;
+  const jettyObj = makeCanvasTex(() => {}, 1800, Math.round(1800 * (1520 / 2688)));
+  const jettyTex = jettyObj.tex;
 
-  const koiTexs = Array.from({ length: 6 }, (_, i) => {
-    const sx = (i % 3) * 896;
-    const sy = i < 3 ? 247 : 828;
-    return makeCanvasTex((ctx, w, h) => {
-      ctx.drawImage(koiImg, sx, sy, 896, 510, 0, 0, w, h);
-    }, 560, Math.round(560 * (510 / 896))).tex;
-  });
+  const koiObjs = Array.from({ length: 6 }, () => makeCanvasTex(() => {}, 560, Math.round(560 * (510 / 896))));
+  const koiTexs = koiObjs.map((o) => o.tex);
 
-  const lilyTexs = Array.from({ length: 6 }, (_, i) => {
-    const sx = (i % 3) * 896;
-    const sy = i < 3 ? 0 : 760;
-    return makeCanvasTex((ctx, w, h) => {
-      ctx.drawImage(lilyImg, sx, sy, 896, 760, 0, 0, w, h);
-    }, 480, Math.round(480 * (760 / 896))).tex;
-  });
+  const lilyObjs = Array.from({ length: 6 }, () => makeCanvasTex(() => {}, 480, Math.round(480 * (760 / 896))));
+  const lilyTexs = lilyObjs.map((o) => o.tex);
 
-  // 4080 x 1920 Wall Board (6 x 5 grid of 680 x 384 cells filled with Gokul's project screens)
-  const wallPool = [...momentImgs, ...wallExtraImgs];
-  const wallBoardTex = makeCanvasTex((ctx) => {
+  const wallBoardObj = makeCanvasTex((ctx, w, h) => {
+    ctx.fillStyle = '#0c1322';
+    ctx.fillRect(0, 0, w, h);
+  }, 4080, 1920);
+  const wallBoardTex = wallBoardObj.tex;
+
+  const loadedProjectImgs = new Array(MOMENTS.length).fill(null);
+  function repaintWallBoard() {
+    const pool = [...loadedProjectImgs, ...wallExtraImgs].filter((x) => x && x.naturalWidth > 0);
+    if (!pool.length) return;
+    const ctx = wallBoardObj.canvas.getContext('2d');
     const cw = 680, ch = 384;
     for (let idx = 0; idx < 27; idx++) {
-      const srcImg = wallPool[idx % wallPool.length];
-      if (srcImg && srcImg.naturalWidth > 0) {
-        ctx.drawImage(srcImg, 0, 0, srcImg.naturalWidth, srcImg.naturalHeight, (idx % 6) * cw, Math.floor(idx / 6) * ch, cw, ch);
-      }
+      const srcImg = pool[idx % pool.length];
+      ctx.drawImage(srcImg, 0, 0, srcImg.naturalWidth, srcImg.naturalHeight, (idx % 6) * cw, Math.floor(idx / 6) * ch, cw, ch);
     }
-  }, 4080, 1920).tex;
+    wallBoardTex.needsUpdate = true;
+  }
+
+  MOMENTS.forEach((m, i) => {
+    loadPair(m.webp, m.png, (img) => {
+      loadedProjectImgs[i] = img;
+      const c = photoTexs[i].canvas;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      photoTexs[i].tex.needsUpdate = true;
+      photoTexs[i].url = c.toDataURL('image/jpeg', 0.72);
+      if (typeof updateSlotButtons === 'function') updateSlotButtons();
+      repaintWallBoard();
+    });
+  });
+
+  WALL_EXTRAS.forEach((w, i) => {
+    loadPair(w.webp, w.png, (img) => {
+      wallExtraImgs[i] = img;
+      repaintWallBoard();
+    });
+  });
+
+  loadPair(urlW(ART_IDS.bed), urlP(ART_IDS.bed), (img) => {
+    bedObj.canvas.getContext('2d').drawImage(img, 584, 0, 1520, 1520, 0, 0, bedObj.canvas.width, bedObj.canvas.height);
+    bedTex.needsUpdate = true;
+  });
+
+  loadPair(urlW(ART_IDS.jetty), urlP(ART_IDS.jetty), (img) => {
+    jettyObj.canvas.getContext('2d').drawImage(img, 0, 0, jettyObj.canvas.width, jettyObj.canvas.height);
+    jettyTex.needsUpdate = true;
+  });
+
+  loadPair(urlW(ART_IDS.koi), urlP(ART_IDS.koi), (img) => {
+    koiObjs.forEach((o, i) => {
+      const sx = (i % 3) * 896;
+      const sy = i < 3 ? 247 : 828;
+      o.canvas.getContext('2d').drawImage(img, sx, sy, 896, 510, 0, 0, o.canvas.width, o.canvas.height);
+      o.tex.needsUpdate = true;
+    });
+  });
+
+  loadPair(urlW(ART_IDS.lily), urlP(ART_IDS.lily), (img) => {
+    lilyObjs.forEach((o, i) => {
+      const sx = (i % 3) * 896;
+      const sy = i < 3 ? 0 : 760;
+      o.canvas.getContext('2d').drawImage(img, sx, sy, 896, 760, 0, 0, o.canvas.width, o.canvas.height);
+      o.tex.needsUpdate = true;
+    });
+  });
 
   /* ---------- Renderer, Camera & Shared Uniforms ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   let curDpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(curDpr);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.setClearColor(0x071C18, 1);
+  renderer.setClearColor(0x070B12, 1);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 90);
@@ -980,11 +1005,11 @@ async function boot() {
         float spec = pow(max(dot(nrm, hVec), 0.0), 110.0);
         col += uLight * spec * mix(0.75, 0.25, uNight);
 
-        // Night moon & warm lamp reflection
+        // Night moon & warm lantern reflection
         float moonDist = length(vWorld.xz - vec2(1.4, -2.0) + slope * 1.5);
         col += vec3(0.55, 0.68, 0.92) * exp(-moonDist * 1.6) * uNight * 0.55;
-        float lampDist = length(vWorld.xz - vec2(-2.2, 0.4) + slope * 1.2);
-        col += vec3(1.0, 0.64, 0.28) * exp(-lampDist * 1.15) * uNight * 0.52;
+        float lampDist = length(vWorld.xz - vec2(-1.6, -0.35) + slope * 1.2);
+        col += vec3(1.0, 0.68, 0.28) * exp(-lampDist * 0.85) * uNight * 0.95;
 
         // Dark bank rim
         float rNorm = length(vWorld.xz) / uR;
@@ -1115,18 +1140,18 @@ async function boot() {
           col = texture2D(uBoard, atlasUv).rgb;
         }
 
-        float depthFade = mix(0.34, 1.0, clamp(vY / 22.0, 0.0, 1.0));
-        float edgeShade = mix(0.76, 1.0, vUv.y);
+        float depthFade = mix(mix(0.56, 0.34, uNight), mix(1.12, 1.0, uNight), clamp(vY / 22.0, 0.0, 1.0));
+        float edgeShade = mix(0.84, 1.0, vUv.y);
         float greenTint = 1.0 - smoothstep(0.0, 4.5, vY);
-        col = mix(col, col * vec3(0.65, 0.92, 0.78), greenTint * 0.45);
+        col = mix(col, col * vec3(0.75, 0.96, 0.84), greenTint * 0.35);
 
         // Moving caustic on lowest prints
         float caust = sin(vY * 4.5 + uTime * 2.2 + vCell) * 0.5 + 0.5;
         col += vec3(0.08, 0.16, 0.12) * pow(caust, 3.0) * greenTint;
 
-        // Warm night lamp glow on one side of lower wall
-        float lamp = smoothstep(7.0, 0.4, vY) * uNight;
-        col += vec3(0.95, 0.55, 0.22) * lamp * 0.22;
+        // Warm night lamp glow on lower wall
+        float lamp = smoothstep(8.5, 0.4, vY) * uNight;
+        col += vec3(1.0, 0.62, 0.25) * lamp * 0.38;
 
         col *= uLight * depthFade * edgeShade * (1.0 + vLean * 0.45) * uDim;
         gl_FragColor = vec4(col, 1.0);
@@ -1559,16 +1584,6 @@ async function boot() {
     updateTimeName(targetTimeOfDay);
     resetStillness();
   });
-  rainBtn.addEventListener('click', () => {
-    rainOn = !rainOn;
-    rainBtn.setAttribute('aria-pressed', String(rainOn));
-    resetStillness();
-  });
-  soundBtn.addEventListener('click', () => {
-    const on = audio.toggle();
-    soundBtn.setAttribute('aria-pressed', String(on));
-    resetStillness();
-  });
 
   function setTip(text) { tipEl.textContent = text; }
 
@@ -1792,12 +1807,34 @@ async function boot() {
 
   /* ---------- Color Stops for Time of Day ---------- */
   const stops = [
-    { t: 0.00, c: new THREE.Color(1.06, 0.97, 0.82) },
-    { t: 0.35, c: new THREE.Color(1.08, 1.08, 1.02) },
-    { t: 0.66, c: new THREE.Color(1.06, 0.62, 0.42) },
-    { t: 0.85, c: new THREE.Color(0.20, 0.28, 0.46) },
-    { t: 1.00, c: new THREE.Color(0.15, 0.22, 0.40) }
+    { t: 0.00, c: new THREE.Color(1.32, 1.24, 1.08) },
+    { t: 0.35, c: new THREE.Color(1.42, 1.42, 1.35) },
+    { t: 0.66, c: new THREE.Color(1.16, 0.68, 0.46) },
+    { t: 0.85, c: new THREE.Color(0.24, 0.34, 0.54) },
+    { t: 1.00, c: new THREE.Color(0.18, 0.26, 0.46) }
   ];
+
+  /* ---------- Night Lantern on Jetty ---------- */
+  const lanternTex = makeCanvasTex((ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,244,210,1)');
+    g.addColorStop(0.22, 'rgba(255,180,82,0.85)');
+    g.addColorStop(0.55, 'rgba(255,130,45,0.28)');
+    g.addColorStop(1, 'rgba(255,110,30,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }, 128, 128).tex;
+  const lanternMat = new THREE.SpriteMaterial({
+    map: lanternTex,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0
+  });
+  const lanternSprite = new THREE.Sprite(lanternMat);
+  lanternSprite.position.set(-1.6, 0.35, -0.35);
+  lanternSprite.scale.set(2.4, 2.4, 1);
+  scene.add(lanternSprite);
   function sampleLight(t, out) {
     for (let i = 0; i < stops.length - 1; i++) {
       if (t <= stops[i + 1].t) {
@@ -2295,15 +2332,28 @@ async function boot() {
     floatGroup.scale.setScalar(floatGroup.scale.x + (fScale - floatGroup.scale.x) * Math.min(1, dt * 10));
     floatGroup.visible = !heldPhoto;
 
+    const floatPt = floatGroup.position.clone();
     const hand = new THREE.Vector3(-0.35, 0.42, 0.18);
-    const tip = new THREE.Vector3(1.15, 0.92 - rodBow * 0.35, 0.12);
-    const rodMid = new THREE.Vector3(0.45, 0.78 - rodBow * 0.25, 0.15);
+    const aimDx = floatPt.x - hand.x;
+    const aimDz = floatPt.z - hand.z;
+    const aimLen = Math.max(0.001, Math.hypot(aimDx, aimDz));
+    const rodLen = 1.65;
+    const tip = new THREE.Vector3(
+      hand.x + (aimDx / aimLen) * rodLen,
+      0.94 - rodBow * 0.35,
+      hand.z + (aimDz / aimLen) * rodLen
+    );
+    const rodMid = hand.clone().lerp(tip, 0.52);
+    rodMid.y += 0.14 - rodBow * 0.15;
     updateRibbon(rodGeo, hand, rodMid, tip, 0.022, 0.007);
 
-    const floatPt = floatGroup.position.clone();
     const lineMid = tip.clone().lerp(floatPt, 0.5);
     lineMid.y -= (heldPhoto ? 0.05 : 0.22);
     updateRibbon(lineGeo, tip, lineMid, floatPt, 0.0045, 0.0035);
+
+    // Night lantern glow
+    const flicker = 0.92 + Math.sin(tTime * 6.3) * 0.05 + Math.cos(tTime * 11.1) * 0.03;
+    lanternMat.opacity = lightU.uNight.value * lightU.uDim.value * flicker;
 
     // Cursor visibility
     if (hoveredPhoto && pondness > 0.9 && !heldPhoto) canvas.style.cursor = 'none';
@@ -2324,7 +2374,7 @@ async function boot() {
 
     // Render final frame
     renderer.setRenderTarget(null);
-    renderer.setClearColor(0x071C18, 1);
+    renderer.setClearColor(0x070B12, 1);
     renderer.render(scene, camera);
   }
 
