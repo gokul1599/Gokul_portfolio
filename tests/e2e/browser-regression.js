@@ -135,7 +135,6 @@ server.listen(0, async () => {
         hasLeftPanel: Boolean(document.getElementById('portal-panel-left')),
         hasRightPanel: Boolean(document.getElementById('portal-panel-right')),
         hasSeam: Boolean(document.getElementById('portal-seam')),
-        hasKicker: /PERSONAL PORTFOLIO\\s*·\\s*2026/i.test(document.getElementById('portal-kicker')?.innerText || ''),
         hasGokulPortfolio: /GOKUL'S\\s*PORTFOLIO/i.test(document.querySelector('.portal-heading')?.getAttribute('aria-label') || ''),
         hasRole: /AI DEVELOPER\\s*·\\s*PRODUCT BUILDER/i.test(document.getElementById('portal-role')?.innerText || ''),
         hasPhilosophy: /LEARN\\.\\s*BUILD\\.\\s*REPEAT\\./i.test(document.getElementById('portal-philosophy')?.getAttribute('aria-label') || ''),
@@ -196,7 +195,6 @@ server.listen(0, async () => {
       initialPortalSnap.result.value.hasLeftPanel === true &&
       initialPortalSnap.result.value.hasRightPanel === true &&
       initialPortalSnap.result.value.hasSeam === true &&
-      initialPortalSnap.result.value.hasKicker === true &&
       initialPortalSnap.result.value.hasGokulPortfolio === true &&
       initialPortalSnap.result.value.hasRole === true &&
       initialPortalSnap.result.value.hasPhilosophy === true &&

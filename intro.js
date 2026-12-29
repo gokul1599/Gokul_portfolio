@@ -17,7 +17,6 @@
   const seamBeam = seam ? seam.querySelector('.portal-seam-beam') : null;
   const seamCore = seam ? seam.querySelector('.portal-seam-core') : null;
   const typography = document.getElementById('portal-typography');
-  const kickerText = overlay.querySelector('.portal-kicker-text');
   const welcomeEl = document.getElementById('portal-welcome');
   const brandEl = document.getElementById('portal-brand');
   const roleText = overlay.querySelector('.portal-role-text');
@@ -119,49 +118,41 @@
       onComplete: () => finishIntro(false)
     });
 
-    // Initial hidden states for GPU-composited reveals
-    gsap.set([kickerText, welcomeEl, brandEl, roleText, ...philWords], {
+    // Initial hidden states for GPU-composited reveals (seam hidden until the end)
+    gsap.set([welcomeEl, brandEl, roleText, ...philWords], {
       yPercent: 115,
       opacity: 0
     });
     gsap.set(philSeps, { scaleX: 0, opacity: 0 });
-    if (seamBeam) gsap.set(seamBeam, { scaleY: 0, opacity: 0, transformOrigin: '50% 0%' });
-    if (seamCore) gsap.set(seamCore, { opacity: 0.25 });
+    if (seam) gsap.set(seam, { opacity: 0 });
+    if (seamBeam) gsap.set(seamBeam, { scaleY: 0, opacity: 0, transformOrigin: '50% 50%' });
+    if (seamCore) gsap.set(seamCore, { opacity: 0 });
 
-    // 1. Central seam light travels vertically (0.00s -> 0.55s)
-    if (seamBeam) {
-      timeline.to(seamBeam, { scaleY: 1, opacity: 1, duration: 0.55, ease: 'power2.out' }, 0.05);
-    }
-    if (seamCore) {
-      timeline.to(seamCore, { opacity: 0.85, duration: 0.45, ease: 'power2.out' }, 0.15);
-    }
-
-    // 2. Staged identity typography reveal (0.28s -> 1.15s)
+    // 1. Staged identity typography reveal (0.12s -> 1.00s)
     timeline
-      .to(kickerText, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.28)
-      .to(welcomeEl, { yPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' }, 0.44)
-      .to(brandEl, { yPercent: 0, opacity: 1, duration: 0.62, ease: 'power3.out' }, 0.58)
-      .to(roleText, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.84);
+      .to(welcomeEl, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.12)
+      .to(brandEl, { yPercent: 0, opacity: 1, duration: 0.58, ease: 'power3.out' }, 0.28)
+      .to(roleText, { yPercent: 0, opacity: 1, duration: 0.46, ease: 'power3.out' }, 0.54);
 
-    // 3. Dedicated "LEARN. BUILD. REPEAT." staggered moment (1.15s -> 1.95s)
+    // 2. Dedicated "LEARN. BUILD. REPEAT." staggered moment (0.90s -> 1.70s)
     philWords.forEach((word, idx) => {
       timeline.to(word, {
         yPercent: 0,
         opacity: 1,
-        duration: 0.44,
+        duration: 0.42,
         ease: 'power3.out'
-      }, 1.15 + idx * 0.18);
+      }, 0.90 + idx * 0.18);
       if (philSeps[idx]) {
         timeline.to(philSeps[idx], {
           scaleX: 1,
           opacity: 0.65,
-          duration: 0.30,
+          duration: 0.28,
           ease: 'power2.out'
-        }, 1.28 + idx * 0.18);
+        }, 1.02 + idx * 0.18);
       }
     });
 
-    // 4. Typography lifts & hides cleanly BEFORE architectural panels separate in 3D (2.15s -> 3.60s)
+    // 3. Typography lifts & hides, THEN the central white seam line appears right before panels open
     timeline
       .to(typography, {
         y: -18,
@@ -171,22 +162,34 @@
         onComplete: () => {
           if (typography) typography.style.visibility = 'hidden';
         }
-      }, 2.15)
+      }, 2.00)
       .to(skipBtn, {
         opacity: 0,
         duration: 0.25,
         ease: 'power2.out'
-      }, 2.25)
+      }, 2.10);
+
+    if (seam) {
+      timeline.to(seam, { opacity: 1, duration: 0.18, ease: 'power2.out' }, 2.34);
+    }
+    if (seamBeam) {
+      timeline.to(seamBeam, { scaleY: 1, opacity: 1, duration: 0.30, ease: 'power2.out' }, 2.34);
+    }
+    if (seamCore) {
+      timeline.to(seamCore, { opacity: 0.85, duration: 0.25, ease: 'power2.out' }, 2.36);
+    }
+
+    timeline
       .add(() => {
         if (typography) typography.style.visibility = 'hidden';
         overlay.classList.add('is-portal-open');
-      }, 2.52);
+      }, 2.66);
 
     if (seam) {
-      timeline.to(seam, { opacity: 0, duration: 0.35, ease: 'power2.out' }, 2.55);
+      timeline.to(seam, { opacity: 0, duration: 0.30, ease: 'power2.out' }, 2.70);
     }
     if (ambient) {
-      timeline.to(ambient, { opacity: 0, duration: 0.85, ease: 'power2.out' }, 2.58);
+      timeline.to(ambient, { opacity: 0, duration: 0.82, ease: 'power2.out' }, 2.70);
     }
 
     timeline
@@ -194,16 +197,16 @@
         xPercent: -104,
         rotateY: isMobile ? 0 : 22,
         z: isMobile ? 0 : 90,
-        duration: isMobile ? 0.82 : 1.04,
+        duration: isMobile ? 0.80 : 1.00,
         ease: 'expo.inOut'
-      }, 2.52)
+      }, 2.66)
       .to(panelRight, {
         xPercent: 104,
         rotateY: isMobile ? 0 : -22,
         z: isMobile ? 0 : 90,
-        duration: isMobile ? 0.82 : 1.04,
+        duration: isMobile ? 0.80 : 1.00,
         ease: 'expo.inOut'
-      }, 2.52);
+      }, 2.66);
   } else {
     // Lightweight CSS fallback if GSAP failed to load
     overlay.classList.add('is-portal-fallback');
