@@ -1373,6 +1373,31 @@
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: #F8FAFC;
+  perspective: 900px;
+}
+
+.rb-split-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  transform-origin: 50% 80%;
+}
+
+.rb-split-space {
+  display: inline-block;
+  width: 0.28em;
+}
+
+.portal-shiny-active .rb-split-char {
+  animation: rb-portal-shine 1.5s ease-in-out 1;
+}
+
+@keyframes rb-portal-shine {
+  0%, 100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    text-shadow: 0 0 22px rgba(248, 250, 252, 0.36), 0 0 8px rgba(167, 243, 208, 0.22);
+  }
 }
 
 .portal-role-text {
