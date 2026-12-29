@@ -259,6 +259,10 @@
   opacity: 1;
 }
 
+#work .ig-project-block.rb-spotlight::after {
+  display: none !important;
+}
+
 .ig-project-block.rb-spotlight .ig-project-media img {
   transition: transform 480ms var(--rb-ease), filter 320ms ease;
 }
@@ -1748,6 +1752,10 @@ body.projects-standalone-page {
   background: #06080E;
   color: #F8FAFC;
   overflow-x: hidden;
+}
+
+body.projects-standalone-page #living-environment-canvas {
+  display: none !important;
 }
 
 .projects-standalone-header {
