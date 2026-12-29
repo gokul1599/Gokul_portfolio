@@ -418,9 +418,9 @@ button:focus-visible {
   border-radius: 0 !important;
   box-shadow: none !important;
   z-index: 120 !important;
-  background: rgba(243, 243, 241, 0.96) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  background: rgba(243, 243, 241, 0.985) !important;
+  backdrop-filter: blur(20px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.1) !important;
   border-bottom: 1px solid var(--border-hairline) !important;
   height: 60px !important;
 }

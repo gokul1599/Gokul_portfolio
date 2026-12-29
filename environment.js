@@ -28,6 +28,8 @@
     { id: 'work', label: '01 · 3D PROJECT GALLERY', motif: 'aheadguard' },
     { id: 'about', label: '02 · ABOUT THE BUILDER', motif: 'about' },
     { id: 'learn', label: '03 · BUILD → LEARN → REPEAT', motif: 'learn' },
+    { id: 'ai-assistant', label: '03 · AI PORTFOLIO ASSISTANT', motif: 'learn' },
+    { id: 'studio-architecture', label: '03 · STUDIO ARCHITECTURE', motif: 'learn' },
     { id: 'contact', label: '04 · CONNECT', motif: 'contact' }
   ];
 

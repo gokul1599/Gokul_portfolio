@@ -48,15 +48,15 @@
     revealTargets.forEach((el, idx) => {
       const isCard = el.classList.contains('now-col');
       const tween = gsap.from(el, {
-        y: isMobile ? 12 : 20,
-        opacity: 0.74,
-        duration: isMobile ? 0.45 : 0.62,
+        y: isMobile ? 10 : 18,
+        opacity: 0.9,
+        duration: isMobile ? 0.42 : 0.58,
         delay: isCard ? Math.min((idx % 4) * 0.06, 0.18) : 0,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: el,
-          start: 'top 88%',
+          start: 'top 94%',
           once: true
         }
       });
@@ -80,59 +80,62 @@
       if (bridge.scrollTrigger) createdTriggers.push(bridge.scrollTrigger);
     }
 
-    // Project-to-Project Scroll Transformations (Immersive Garden style handoff)
-    document.querySelectorAll('.ig-project-block').forEach((block) => {
-      const tile = block.querySelector('.ig-media-tile');
-      const copy = block.querySelector('.ig-project-copy');
-      const img = block.querySelector('.ig-media-tile img');
-      const isLeft = block.classList.contains('ig-layout-left');
+    // Project-to-Project Scroll Transformations (skipped when 3D Card Swap deck is active)
+    const workReel = document.querySelector('#work .ig-projects-reel');
+    if (!workReel || !workReel.classList.contains('is-deck')) {
+      document.querySelectorAll('.ig-project-block').forEach((block) => {
+        const tile = block.querySelector('.ig-media-tile');
+        const copy = block.querySelector('.ig-project-copy');
+        const img = block.querySelector('.ig-media-tile img');
+        const isLeft = block.classList.contains('ig-layout-left');
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: block,
-          start: 'top 95%',
-          end: 'bottom 5%',
-          scrub: 0.65
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: block,
+            start: 'top 95%',
+            end: 'bottom 5%',
+            scrub: 0.65
+          }
+        });
+
+        if (tile) {
+          tl.fromTo(
+            tile,
+            { y: isMobile ? 24 : 46, scale: 0.94, rotateY: isMobile ? 0 : (isLeft ? 4 : -4), opacity: 0.35 },
+            { y: 0, scale: 1, rotateY: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
+            0
+          ).to(
+            tile,
+            { y: isMobile ? -18 : -34, scale: 0.96, rotateY: isMobile ? 0 : (isLeft ? -3 : 3), opacity: 0.45, ease: 'power2.in', duration: 0.36 },
+            0.64
+          );
         }
+
+        if (copy) {
+          tl.fromTo(
+            copy,
+            { x: isMobile ? 0 : (isLeft ? 28 : -28), y: isMobile ? 16 : 26, opacity: 0.3 },
+            { x: 0, y: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
+            0.04
+          ).to(
+            copy,
+            { y: isMobile ? -12 : -22, opacity: 0.45, ease: 'power2.in', duration: 0.36 },
+            0.64
+          );
+        }
+
+        if (img && !isMobile) {
+          tl.fromTo(
+            img,
+            { yPercent: -4, scale: 1.07 },
+            { yPercent: 4, scale: 1.01, ease: 'none', duration: 1 },
+            0
+          );
+        }
+
+        if (tl.scrollTrigger) createdTriggers.push(tl.scrollTrigger);
       });
-
-      if (tile) {
-        tl.fromTo(
-          tile,
-          { y: isMobile ? 24 : 46, scale: 0.94, rotateY: isMobile ? 0 : (isLeft ? 4 : -4), opacity: 0.35 },
-          { y: 0, scale: 1, rotateY: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
-          0
-        ).to(
-          tile,
-          { y: isMobile ? -18 : -34, scale: 0.96, rotateY: isMobile ? 0 : (isLeft ? -3 : 3), opacity: 0.45, ease: 'power2.in', duration: 0.36 },
-          0.64
-        );
-      }
-
-      if (copy) {
-        tl.fromTo(
-          copy,
-          { x: isMobile ? 0 : (isLeft ? 28 : -28), y: isMobile ? 16 : 26, opacity: 0.3 },
-          { x: 0, y: 0, opacity: 1, ease: 'power2.out', duration: 0.42 },
-          0.04
-        ).to(
-          copy,
-          { y: isMobile ? -12 : -22, opacity: 0.45, ease: 'power2.in', duration: 0.36 },
-          0.64
-        );
-      }
-
-      if (img && !isMobile) {
-        tl.fromTo(
-          img,
-          { yPercent: -4, scale: 1.07 },
-          { yPercent: 4, scale: 1.01, ease: 'none', duration: 1 },
-          0
-        );
-      }
-
-      if (tl.scrollTrigger) createdTriggers.push(tl.scrollTrigger);
-    });
+    }
 
     ScrollTrigger.refresh();
   }
