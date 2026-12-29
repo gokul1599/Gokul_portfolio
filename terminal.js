@@ -50,19 +50,27 @@
         url: 'https://aheadguard-ai.vercel.app/',
         github: 'https://github.com/gokul1599/AheadGuard-Ai',
         caseStudy: 'work/aheadguard/index.html',
-        highlights: '12 structured claim categories, strict domain verification, recruiter identity corroboration, tamper-evident audit ledger.'
+        stack: 'Next.js 15, React 19, TypeScript, Neon PostgreSQL, TinyFish',
+        problem: 'Job seekers and everyday users face sophisticated recruitment scams, lookalike links, and advance-fee payment demands without a quick way to verify risk before acting.',
+        solution: 'A pre-action digital safety platform that inspects suspicious URLs, offer letters, recruiter identities, and payment requests through deterministic verification checks.',
+        helps: 'Surfaces clear risk verdicts, domain corroboration, and evidence-backed next steps before users share personal data or send money.',
+        highlights: '12 structured claim categories, strict domain boundary validation, ATS tenant verification, recruiter identity corroboration, and tamper-evident audit ledger.'
       },
       {
         id: 'valtora',
         slug: 'valtora',
         name: 'VALTORA',
         title: 'VALTORA — AI-Powered Market Entry & Product Strategy Intelligence',
-        category: 'AI Strategy & Intelligence',
+        category: 'AI Strategy & Venture Intelligence',
         tagline: 'Precision market intelligence before writing a single line of code.',
         url: 'https://valtora-swart.vercel.app/',
         github: 'https://github.com/gokul1599/valtora',
         caseStudy: 'work/valtora/index.html',
-        highlights: 'Automated TAM/SAM estimation, competitor moat mapping, regulatory risk scoring, and interactive decision trees.'
+        stack: 'Next.js 16, React 19, Groq, Prisma 7, Three.js',
+        problem: 'Early-stage founders often spend months building products before validating market demand, competitive moats, unit economics, and execution risks.',
+        solution: 'An analytical AI co-founder that turns raw startup ideas into structured 12-module venture blueprints covering TAM/SAM/SOM sizing, competitor matrices, and risk stress-tests.',
+        helps: 'Gives builders decision-ready strategy, pricing models, and validation milestones in minutes instead of weeks of fragmented research.',
+        highlights: 'Automated TAM/SAM/SOM estimation, competitor moat mapping, regulatory risk scoring, and interactive 12-module venture decision trees.'
       },
       {
         id: 'lifehub',
@@ -74,7 +82,11 @@
         url: 'https://lifehub-sage.vercel.app/',
         github: 'https://github.com/gokul1599/lifehub',
         caseStudy: 'work/lifehub/index.html',
-        highlights: 'IndexedDB offline sync, time-blocked agenda, personal expense tracker, and zero-latency desktop keyboard navigation.'
+        stack: 'React 19, Vite, Appwrite, Tailwind CSS, IndexedDB',
+        problem: 'Managing habits, focus sessions, daily tasks, and expenses across disconnected apps creates constant context switching and friction.',
+        solution: 'A local-first personal operating system combining habit tracking, focus timers, tasks, and daily planning in one fast workspace.',
+        helps: 'Keeps daily routines consistent with zero-latency keyboard workflows and offline-resilient IndexedDB + Appwrite sync.',
+        highlights: 'IndexedDB offline sync, time-blocked agenda, personal expense tracker, focus timer, and zero-latency keyboard navigation.'
       },
       {
         id: 'teluguva',
@@ -86,7 +98,11 @@
         url: 'https://teluguva.vercel.app',
         github: 'https://github.com/gokul1599/Teluguva',
         caseStudy: 'work/teluguva/index.html',
-        highlights: 'Contextual translation, phonetic transliteration, browser speech synthesis, and accessible dual-column interface.'
+        stack: 'Next.js, Tesseract OCR, Groq, Web Speech API',
+        problem: 'English-only documents, notices, and digital forms create barriers for Telugu-speaking parents and regional-language users.',
+        solution: 'A bilingual English-to-Telugu translation workspace with Tesseract OCR document extraction and natural Web Speech voice playback.',
+        helps: 'Lets users snap or paste English text, read clear contextual Telugu translations, and listen aloud without language friction.',
+        highlights: 'Contextual translation, Tesseract OCR document extraction, phonetic transliteration, and accessible Web Speech voice playback.'
       },
       {
         id: 'devyatra',
@@ -94,11 +110,31 @@
         name: 'DevYatra / Templeora',
         title: 'DevYatra — Spatial Indic Heritage Intelligence & Sacred Sanctuary Atlas',
         category: 'Cultural AI & Spatial Mapping',
-        tagline: 'Interactive geospatial atlas mapping thousands of sacred heritage sanctuaries across Bharat.',
+        tagline: 'Interactive geospatial atlas mapping sacred heritage sanctuaries across Bharat.',
         url: 'https://templeora.vercel.app/',
         github: 'https://github.com/gokul1599/templeora',
         caseStudy: 'work/devyatra/index.html',
+        stack: 'Next.js 16, MapLibre GL, TypeScript, Tailwind CSS',
+        problem: 'Information about historic Indian temples, regional lineages, and pilgrimage routes is scattered across static text sites with poor spatial discovery.',
+        solution: 'An interactive geospatial heritage atlas built with MapLibre GL, organizing temples across Indian states with historical context and route planning.',
+        helps: 'Enables travelers and researchers to explore heritage sites visually by region, architectural tradition, and connected pilgrimage circuits.',
         highlights: 'MapLibre GL custom geo-renderings, architectural chronology timelines, cultural preservation metadata, and offline vector caching.'
+      },
+      {
+        id: 'launchlens',
+        slug: 'launchlens',
+        name: 'LaunchLens',
+        title: 'LaunchLens — Open-Source Website Quality Intelligence & Audit Platform',
+        category: 'Web Quality & Diagnostics',
+        tagline: 'Scan performance, accessibility, SEO, broken links, and security in one pass.',
+        url: 'https://launchlens-web.vercel.app/',
+        github: 'https://github.com/gokul1599/launchlens',
+        caseStudy: 'work/launchlens/index.html',
+        stack: 'Next.js 15, Playwright, Lighthouse, Neon PostgreSQL, Drizzle ORM',
+        problem: 'Developers often ship sites with hidden broken links, accessibility regressions, missing SEO metadata, or security header gaps across separate tools.',
+        solution: 'An open-source website quality intelligence platform combining Playwright, Lighthouse, link crawling, mobile checks, and security audits.',
+        helps: 'Delivers actionable pass/fail diagnostics and launch-readiness scores in a single unified audit before deploying to production.',
+        highlights: 'Multi-engine Playwright + Lighthouse scanning, WCAG accessibility checks, broken-link crawler, mobile viewport verification, and security header diagnostics.'
       }
     ]
   };
@@ -106,7 +142,7 @@
   const COMMAND_LIST = [
     { name: 'help', desc: 'Display available commands' },
     { name: 'about', desc: 'Summary of Gokul Karpurapu & engineering focus' },
-    { name: 'projects', desc: 'List all 5 production projects with live URLs' },
+    { name: 'projects', desc: 'List all 6 production projects with live URLs' },
     { name: 'open <slug>', desc: 'Open project demo in a new browser tab' },
     { name: 'cat <slug>', desc: 'View architectural breakdown of a project' },
     { name: 'skills', desc: 'Technical stack across AI, frontend, and backend' },
@@ -127,7 +163,8 @@
     valtora: { name: 'VALTORA', caseStudy: 'work/valtora/index.html' },
     lifehub: { name: 'LifeHub', caseStudy: 'work/lifehub/index.html' },
     teluguva: { name: 'Teluguva', caseStudy: 'work/teluguva/index.html' },
-    devyatra: { name: 'DevYatra / Templeora', caseStudy: 'work/devyatra/index.html' }
+    devyatra: { name: 'DevYatra / Templeora', caseStudy: 'work/devyatra/index.html' },
+    launchlens: { name: 'LaunchLens', caseStudy: 'work/launchlens/index.html' }
   });
   const VALID_CONFIDENCE = ['high', 'medium', 'low'];
   const MAX_AI_HISTORY = 8;
@@ -255,15 +292,15 @@
           </div>
           <div class="term-welcome">
             Welcome to the <strong>GOKUL KARPURAPU</strong> interactive shell &amp; <strong>AI Portfolio Assistant</strong>.<br>
-            Automated knowledge engine grounded in Gokul's verified portfolio (not live human chat). Type <span class="term-highlight">help</span> or <span class="term-highlight">ask &lt;query&gt;</span>.
+            Ask naturally about any of the 6 projects (e.g. <span class="term-highlight">explain LaunchLens</span> or <span class="term-highlight">how does AheadGuard work?</span>), or type <span class="term-highlight">help</span>.
           </div>
         </div>
 
         <div class="terminal-quick-chips" aria-label="Quick Terminal Commands">
           <button type="button" class="term-chip" data-cmd="ask What projects has Gokul built?">ask projects</button>
           <button type="button" class="term-chip" data-cmd="ask Explain the architecture of AheadGuard AI.">ask AheadGuard</button>
+          <button type="button" class="term-chip" data-cmd="ask Explain LaunchLens.">ask LaunchLens</button>
           <button type="button" class="term-chip" data-cmd="ask What technologies does Gokul work with?">ask stack</button>
-          <button type="button" class="term-chip" data-cmd="ask Which project demonstrates his AI engineering work?">ask AI work</button>
           <button type="button" class="term-chip" data-cmd="help">help</button>
           <button type="button" class="term-chip" data-cmd="projects">projects</button>
           <button type="button" class="term-chip" data-cmd="skills">skills</button>
@@ -278,7 +315,7 @@
           <input type="text" class="terminal-input" id="terminal-input"
                  aria-label="Terminal command input"
                  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                 placeholder="Type a command or ask a question...">
+                 placeholder="Type a command or ask about any project (e.g. explain AheadGuard)...">
         </div>
       </div>
     `;
@@ -620,8 +657,18 @@
       }
 
       default: {
+        const directProject = PORTFOLIO_DATA.projects.find((p) => p.slug === cmd || p.id === cmd);
+        const looksLikeQuestion =
+          Boolean(directProject) ||
+          raw.includes(' ') ||
+          raw.includes('?') ||
+          /^(explain|describe|who|what|how|why|which|where|tell|show|summarize)\b/i.test(raw);
+        if (looksLikeQuestion) {
+          handleAskCommand(raw, raw);
+          return;
+        }
         isError = true;
-        resultHtml = `<span class="term-error">zsh: command not found: ${escapeHtml(cmd)}. Type <span class="term-highlight">help</span> to view supported commands.</span>`;
+        resultHtml = `<span class="term-error">zsh: command not found: ${escapeHtml(cmd)}. Type <span class="term-highlight">help</span> to view supported commands, or ask a question about any project.</span>`;
         break;
       }
     }
@@ -777,6 +824,23 @@
     }
   }
 
+  function formatProjectExplanation(project) {
+    return `
+      <div class="term-cmd-result">
+        <strong class="term-highlight">${project.title}</strong><br>
+        <span class="term-dim">${project.category} · "${project.tagline}"</span><br><br>
+        • <strong>Problem:</strong> ${project.problem}<br>
+        • <strong>Solution:</strong> ${project.solution}<br>
+        • <strong>How It Helps:</strong> ${project.helps}<br>
+        • <strong>Tech Stack:</strong> ${project.stack}<br>
+        • <strong>Key Capabilities:</strong> ${project.highlights}<br><br>
+        • <strong>Live Demo:</strong> <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="term-url">${project.url} ↗</a><br>
+        • <strong>Source Code:</strong> <a href="${project.github}" target="_blank" rel="noopener noreferrer" class="term-url">${project.github} ↗</a><br>
+        • <strong>Case Study:</strong> <a href="${project.caseStudy}" class="term-url">${project.caseStudy} ↗</a>
+      </div>
+    `;
+  }
+
   // Grounded AI Query Resolver (Zero Hallucinations)
   function handleGroundedQuery(query) {
     if (!query || !query.trim()) {
@@ -784,65 +848,64 @@
     }
 
     const q = query.toLowerCase().trim();
+    const bySlug = (slug) => PORTFOLIO_DATA.projects.find((p) => p.slug === slug);
 
     // 1. AheadGuard AI
-    if (q.includes('aheadguard') || q.includes('trust') || q.includes('recruitment safety') || q.includes('scam')) {
-      return `
-        <div class="term-cmd-result">
-          <strong class="term-highlight">AheadGuard AI — Grounded Overview:</strong><br>
-          AheadGuard AI is an evidence-first digital trust and recruitment safety platform designed to investigate suspicious recruitment offers, job listings, recruiter identities, and payment demands before taking action.<br><br>
-          • <strong>Key Innovation:</strong> 12 structured claim categories with automated browser verification.<br>
-          • <strong>Integrity:</strong> Domain boundary validation, ATS tenant verification, and tamper-evident audit ledger.<br>
-          • <strong>Live Demo:</strong> <a href="https://aheadguard-ai.vercel.app/" target="_blank" class="term-url">aheadguard-ai.vercel.app ↗</a><br>
-          • <strong>Case Study:</strong> <a href="work/aheadguard/index.html" class="term-url">Read Case Study ↗</a>
-        </div>
-      `;
+    if (q.includes('aheadguard') || q.includes('ahead guard') || q.includes('trust') || q.includes('recruitment') || q.includes('scam') || q.includes('fraud') || q.includes('phishing')) {
+      return formatProjectExplanation(bySlug('aheadguard'));
     }
 
-    // 2. Valtora
-    if (q.includes('valtora') || q.includes('market') || q.includes('tam') || q.includes('strategy')) {
-      return `
-        <div class="term-cmd-result">
-          <strong class="term-highlight">VALTORA — Grounded Overview:</strong><br>
-          VALTORA is an AI-powered market entry and product strategy engine that generates market size estimations (TAM/SAM/SOM), competitor moat matrices, and stress-tests business risk before code is written.<br><br>
-          • <strong>Live Demo:</strong> <a href="https://valtora-swart.vercel.app/" target="_blank" class="term-url">valtora-swart.vercel.app ↗</a><br>
-          • <strong>Case Study:</strong> <a href="work/valtora/index.html" class="term-url">Read Case Study ↗</a>
-        </div>
-      `;
+    // 2. VALTORA
+    if (q.includes('valtora') || q.includes('venture') || q.includes('startup') || q.includes('market') || q.includes('tam') || q.includes('strategy') || q.includes('co-founder') || q.includes('cofounder')) {
+      return formatProjectExplanation(bySlug('valtora'));
     }
 
     // 3. LifeHub
-    if (q.includes('lifehub') || q.includes('productivity') || q.includes('offline') || q.includes('indexeddb')) {
-      return `
-        <div class="term-cmd-result">
-          <strong class="term-highlight">LifeHub — Grounded Overview:</strong><br>
-          LifeHub is a local-first daily command deck and personal OS built for engineers. It combines offline agenda planning, expense tracking, weather feeds, and rapid keyboard-first workflows using IndexedDB.<br><br>
-          • <strong>Live Demo:</strong> <a href="https://lifehub-sage.vercel.app/" target="_blank" class="term-url">lifehub-sage.vercel.app ↗</a><br>
-          • <strong>Case Study:</strong> <a href="work/lifehub/index.html" class="term-url">Read Case Study ↗</a>
-        </div>
-      `;
+    if (q.includes('lifehub') || q.includes('life hub') || q.includes('productivity') || q.includes('habit') || q.includes('offline') || q.includes('indexeddb') || q.includes('timer')) {
+      return formatProjectExplanation(bySlug('lifehub'));
     }
 
     // 4. Teluguva
-    if (q.includes('teluguva') || q.includes('telugu') || q.includes('language') || q.includes('linguistic')) {
+    if (q.includes('teluguva') || q.includes('telugu') || q.includes('ocr') || q.includes('tesseract') || q.includes('translat') || q.includes('voice') || q.includes('linguistic')) {
+      return formatProjectExplanation(bySlug('teluguva'));
+    }
+
+    // 5. DevYatra / Templeora
+    if (q.includes('devyatra') || q.includes('templeora') || q.includes('temple') || q.includes('heritage') || q.includes('pilgrimage') || q.includes('maplibre') || q.includes('sanctuary')) {
+      return formatProjectExplanation(bySlug('devyatra'));
+    }
+
+    // 6. LaunchLens
+    if (q.includes('launchlens') || q.includes('launch lens') || q.includes('audit') || q.includes('lighthouse') || q.includes('playwright') || q.includes('seo') || q.includes('web quality') || q.includes('broken link')) {
+      return formatProjectExplanation(bySlug('launchlens'));
+    }
+
+    // All Projects / AI Work Overview
+    if (q.includes('project') || q.includes('built') || q.includes('build') || q.includes('product') || q.includes('work') || q.includes('ai ')) {
       return `
         <div class="term-cmd-result">
-          <strong class="term-highlight">Teluguva — Grounded Overview:</strong><br>
-          Teluguva is a contextual regional language accessibility bridge that makes digital content understandable through intuitive Telugu translations, phonetic transliteration, and voice synthesis.<br><br>
-          • <strong>Live Demo:</strong> <a href="https://teluguva.vercel.app" target="_blank" class="term-url">teluguva.vercel.app ↗</a><br>
-          • <strong>Case Study:</strong> <a href="work/teluguva/index.html" class="term-url">Read Case Study ↗</a>
+          <strong class="term-highlight">All 6 Shipped Products by Gokul Karpurapu:</strong><br><br>
+          ${PORTFOLIO_DATA.projects.map((p, idx) => `
+            <div>
+              <strong>0${idx + 1}. ${p.name}</strong> <span class="term-dim">(${p.category})</span><br>
+              ${p.solution}<br>
+              <span class="term-dim">Stack: ${p.stack}</span> · <a href="${p.caseStudy}" class="term-url">Case Study ↗</a> · <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="term-url">Live ↗</a>
+            </div>
+          `).join('<br>')}
+          <br><em>Ask about any project by name (e.g. "explain LaunchLens" or "how does AheadGuard AI work?") for its full problem, solution, stack, and links.</em>
         </div>
       `;
     }
 
-    // 5. DevYatra / Templeora
-    if (q.includes('devyatra') || q.includes('templeora') || q.includes('heritage') || q.includes('maplibre') || q.includes('sanctuary')) {
+    // Stack / Technologies
+    if (q.includes('stack') || q.includes('tech') || q.includes('skill') || q.includes('language') || q.includes('framework') || q.includes('database') || q.includes('tool')) {
       return `
         <div class="term-cmd-result">
-          <strong class="term-highlight">DevYatra (Templeora) — Grounded Overview:</strong><br>
-          DevYatra is a spatial Indic heritage intelligence platform and sacred sanctuary atlas, utilizing MapLibre GL for custom spatial cartography, chronological timelines, and offline vector storage.<br><br>
-          • <strong>Live Demo:</strong> <a href="https://templeora.vercel.app/" target="_blank" class="term-url">templeora.vercel.app ↗</a><br>
-          • <strong>Case Study:</strong> <a href="work/devyatra/index.html" class="term-url">Read Case Study ↗</a>
+          <strong class="term-highlight">Gokul's Technical Stack:</strong><br><br>
+          • <strong>Frontend &amp; Motion:</strong> ${PORTFOLIO_DATA.skills.frontend}<br>
+          • <strong>Backend &amp; Data:</strong> ${PORTFOLIO_DATA.skills.backend}<br>
+          • <strong>AI Engineering:</strong> ${PORTFOLIO_DATA.skills.ai}<br>
+          • <strong>Tooling &amp; Deploy:</strong> ${PORTFOLIO_DATA.skills.tooling}
         </div>
       `;
     }
@@ -864,21 +927,21 @@
       return `
         <div class="term-cmd-result">
           <strong class="term-highlight">Portfolio Motion &amp; Interactive Architecture:</strong><br>
-          GOKUL KARPURAPU opens with a rope-pulled SVG theatre curtain &amp; articulated character intro, transitioning into a Canvas 2D warm editorial sky backdrop and a concave CSS 3D 5-project carousel with autoplay and pause/resume controls.<br>
+          Gokul's portfolio opens with a GSAP 3D Architectural Portal reveal, backed by a Three.js embossed technology relief shader, an interactive 3D project preview stage, and a 3D Card Swap showcase for all 6 products.<br>
           • Try terminal command: <span class="term-highlight">mode read</span> or <span class="term-highlight">mode experience</span>
         </div>
       `;
     }
 
-    // Hire / Internship / Roles
-    if (q.includes('hire') || q.includes('intern') || q.includes('job') || q.includes('work with') || q.includes('available')) {
+    // Hire / Internship / Roles / About
+    if (q.includes('hire') || q.includes('intern') || q.includes('job') || q.includes('work with') || q.includes('available') || q.includes('contact') || q.includes('email')) {
       return `
         <div class="term-cmd-result">
-          <strong class="term-highlight">Availability for Opportunities:</strong><br>
+          <strong class="term-highlight">Availability &amp; Contact:</strong><br>
           Gokul is currently available for <strong>AI Engineering, Full-Stack Software Engineering, and Product Builder internships</strong>.<br>
           • Direct Email: <a href="mailto:gokulkarpurapu@gmail.com" class="term-url">gokulkarpurapu@gmail.com</a><br>
-          • LinkedIn: <a href="https://www.linkedin.com/in/gokul-karpurapu-8b234141b/" target="_blank" class="term-url">Connect on LinkedIn ↗</a><br>
-          • Verified Resume: <a href="assets/resume/resume.html" target="_blank" class="term-url">View 1-Page A4 Resume ↗</a>
+          • LinkedIn: <a href="https://www.linkedin.com/in/gokul-karpurapu-8b234141b/" target="_blank" rel="noopener noreferrer" class="term-url">Connect on LinkedIn ↗</a><br>
+          • Verified Resume: <a href="assets/resume/resume.html" target="_blank" rel="noopener noreferrer" class="term-url">View 1-Page A4 Resume ↗</a>
         </div>
       `;
     }
@@ -887,8 +950,8 @@
     return `
       <div class="term-cmd-result">
         <span class="term-highlight">Portfolio Knowledge Assistant:</span><br>
-        I have verified information about Gokul's 5 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>), his technical stack (React 19, Next.js 16, TypeScript, PostgreSQL, Canvas 2D, SVG Motion), and education at BITS Pilani &amp; Scaler.<br><br>
-        <em>Try asking: "Tell me about AheadGuard AI", "What stack does Gokul use?", or "Where did Gokul study?"</em>
+        Ask me about any of Gokul's 6 production builds (<strong>AheadGuard AI</strong>, <strong>VALTORA</strong>, <strong>LifeHub</strong>, <strong>Teluguva</strong>, <strong>DevYatra</strong>, <strong>LaunchLens</strong>), his tech stack, or his education at BITS Pilani &amp; Scaler.<br><br>
+        <em>Examples: "Explain LaunchLens", "How does AheadGuard AI work?", "What stack does Gokul use?", or "Where did Gokul study?"</em>
       </div>
     `;
   }
