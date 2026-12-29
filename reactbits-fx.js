@@ -626,49 +626,6 @@
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
       camera.position.set(0, 0, 11.5);
 
-      const spineGroup = new THREE.Group();
-      scene.add(spineGroup);
-
-      const segGeo = new THREE.TorusGeometry(0.88, 0.19, 10, 28);
-      const segMat = new THREE.MeshPhysicalMaterial({
-        color: 0x1e293b,
-        metalness: 0.78,
-        roughness: 0.18,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.12,
-        emissive: 0x0f172a,
-        emissiveIntensity: 0.35
-      });
-
-      const segments = [];
-      const segCount = 16;
-      for (let i = 0; i < segCount; i++) {
-        const mesh = new THREE.Mesh(segGeo, segMat);
-        const y = (i - (segCount - 1) / 2) * 0.62;
-        const scale = 0.72 + Math.sin((i / (segCount - 1)) * Math.PI) * 0.48;
-        mesh.position.set(0, y, 0);
-        mesh.scale.set(scale, scale * 0.78, scale);
-        mesh.rotation.x = Math.PI * 0.38;
-        mesh.rotation.z = i * 0.28;
-        spineGroup.add(mesh);
-        segments.push(mesh);
-      }
-
-      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
-      scene.add(ambientLight);
-
-      const cyanLight = new THREE.PointLight(0x22d3ee, 5.5, 22);
-      cyanLight.position.set(-4.2, 3.2, 5.0);
-      scene.add(cyanLight);
-
-      const violetLight = new THREE.PointLight(0xc084fc, 5.0, 22);
-      violetLight.position.set(4.2, -2.6, 4.6);
-      scene.add(violetLight);
-
-      const mintLight = new THREE.PointLight(0x34d399, 3.2, 18);
-      mintLight.position.set(0, 4.5, 3.5);
-      scene.add(mintLight);
-
       // Soft circular sprite texture for bokeh particles
       const spriteCanvas = document.createElement('canvas');
       spriteCanvas.width = 64;
@@ -749,13 +706,8 @@
         const angleDeg = parseFloat(track ? track.style.getPropertyValue('--gallery-angle') : '0') || 0;
         const angleRad = (angleDeg * Math.PI) / 180;
 
-        spineGroup.rotation.y = angleRad * 1.15 + curX * 0.28;
-        spineGroup.rotation.x = -curY * 0.18;
-        for (let i = 0; i < segments.length; i++) {
-          segments[i].rotation.z = i * 0.28 + angleRad * 0.65 + Math.sin(t * 0.7 + i * 0.35) * 0.14;
-        }
-
-        particles.rotation.y = angleRad * 0.35 + t * 0.03;
+        particles.rotation.y = angleRad * 0.35 + curX * 0.16 + t * 0.03;
+        particles.rotation.x = -curY * 0.08;
         particles.position.y = Math.sin(t * 0.45) * 0.18;
         renderer.render(scene, camera);
       };
@@ -765,8 +717,6 @@
         if (rafId) window.cancelAnimationFrame(rafId);
         window.removeEventListener('resize', resizeCanvas);
         shell.removeEventListener('pointermove', onPtrMove);
-        segGeo.dispose();
-        segMat.dispose();
         pGeo.dispose();
         pMat.dispose();
         spriteTex.dispose();
