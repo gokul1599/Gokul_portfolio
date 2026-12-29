@@ -259,10 +259,6 @@
   opacity: 1;
 }
 
-#work .ig-project-block.rb-spotlight::after {
-  display: none !important;
-}
-
 .ig-project-block.rb-spotlight .ig-project-media img {
   transition: transform 480ms var(--rb-ease), filter 320ms ease;
 }
