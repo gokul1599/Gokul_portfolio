@@ -139,10 +139,15 @@ const BASE = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lW
 const urlW = (id) => `${BASE}${id}_min.webp`;
 const urlP = (id) => `${BASE}${id}.png`;
 
+const DARK_UI_FILTER = 'invert(0.94) hue-rotate(180deg) saturate(1.12) contrast(1.05)';
+const PHOTO_LIFT_FILTER = 'brightness(1.34) contrast(1.05) saturate(1.12)';
+const LIGHT_UI_FILTER = 'brightness(1.04) contrast(1.03)';
+
 const MOMENTS = [
   {
     webp: '../assets/projects/aheadguard/aheadguard-evidence-ledger.webp',
     png: '../assets/projects/aheadguard/aheadguard-evidence-ledger.png',
+    filter: DARK_UI_FILTER,
     title: 'AheadGuard AI',
     where: '01 / DIGITAL TRUST · Next.js 15 · React 19 · TypeScript · Neon',
     sentence: 'Pre-action digital safety platform investigating suspicious links, recruitment offers, and payment requests before users commit.',
@@ -155,6 +160,7 @@ const MOMENTS = [
   {
     webp: '../assets/projects/valtora/valtora-cover.webp',
     png: '../assets/projects/valtora/valtora-cover.png',
+    filter: DARK_UI_FILTER,
     title: 'VALTORA',
     where: '02 / VENTURE STRATEGY · Next.js 16 · Groq · Prisma 7 · Three.js',
     sentence: 'Analytical AI co-founder turning raw startup ideas into 12-module venture blueprints with TAM/SAM/SOM sizing and risk analysis.',
@@ -167,6 +173,7 @@ const MOMENTS = [
   {
     webp: '../assets/projects/lifehub/lifehub-cover.webp',
     png: '../assets/projects/lifehub/lifehub-cover.png',
+    filter: LIGHT_UI_FILTER,
     title: 'LifeHub',
     where: '03 / PERSONAL SYSTEMS · React 19 · Vite · Appwrite · IndexedDB',
     sentence: 'Local-first personal operating system unifying habit tracking, focus timers, tasks, and daily planning in one workspace.',
@@ -179,6 +186,7 @@ const MOMENTS = [
   {
     webp: '../assets/projects/teluguva/teluguva-cover.webp',
     png: '../assets/projects/teluguva/teluguva-cover.png',
+    filter: DARK_UI_FILTER,
     title: 'Teluguva',
     where: '04 / LANGUAGE AI · Next.js · Tesseract OCR · Groq · Web Speech',
     sentence: 'Bilingual English-to-Telugu translation workspace with OCR document extraction and natural voice playback.',
@@ -191,6 +199,7 @@ const MOMENTS = [
   {
     webp: '../assets/projects/devyatra/devyatra-cover.webp',
     png: '../assets/projects/devyatra/devyatra-cover.png',
+    filter: PHOTO_LIFT_FILTER,
     title: 'DevYatra / Templeora',
     where: '05 / HERITAGE ATLAS · Next.js 16 · MapLibre GL · TypeScript',
     sentence: 'Interactive geospatial heritage atlas mapping Indian temples with architectural chronology and pilgrimage routes.',
@@ -203,6 +212,7 @@ const MOMENTS = [
   {
     webp: '../assets/projects/launchlens/launchlens-cover.webp',
     png: '../assets/projects/launchlens/launchlens-cover.png',
+    filter: LIGHT_UI_FILTER,
     title: 'LaunchLens',
     where: '06 / WEB QUALITY · Next.js 15 · Playwright · Lighthouse · Drizzle',
     sentence: 'Open-source website quality intelligence platform scanning performance, WCAG accessibility, SEO, and security headers.',
@@ -215,12 +225,12 @@ const MOMENTS = [
 ];
 
 const WALL_EXTRAS = [
-  { webp: '../assets/projects/aheadguard/aheadguard-dashboard.webp', png: '../assets/projects/aheadguard/aheadguard-dashboard.png' },
-  { webp: '../assets/projects/aheadguard/aheadguard-investigation.webp', png: '../assets/projects/aheadguard/aheadguard-investigation.png' },
-  { webp: '../assets/projects/aheadguard/aheadguard-risk-high.webp', png: '../assets/projects/aheadguard/aheadguard-risk-high.png' },
-  { webp: '../assets/projects/aheadguard/aheadguard-chrome-extension.webp', png: '../assets/projects/aheadguard/aheadguard-chrome-extension.png' },
-  { webp: '../assets/projects/aheadguard/aheadguard-mobile.webp', png: '../assets/projects/aheadguard/aheadguard-mobile.png' },
-  { webp: '../assets/projects/launchlens/launchlens-dashboard.webp', png: '../assets/projects/launchlens/launchlens-dashboard.png' }
+  { webp: '../assets/projects/aheadguard/aheadguard-dashboard.webp', png: '../assets/projects/aheadguard/aheadguard-dashboard.png', filter: DARK_UI_FILTER },
+  { webp: '../assets/projects/aheadguard/aheadguard-investigation.webp', png: '../assets/projects/aheadguard/aheadguard-investigation.png', filter: DARK_UI_FILTER },
+  { webp: '../assets/projects/aheadguard/aheadguard-risk-high.webp', png: '../assets/projects/aheadguard/aheadguard-risk-high.png', filter: DARK_UI_FILTER },
+  { webp: '../assets/projects/aheadguard/aheadguard-chrome-extension.webp', png: '../assets/projects/aheadguard/aheadguard-chrome-extension.png', filter: DARK_UI_FILTER },
+  { webp: '../assets/projects/aheadguard/aheadguard-mobile.webp', png: '../assets/projects/aheadguard/aheadguard-mobile.png', filter: DARK_UI_FILTER },
+  { webp: '../assets/projects/launchlens/launchlens-dashboard.webp', png: '../assets/projects/launchlens/launchlens-dashboard.png', filter: LIGHT_UI_FILTER }
 ];
 
 const ART_IDS = {
@@ -534,24 +544,31 @@ async function boot() {
   }, 4080, 1920);
   const wallBoardTex = wallBoardObj.tex;
 
-  const loadedProjectImgs = new Array(MOMENTS.length).fill(null);
+  const loadedProjectItems = new Array(MOMENTS.length).fill(null);
   function repaintWallBoard() {
-    const pool = [...loadedProjectImgs, ...wallExtraImgs].filter((x) => x && x.naturalWidth > 0);
+    const pool = [...loadedProjectItems, ...wallExtraImgs].filter((x) => x && x.img && x.img.naturalWidth > 0);
     if (!pool.length) return;
     const ctx = wallBoardObj.canvas.getContext('2d');
     const cw = 680, ch = 384;
     for (let idx = 0; idx < 27; idx++) {
-      const srcImg = pool[idx % pool.length];
-      ctx.drawImage(srcImg, 0, 0, srcImg.naturalWidth, srcImg.naturalHeight, (idx % 6) * cw, Math.floor(idx / 6) * ch, cw, ch);
+      const item = pool[idx % pool.length];
+      ctx.save();
+      ctx.filter = item.filter || 'none';
+      ctx.drawImage(item.img, 0, 0, item.img.naturalWidth, item.img.naturalHeight, (idx % 6) * cw, Math.floor(idx / 6) * ch, cw, ch);
+      ctx.restore();
     }
     wallBoardTex.needsUpdate = true;
   }
 
   MOMENTS.forEach((m, i) => {
     loadPair(m.webp, m.png, (img) => {
-      loadedProjectImgs[i] = img;
+      loadedProjectItems[i] = { img, filter: m.filter };
       const c = photoTexs[i].canvas;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.filter = m.filter || 'none';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      ctx.restore();
       photoTexs[i].tex.needsUpdate = true;
       photoTexs[i].url = c.toDataURL('image/jpeg', 0.72);
       if (typeof updateSlotButtons === 'function') updateSlotButtons();
@@ -561,7 +578,7 @@ async function boot() {
 
   WALL_EXTRAS.forEach((w, i) => {
     loadPair(w.webp, w.png, (img) => {
-      wallExtraImgs[i] = img;
+      wallExtraImgs[i] = { img, filter: w.filter };
       repaintWallBoard();
     });
   });
