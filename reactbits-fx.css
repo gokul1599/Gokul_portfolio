@@ -486,6 +486,11 @@
 }
 
 /* Reduced Motion & Coarse Touch Protections */
+#ai-assistant,
+#journey {
+  scroll-margin-top: 84px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rb-nav-pill,
   .rb-specular,
@@ -1255,6 +1260,11 @@
   }
 }
 
+#ai-assistant,
+#journey {
+  scroll-margin-top: 84px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ig-projects-reel.is-deck .ig-project-block,
   .work-progress-fill,
@@ -1626,6 +1636,11 @@
   }
 }
 
+#ai-assistant,
+#journey {
+  scroll-margin-top: 84px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #cinematic-intro {
     display: none !important;
@@ -1732,6 +1747,11 @@
   background: #1D2120 !important;
   border-color: rgba(167, 243, 208, 0.45) !important;
   box-shadow: 0 16px 32px rgba(17, 17, 17, 0.22);
+}
+
+#ai-assistant,
+#journey {
+  scroll-margin-top: 84px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2834,6 +2854,11 @@ html[data-mode="read"] #immersive-3d-gallery.is-active-theory .gallery-active-de
 
 .channel-unit:hover {
   transform: translate3d(0, -2px, 0);
+}
+
+#ai-assistant,
+#journey {
+  scroll-margin-top: 84px;
 }
 
 @media (prefers-reduced-motion: reduce) {
