@@ -1347,6 +1347,9 @@
 /* 12. ACTIVE THEORY-INSPIRED INTERACTIVE 3D PREVIEW STAGE */
 #immersive-3d-gallery.is-active-theory {
   position: relative;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
   border-radius: 26px;
   overflow: hidden;
   background: radial-gradient(ellipse at 52% 45%, #141B31 0%, #0A0D16 58%, #06080E 100%) !important;
@@ -1356,22 +1359,30 @@
 
 #immersive-3d-gallery.is-active-theory .gallery-3d-viewport {
   position: relative;
+  flex: 1 1 auto;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent !important;
 }
 
-.gallery-webgl-canvas {
-  position: absolute;
-  inset: 0;
+#immersive-3d-gallery.is-active-theory .gallery-3d-stage {
   width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-webgl-canvas {
+  display: none;
 }
 
 #immersive-3d-gallery.is-active-theory .gallery-3d-track {
   position: relative;
   z-index: 2;
-  margin-top: -12px;
+  margin-top: 0;
 }
 
 #immersive-3d-gallery.is-active-theory .gallery-3d-panel {
