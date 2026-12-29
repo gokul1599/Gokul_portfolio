@@ -54,15 +54,8 @@
   .intro h1{margin:0;font-weight:600;font-size:clamp(52px,8.5vw,136px);line-height:.86;letter-spacing:-.065em;margin-left:-.05em}
   html.down .intro,html.focus .intro{opacity:0;transform:translate3d(0,-24px,0);pointer-events:none}
 
-  .hud{position:fixed;left:var(--pad);right:var(--pad);bottom:var(--pad);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
+  .hud{position:fixed;left:var(--pad);right:var(--pad);bottom:var(--pad);display:flex;align-items:flex-end;justify-content:flex-end;gap:24px;opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
   html.pond:not(.focus) .hud{opacity:1}
-  .hud-left{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .tip{margin:0;font-size:15px;color:var(--print);min-height:1.4em}
-  .slots{display:flex;gap:8px;flex-wrap:nowrap}
-  .slot{width:58px;height:36px;padding:0;border:2px solid rgba(233,230,212,.5);border-radius:2px;background-color:rgba(7,28,24,.5);background-size:cover;background-position:center;cursor:pointer;transition:transform .22s var(--ease),border-color .22s var(--ease)}
-  .slot.filled{border-color:var(--print)}
-  .slot:hover{transform:translate3d(0,-4px,0)}
-  html.pond:not(.focus) .slot{pointer-events:auto}
 
   .still{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex-shrink:0}
   .still-lbl{font-size:14px;color:var(--print)}
@@ -118,11 +111,7 @@
     </label>
   </div>
 
-  <section class="hud" aria-label="Pond controls and stillness timer">
-    <div class="hud-left">
-      <p class="tip" id="tip" aria-live="polite">Click a floating project to inspect it.</p>
-      <div class="slots" id="slots" role="group" aria-label="Kept projects"></div>
-    </div>
+  <section class="hud" aria-label="Stillness timer">
     <div class="still">
       <span class="still-lbl">Still for</span>
       <span class="clock" id="clock">0:00</span>
@@ -138,7 +127,6 @@
       <a href="../work/aheadguard/index.html" class="solid" id="mCaseLink">Case Study →</a>
       <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-btn" id="mLiveLink">Live App ↗</a>
       <a href="https://github.com/gokul1599/AheadGuard-Ai" target="_blank" rel="noopener noreferrer" class="text-btn" id="mGitLink">GitHub ↗</a>
-      <button type="button" class="text-btn" id="keepBtn">Keep it</button>
       <button type="button" class="text-btn" id="backBtn">Put it back</button>
     </div>
   </section>
@@ -247,8 +235,6 @@ const html = document.documentElement;
 const canvas = document.getElementById('gl');
 const timeSlider = document.getElementById('timeSlider');
 const timeNameEl = document.getElementById('timeName');
-const tipEl = document.getElementById('tip');
-const slotsEl = document.getElementById('slots');
 const clockEl = document.getElementById('clock');
 const longestEl = document.getElementById('longest');
 const mTitle = document.getElementById('mTitle');
@@ -257,7 +243,6 @@ const mSentence = document.getElementById('mSentence');
 const mCaseLink = document.getElementById('mCaseLink');
 const mLiveLink = document.getElementById('mLiveLink');
 const mGitLink = document.getElementById('mGitLink');
-const keepBtn = document.getElementById('keepBtn');
 const backBtn = document.getElementById('backBtn');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1509,28 +1494,7 @@ async function boot() {
   });
   scene.add(new THREE.Points(ffGeo, ffMat));
 
-  /* ---------- Basket Slots UI ---------- */
-  const slotBtns = MOMENTS.map((m, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'slot';
-    b.setAttribute('aria-label', `Catch: ${m.title}`);
-    b.addEventListener('click', () => {
-      if (heldPhoto) return;
-      catchPhoto(photos[i], true);
-    });
-    slotsEl.appendChild(b);
-    return b;
-  });
-
-  function updateSlotButtons() {
-    photos.forEach((p, i) => {
-      const b = slotBtns[i];
-      b.classList.toggle('filled', p.kept);
-      b.style.backgroundImage = p.kept ? `url(${photoTexs[i].url})` : '';
-      b.setAttribute('aria-label', p.kept ? `Look again: ${p.moment.title}` : `Catch: ${p.moment.title}`);
-    });
-  }
+  function updateSlotButtons() {}
 
   /* ---------- Interaction & State ---------- */
   let targetTimeOfDay = 0.12;
@@ -1585,7 +1549,7 @@ async function boot() {
     resetStillness();
   });
 
-  function setTip(text) { tipEl.textContent = text; }
+  function setTip() {}
 
   function lockScroll() {
     lockedScrollY = window.scrollY;
@@ -1676,7 +1640,6 @@ async function boot() {
     html.classList.remove('shown');
   }
 
-  keepBtn.addEventListener('click', keepHeldPhoto);
   backBtn.addEventListener('click', returnHeldPhoto);
   window.addEventListener('keydown', (e) => {
     resetStillness();
@@ -2251,7 +2214,7 @@ async function boot() {
 
         if (holdT >= 1) {
           holdPhase = 'held';
-          keepBtn.focus({ preventScroll: true });
+          if (mCaseLink) mCaseLink.focus({ preventScroll: true });
         }
       } else if (holdPhase === 'held') {
         const dest = getRestTransform(p);
