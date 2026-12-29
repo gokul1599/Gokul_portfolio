@@ -602,23 +602,6 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    // Iridescent 3D central spine vertebrae
-    const spineGroup = new THREE.Group();
-    const segGeo = new THREE.TorusGeometry(0.95, 0.24, 12, 28);
-    const segMat = new THREE.MeshNormalMaterial({ wireframe: false, transparent: true, opacity: 0.72 });
-    const wireMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.22 });
-    for (let i = -5; i <= 5; i++) {
-      const seg = new THREE.Mesh(segGeo, segMat);
-      seg.position.set(Math.sin(i * 0.45) * 0.28, i * 0.78, Math.cos(i * 0.45) * 0.2);
-      seg.rotation.set(Math.PI * 0.38 + i * 0.08, i * 0.34, i * 0.12);
-      const s = 0.72 + Math.cos(i * 0.3) * 0.24;
-      seg.scale.set(s, s * 0.85, s);
-      const wire = new THREE.Mesh(segGeo, wireMat);
-      seg.add(wire);
-      spineGroup.add(seg);
-    }
-    scene.add(spineGroup);
-
     // Floating multi-color bokeh particles
     const count = 95;
     const positions = new Float32Array(count * 3);
@@ -685,9 +668,7 @@
       const angleRad = (parseFloat(angleStr) || 0) * (Math.PI / 180);
 
       if (!reducedMotion.matches) {
-        spineGroup.rotation.y = angleRad * 0.35 + t * 0.22 + px * 0.35;
-        spineGroup.rotation.x = -py * 0.18;
-        particles.rotation.y = t * 0.05 + px * 0.22;
+        particles.rotation.y = angleRad * 0.18 + t * 0.05 + px * 0.22;
         particles.rotation.x = -py * 0.12;
       }
       camera.position.x = px * 0.65;
