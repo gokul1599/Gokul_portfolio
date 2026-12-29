@@ -555,10 +555,11 @@
     shell.classList.add('is-active-theory');
 
     const atButtons = Array.from(shell.querySelectorAll('.gallery-at-item'));
-    const dots = Array.from(document.querySelectorAll('#gallery-active-info .gallery-dot'));
+    const panels = Array.from(shell.querySelectorAll('.gallery-3d-panel'));
 
     const syncAtButtons = () => {
-      const activeIdx = dots.findIndex((d) => d.classList.contains('is-active'));
+      const activeIdx = panels.findIndex((p) => p.classList.contains('is-active'));
+      if (activeIdx < 0) return;
       atButtons.forEach((btn, idx) => {
         btn.classList.toggle('is-active', idx === activeIdx);
       });
@@ -567,15 +568,17 @@
     atButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.atIndex || 0);
-        const dot = dots[idx];
-        if (dot) dot.click();
-        syncAtButtons();
+        if (typeof window.gokulGalleryStepTo === 'function') {
+          window.gokulGalleryStepTo(idx);
+        }
+        atButtons.forEach((b, i) => b.classList.toggle('is-active', i === idx));
       });
     });
 
-    if (dots.length) {
-      const dotObserver = new MutationObserver(syncAtButtons);
-      dots.forEach((d) => dotObserver.observe(d, { attributes: true, attributeFilter: ['class'] }));
+    if (panels.length && 'MutationObserver' in window) {
+      const panelObserver = new MutationObserver(syncAtButtons);
+      panels.forEach((p) => panelObserver.observe(p, { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('pagehide', () => panelObserver.disconnect(), { once: true });
       syncAtButtons();
     }
   }
