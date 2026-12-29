@@ -684,20 +684,40 @@
       syncAtButtons();
     }
 
-    // Kinetic monospace scramble + chromatic split on active card title when scrolling
+    // Kinetic monospace glyph-scramble + RGB chromatic split on card titles when scrolling
     let lastAngleStr = track ? track.style.getPropertyValue('--gallery-angle') : '';
-    let scrambleTimer = null;
+    let scrambleRaf = 0;
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/[]';
     const triggerKineticScramble = () => {
+      if (reduced.matches) return;
       const activePanel = shell.querySelector('.gallery-3d-panel.is-active');
       const nameEl = activePanel ? activePanel.querySelector('.gallery-panel-name') : null;
-      if (!nameEl || reduced.matches) return;
+      if (!nameEl) return;
+      const orig = nameEl.dataset.origText || nameEl.textContent || '';
+      nameEl.dataset.origText = orig;
       nameEl.classList.add('is-kinetic-scramble');
-      if (scrambleTimer) window.clearTimeout(scrambleTimer);
-      scrambleTimer = window.setTimeout(() => {
-        shell.querySelectorAll('.gallery-panel-name.is-kinetic-scramble').forEach((n) => {
-          n.classList.remove('is-kinetic-scramble');
-        });
-      }, 190);
+      if (scrambleRaf) window.cancelAnimationFrame(scrambleRaf);
+      const t0 = performance.now();
+      const dur = 280;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const locked = Math.floor(p * orig.length);
+        let out = '';
+        for (let i = 0; i < orig.length; i++) {
+          const ch = orig[i];
+          if (ch === ' ' || ch === '/' || i < locked) out += ch;
+          else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+        }
+        nameEl.textContent = out;
+        if (p < 1) {
+          scrambleRaf = window.requestAnimationFrame(step);
+        } else {
+          nameEl.textContent = orig;
+          nameEl.classList.remove('is-kinetic-scramble');
+          scrambleRaf = 0;
+        }
+      };
+      scrambleRaf = window.requestAnimationFrame(step);
     };
 
     if (track && 'MutationObserver' in window && !reduced.matches) {
@@ -741,19 +761,20 @@
       sctx.fillRect(0, 0, 64, 64);
       const spriteTex = new THREE.CanvasTexture(spriteCanvas);
 
-      const particleCount = window.innerWidth < 768 ? 48 : 96;
+      const particleCount = window.innerWidth < 768 ? 80 : 180;
       const pPos = new Float32Array(particleCount * 3);
       const pCol = new Float32Array(particleCount * 3);
       const palette = [
         new THREE.Color(0x22d3ee),
-        new THREE.Color(0xc084fc),
+        new THREE.Color(0xe879f9),
         new THREE.Color(0xa7f3d0),
-        new THREE.Color(0xfbbf24)
+        new THREE.Color(0xfbbf24),
+        new THREE.Color(0x818cf8)
       ];
       for (let i = 0; i < particleCount; i++) {
-        pPos[i * 3] = (Math.random() - 0.5) * 14;
-        pPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
-        pPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        pPos[i * 3] = (Math.random() - 0.5) * 16;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 11;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 8;
         const c = palette[i % palette.length];
         pCol[i * 3] = c.r;
         pCol[i * 3 + 1] = c.g;
@@ -763,11 +784,11 @@
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
       pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
       const pMat = new THREE.PointsMaterial({
-        size: 0.24,
+        size: 0.30,
         map: spriteTex,
         vertexColors: true,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.80,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       });

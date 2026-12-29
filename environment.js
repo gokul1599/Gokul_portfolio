@@ -1518,7 +1518,9 @@
       }
       const op = absDiff <= 72 ? 1 : clamp(1 - (absDiff - 72) / 108, 0.22, 1);
       const focusZ = staticMode ? 0 : clamp(1 - absDiff / 60, 0, 1) * (mobile ? 18 : 34);
-      const spiralStepY = mobile ? 26 : 46;
+      const spiralStepY = document.body.classList.contains('projects-standalone-page')
+        ? (mobile ? 34 : 66)
+        : (mobile ? 26 : 46);
       const spiralY = staticMode ? 0 : (diff / 60) * spiralStepY;
       const spiralScale = staticMode ? 1 : clamp(1.06 - (absDiff / 180) * 0.28, 0.78, 1.06);
       const spiralTilt = staticMode ? 0 : clamp(-diff * 0.04, -6, 6);
