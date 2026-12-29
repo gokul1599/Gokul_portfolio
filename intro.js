@@ -18,6 +18,8 @@
   const seamBeam = seam ? seam.querySelector('.portal-seam-beam') : null;
   const seamCore = seam ? seam.querySelector('.portal-seam-core') : null;
   const typography = document.getElementById('portal-typography');
+  const kineticFrame = document.getElementById('portal-kinetic-frame');
+  const kineticBar = document.getElementById('portal-kinetic-bar');
   const welcomeEl = document.getElementById('portal-welcome');
   const brandEl = document.getElementById('portal-brand');
   const roleText = overlay.querySelector('.portal-role-text');
@@ -202,25 +204,36 @@
       gsap.set(brandEl, { yPercent: 112, scale: 0.96, opacity: 0 });
     }
     gsap.set(philSeps, { scaleX: 0, opacity: 0 });
+    if (kineticFrame) gsap.set(kineticFrame, { scale: 0.92, opacity: 0 });
+    if (kineticBar) gsap.set(kineticBar, { scaleX: 0, opacity: 0 });
     if (sheens.length) gsap.set(sheens, { xPercent: -24, opacity: 0.55 });
     if (seam) gsap.set(seam, { opacity: 0 });
     if (seamBeam) gsap.set(seamBeam, { scaleY: 0, opacity: 0, transformOrigin: '50% 50%' });
     if (seamCore) gsap.set(seamCore, { opacity: 0 });
 
-    // 0. Subtle metallic sheen sweeps across the closed panels
+    // 0. Subtle metallic sheen + kinetic framing brackets expand around title lockup
     if (sheens.length) {
       timeline.to(sheens, { xPercent: 24, opacity: 0.95, duration: 2.30, ease: 'sine.inOut' }, 0.05);
     }
+    if (kineticFrame) {
+      timeline.to(kineticFrame, { scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' }, 0.14);
+    }
 
-    // 1. React Bits DecryptedText + SplitText + BlurText sequence (0.12s -> 1.15s)
+    // 1. React Bits DecryptedText + Jitter-style tracking settle + SplitText + BlurText (0.12s -> 1.15s)
     timeline
-      .to(welcomeEl, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.42,
-        ease: 'power3.out',
-        onStart: () => scrambleReveal(welcomeEl, 420)
-      }, 0.12);
+      .fromTo(
+        welcomeEl,
+        { yPercent: 115, letterSpacing: '0.42em', opacity: 0 },
+        {
+          yPercent: 0,
+          letterSpacing: '0.28em',
+          opacity: 1,
+          duration: 0.48,
+          ease: 'power3.out',
+          onStart: () => scrambleReveal(welcomeEl, 420)
+        },
+        0.12
+      );
 
     if (brandChars.length) {
       timeline.to(brandChars, {
@@ -247,12 +260,16 @@
       onStart: () => scrambleReveal(roleText, 480)
     }, 0.72);
 
-    // 2. Dedicated "LEARN. BUILD. REPEAT." staggered BlurText moment (1.08s -> 1.88s)
+    if (kineticBar) {
+      timeline.to(kineticBar, { scaleX: 1, opacity: 0.9, duration: 0.52, ease: 'expo.out' }, 0.86);
+    }
+
+    // 2. Dedicated "LEARN. BUILD. REPEAT." rhythmic kinetic 3-beat reveal (1.08s -> 1.88s)
     philWords.forEach((word, idx) => {
       timeline.fromTo(
         word,
-        { yPercent: 115, filter: isMobile ? 'none' : 'blur(6px)', opacity: 0 },
-        { yPercent: 0, filter: 'blur(0px)', opacity: 1, duration: 0.46, ease: 'power3.out' },
+        { yPercent: 115, scale: 0.94, filter: isMobile ? 'none' : 'blur(6px)', opacity: 0 },
+        { yPercent: 0, scale: 1, filter: 'blur(0px)', opacity: 1, duration: 0.44, ease: 'power3.out' },
         1.08 + idx * 0.19
       );
       if (philSeps[idx]) {
