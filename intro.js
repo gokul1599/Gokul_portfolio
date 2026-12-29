@@ -13,6 +13,7 @@
   const skipBtn = document.getElementById('cinematic-intro-skip');
   const panelLeft = document.getElementById('portal-panel-left');
   const panelRight = document.getElementById('portal-panel-right');
+  const sheens = Array.from(overlay.querySelectorAll('.portal-panel-sheen'));
   const seam = document.getElementById('portal-seam');
   const seamBeam = seam ? seam.querySelector('.portal-seam-beam') : null;
   const seamCore = seam ? seam.querySelector('.portal-seam-core') : null;
@@ -124,92 +125,109 @@
     });
 
     // Initial hidden states for GPU-composited reveals (seam hidden until the end)
-    gsap.set([welcomeEl, brandEl, roleText, ...philWords], {
+    gsap.set([welcomeEl, roleText, ...philWords], {
       yPercent: 115,
       opacity: 0
     });
+    gsap.set(brandEl, {
+      yPercent: 112,
+      scale: 0.96,
+      opacity: 0
+    });
     gsap.set(philSeps, { scaleX: 0, opacity: 0 });
+    if (sheens.length) gsap.set(sheens, { xPercent: -24, opacity: 0.55 });
     if (seam) gsap.set(seam, { opacity: 0 });
     if (seamBeam) gsap.set(seamBeam, { scaleY: 0, opacity: 0, transformOrigin: '50% 50%' });
     if (seamCore) gsap.set(seamCore, { opacity: 0 });
 
-    // 1. Staged identity typography reveal (0.12s -> 1.00s)
-    timeline
-      .to(welcomeEl, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.12)
-      .to(brandEl, { yPercent: 0, opacity: 1, duration: 0.58, ease: 'power3.out' }, 0.28)
-      .to(roleText, { yPercent: 0, opacity: 1, duration: 0.46, ease: 'power3.out' }, 0.54);
+    // 0. Subtle metallic sheen sweeps across the closed panels
+    if (sheens.length) {
+      timeline.to(sheens, { xPercent: 24, opacity: 0.95, duration: 2.30, ease: 'sine.inOut' }, 0.05);
+    }
 
-    // 2. Dedicated "LEARN. BUILD. REPEAT." staggered moment (0.90s -> 1.70s)
+    // 1. Staged identity typography reveal (0.12s -> 1.05s)
+    timeline
+      .to(welcomeEl, { yPercent: 0, opacity: 1, duration: 0.50, ease: 'power3.out' }, 0.12)
+      .to(brandEl, { yPercent: 0, scale: 1, opacity: 1, duration: 0.68, ease: 'power4.out' }, 0.28)
+      .to(roleText, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.56);
+
+    // 2. Dedicated "LEARN. BUILD. REPEAT." staggered moment (0.94s -> 1.75s)
     philWords.forEach((word, idx) => {
       timeline.to(word, {
         yPercent: 0,
         opacity: 1,
-        duration: 0.42,
+        duration: 0.46,
         ease: 'power3.out'
-      }, 0.90 + idx * 0.18);
+      }, 0.94 + idx * 0.19);
       if (philSeps[idx]) {
         timeline.to(philSeps[idx], {
           scaleX: 1,
           opacity: 0.65,
-          duration: 0.28,
+          duration: 0.30,
           ease: 'power2.out'
-        }, 1.02 + idx * 0.18);
+        }, 1.06 + idx * 0.19);
       }
     });
 
-    // 3. Typography lifts & hides, THEN the central white seam line appears right before panels open
+    // 3. Typography lifts & hides, THEN the central white seam line ignites + micro-unseals, then swings open in 3D
     timeline
       .to(typography, {
-        y: -18,
+        y: -22,
+        scale: 0.985,
         opacity: 0,
-        duration: 0.34,
+        duration: 0.36,
         ease: 'power2.in',
         onComplete: () => {
           if (typography) typography.style.visibility = 'hidden';
         }
-      }, 2.00)
+      }, 2.02)
       .to(skipBtn, {
         opacity: 0,
-        duration: 0.25,
+        duration: 0.24,
         ease: 'power2.out'
       }, 2.10);
 
     if (seam) {
-      timeline.to(seam, { opacity: 1, duration: 0.18, ease: 'power2.out' }, 2.34);
+      timeline.to(seam, { opacity: 1, duration: 0.16, ease: 'power2.out' }, 2.34);
     }
     if (seamBeam) {
-      timeline.to(seamBeam, { scaleY: 1, opacity: 1, duration: 0.30, ease: 'power2.out' }, 2.34);
+      timeline.to(seamBeam, { scaleY: 1, opacity: 1, duration: 0.32, ease: 'power3.out' }, 2.34);
     }
     if (seamCore) {
-      timeline.to(seamCore, { opacity: 0.85, duration: 0.25, ease: 'power2.out' }, 2.36);
+      timeline.to(seamCore, { opacity: 0.92, duration: 0.28, ease: 'power2.out' }, 2.36);
     }
 
+    // Micro-unseal tension beat (2.52s -> 2.68s) before full 3D portal swing
     timeline
+      .to(panelLeft, { xPercent: -1.4, z: isMobile ? 0 : 18, duration: 0.18, ease: 'power2.out' }, 2.50)
+      .to(panelRight, { xPercent: 1.4, z: isMobile ? 0 : 18, duration: 0.18, ease: 'power2.out' }, 2.50)
       .add(() => {
         if (typography) typography.style.visibility = 'hidden';
         overlay.classList.add('is-portal-open');
       }, 2.66);
 
     if (seam) {
-      timeline.to(seam, { opacity: 0, duration: 0.30, ease: 'power2.out' }, 2.70);
+      timeline.to(seam, { opacity: 0, duration: 0.32, ease: 'power2.out' }, 2.70);
     }
     if (ambient) {
-      timeline.to(ambient, { opacity: 0, duration: 0.82, ease: 'power2.out' }, 2.70);
+      timeline.to(ambient, { opacity: 0, duration: 0.95, ease: 'power2.out' }, 2.68);
     }
 
     timeline
       .to(panelLeft, {
-        xPercent: -104,
-        rotateY: isMobile ? 0 : 22,
-        z: isMobile ? 0 : 90,
-        duration: isMobile ? 0.80 : 1.00,
+        xPercent: -108,
+        rotateY: isMobile ? 0 : 30,
+        z: isMobile ? 0 : 140,
+        scale: isMobile ? 0.98 : 1.04,
+        duration: isMobile ? 0.85 : 1.15,
         ease: 'expo.inOut'
       }, 2.66)
       .to(panelRight, {
-        xPercent: 104,
-        rotateY: isMobile ? 0 : -22,
-        z: isMobile ? 0 : 90,
-        duration: isMobile ? 0.80 : 1.00,
+        xPercent: 108,
+        rotateY: isMobile ? 0 : -30,
+        z: isMobile ? 0 : 140,
+        scale: isMobile ? 0.98 : 1.04,
+        duration: isMobile ? 0.85 : 1.15,
         ease: 'expo.inOut'
       }, 2.66);
   } else {

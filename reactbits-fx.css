@@ -1204,7 +1204,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  perspective: 1400px;
+  perspective: 1600px;
   perspective-origin: 50% 50%;
   transform-style: preserve-3d;
   pointer-events: none;
@@ -1212,9 +1212,9 @@
 
 .portal-panel {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.3%;
+  top: -2%;
+  bottom: -2%;
+  width: 50.4%;
   overflow: hidden;
   will-change: transform;
   backface-visibility: hidden;
@@ -1234,35 +1234,38 @@
   position: absolute;
   inset: 0;
   background:
+    radial-gradient(circle at 100% 50%, rgba(255, 255, 255, 0.045) 0%, transparent 55%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.015) 0 1px,
-      transparent 1px 64px
+      rgba(255, 255, 255, 0.018) 0 1px,
+      transparent 1px 72px
     ),
-    linear-gradient(145deg, #171A1F 0%, #0D0F13 52%, #060709 100%);
+    linear-gradient(155deg, #1A1E25 0%, #0E1015 48%, #060709 100%);
 }
 
 .portal-panel-right .portal-panel-surface {
   background:
+    radial-gradient(circle at 0% 50%, rgba(255, 255, 255, 0.045) 0%, transparent 55%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.015) 0 1px,
-      transparent 1px 64px
+      rgba(255, 255, 255, 0.018) 0 1px,
+      transparent 1px 72px
     ),
-    linear-gradient(215deg, #171A1F 0%, #0D0F13 52%, #060709 100%);
+    linear-gradient(205deg, #1A1E25 0%, #0E1015 48%, #060709 100%);
 }
 
 .portal-panel-sheen {
   position: absolute;
-  inset: 0;
+  inset: -15% -35%;
   background: linear-gradient(
-    118deg,
-    transparent 24%,
-    rgba(255, 255, 255, 0.035) 47%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.025) 53%,
-    transparent 76%
+    112deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.025) 44%,
+    rgba(255, 255, 255, 0.095) 50%,
+    rgba(167, 243, 208, 0.035) 54%,
+    transparent 68%
   );
+  will-change: transform;
 }
 
 .portal-panel-bevel {
@@ -1271,21 +1274,21 @@
 }
 
 .portal-panel-left .portal-panel-bevel {
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.02), 24px 0 60px rgba(0, 0, 0, 0.72);
-  transition: box-shadow 260ms ease;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.04), 28px 0 72px rgba(0, 0, 0, 0.78);
+  transition: box-shadow 320ms ease;
 }
 
 .portal-panel-right .portal-panel-bevel {
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.02), -24px 0 60px rgba(0, 0, 0, 0.72);
-  transition: box-shadow 260ms ease;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.04), -28px 0 72px rgba(0, 0, 0, 0.78);
+  transition: box-shadow 320ms ease;
 }
 
 #cinematic-intro.is-portal-open .portal-panel-left .portal-panel-bevel {
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.22), 24px 0 60px rgba(0, 0, 0, 0.72);
+  box-shadow: inset -2px 0 0 rgba(255, 255, 255, 0.34), inset -12px 0 28px rgba(167, 243, 208, 0.08), 34px 0 84px rgba(0, 0, 0, 0.85);
 }
 
 #cinematic-intro.is-portal-open .portal-panel-right .portal-panel-bevel {
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.22), -24px 0 60px rgba(0, 0, 0, 0.72);
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.34), inset 12px 0 28px rgba(167, 243, 208, 0.08), -34px 0 84px rgba(0, 0, 0, 0.85);
 }
 
 .portal-seam {
