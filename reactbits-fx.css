@@ -1816,7 +1816,7 @@ body.projects-standalone-page #immersive-3d-gallery.is-active-theory,
 body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-viewport,
 body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
   min-height: calc(100vh - 60px);
-  border-radius: 0;
+  border-radius: 0 !important;
   border: none !important;
 }
 
@@ -2555,7 +2555,89 @@ body.projects-standalone-page #immersive-3d-gallery.is-active-theory::after {
 }
 
 @media (max-width: 767px) {
-  .projects-at-rail {
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory,
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-viewport {
+    height: calc(100svh - 60px);
+    min-height: 520px;
+    border-radius: 0 !important;
+  }
+
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
+    height: 100%;
+    min-height: 520px;
+    padding-top: 10px;
+    padding-bottom: 244px;
+    box-sizing: border-box;
+  }
+
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-panel {
+    width: min(74vw, 286px);
+    margin-left: calc(min(74vw, 286px) * -0.5);
+    margin-top: calc(min(74vw, 286px) * -0.3125);
+    border-radius: 14px;
+  }
+
+  body.projects-standalone-page .gallery-panel-meta {
+    display: none;
+  }
+
+  body.projects-standalone-page .gallery-panel-scrim {
+    opacity: 0.2;
+  }
+
+  body.projects-standalone-page .projects-at-rail {
+    display: flex;
+    left: 50%;
+    top: auto;
+    bottom: 202px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  body.projects-standalone-page .at-rail-dot {
+    width: 26px;
+    height: 26px;
+    font-size: 0.60rem;
+  }
+
+  body.projects-standalone-page .projects-at-hud {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+    padding: 14px 16px;
+    gap: 7px;
+  }
+
+  body.projects-standalone-page .at-hud-title {
+    font-size: 1.48rem;
+  }
+
+  body.projects-standalone-page .at-hud-stack {
+    font-size: 0.64rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.projects-standalone-page .at-hud-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  body.projects-standalone-page .at-hud-btn {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.61rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  body.projects-standalone-page .at-hud-hint {
     display: none;
   }
 }
