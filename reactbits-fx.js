@@ -556,6 +556,79 @@
 
     const atButtons = Array.from(shell.querySelectorAll('.gallery-at-item'));
     const panels = Array.from(shell.querySelectorAll('.gallery-3d-panel'));
+    const hudEl = document.getElementById('projects-at-hud');
+    const hudIndex = document.getElementById('at-hud-index');
+    const hudTitle = document.getElementById('at-hud-title');
+    const hudDesc = document.getElementById('at-hud-desc');
+    const hudStack = document.getElementById('at-hud-stack');
+    const hudCase = document.getElementById('at-hud-case');
+    const hudLive = document.getElementById('at-hud-live');
+    const hudGithub = document.getElementById('at-hud-github');
+    const hudPrev = document.getElementById('at-hud-prev');
+    const hudNext = document.getElementById('at-hud-next');
+
+    const PROJECTS_META = [
+      {
+        slug: 'aheadguard',
+        index: '01 / 06 · DIGITAL TRUST',
+        title: 'AheadGuard AI',
+        desc: 'Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests.',
+        stack: 'Next.js 15 · React 19 · TypeScript · Neon PostgreSQL · TinyFish',
+        caseHref: '../work/aheadguard/index.html',
+        liveHref: 'https://aheadguard-ai.vercel.app/',
+        githubHref: 'https://github.com/gokul1599/AheadGuard-Ai'
+      },
+      {
+        slug: 'valtora',
+        index: '02 / 06 · VENTURE STRATEGY',
+        title: 'VALTORA',
+        desc: 'Analytical AI co-founder turning raw startup ideas into structured 12-module venture blueprints with TAM/SAM/SOM sizing and risk analysis.',
+        stack: 'Next.js 16 · React 19 · Groq · Prisma 7 · Three.js',
+        caseHref: '../work/valtora/index.html',
+        liveHref: 'https://valtora-swart.vercel.app/',
+        githubHref: 'https://github.com/gokul1599/valtora'
+      },
+      {
+        slug: 'lifehub',
+        index: '03 / 06 · PERSONAL SYSTEMS',
+        title: 'LifeHub',
+        desc: 'Local-first personal operating system unifying habit tracking, focus timers, tasks, and daily planning in one fast workspace.',
+        stack: 'React 19 · Vite · Appwrite · Tailwind CSS · IndexedDB',
+        caseHref: '../work/lifehub/index.html',
+        liveHref: 'https://lifehub-sage.vercel.app/',
+        githubHref: 'https://github.com/gokul1599/lifehub'
+      },
+      {
+        slug: 'teluguva',
+        index: '04 / 06 · LANGUAGE AI',
+        title: 'Teluguva',
+        desc: 'Bilingual English-to-Telugu translation workspace with Tesseract OCR document extraction and accessible Web Speech voice playback.',
+        stack: 'Next.js · Tesseract OCR · Groq · Web Speech API',
+        caseHref: '../work/teluguva/index.html',
+        liveHref: 'https://teluguva.vercel.app',
+        githubHref: 'https://github.com/gokul1599/Teluguva'
+      },
+      {
+        slug: 'devyatra',
+        index: '05 / 06 · HERITAGE ATLAS',
+        title: 'DevYatra / Templeora',
+        desc: 'Interactive geospatial heritage atlas mapping Indian temples with architectural chronology and pilgrimage route planning.',
+        stack: 'Next.js 16 · MapLibre GL · TypeScript · Tailwind CSS',
+        caseHref: '../work/devyatra/index.html',
+        liveHref: 'https://templeora.vercel.app/',
+        githubHref: 'https://github.com/gokul1599/templeora'
+      },
+      {
+        slug: 'launchlens',
+        index: '06 / 06 · WEB QUALITY',
+        title: 'LaunchLens',
+        desc: 'Open-source website quality intelligence platform scanning performance, WCAG accessibility, SEO, broken links, and security headers.',
+        stack: 'Next.js 15 · Playwright · Lighthouse · Neon PostgreSQL · Drizzle',
+        caseHref: '../work/launchlens/index.html',
+        liveHref: 'https://launchlens-web.vercel.app/',
+        githubHref: 'https://github.com/gokul1599/launchlens'
+      }
+    ];
 
     const syncAtButtons = () => {
       const activeIdx = panels.findIndex((p) => p.classList.contains('is-active'));
@@ -563,7 +636,36 @@
       atButtons.forEach((btn, idx) => {
         btn.classList.toggle('is-active', idx === activeIdx);
       });
+      const meta = PROJECTS_META[activeIdx];
+      if (meta) {
+        shell.dataset.activeProject = meta.slug;
+        if (hudEl) {
+          if (hudIndex) hudIndex.textContent = meta.index;
+          if (hudTitle) hudTitle.textContent = meta.title;
+          if (hudDesc) hudDesc.textContent = meta.desc;
+          if (hudStack) hudStack.textContent = meta.stack;
+          if (hudCase) hudCase.setAttribute('href', meta.caseHref);
+          if (hudLive) hudLive.setAttribute('href', meta.liveHref);
+          if (hudGithub) hudGithub.setAttribute('href', meta.githubHref);
+        }
+      }
     };
+
+    if (hudPrev) {
+      hudPrev.addEventListener('click', () => {
+        const cur = Math.max(0, panels.findIndex((p) => p.classList.contains('is-active')));
+        const nextIdx = (cur - 1 + panels.length) % panels.length;
+        if (typeof window.gokulGalleryStepTo === 'function') window.gokulGalleryStepTo(nextIdx);
+      });
+    }
+
+    if (hudNext) {
+      hudNext.addEventListener('click', () => {
+        const cur = Math.max(0, panels.findIndex((p) => p.classList.contains('is-active')));
+        const nextIdx = (cur + 1) % panels.length;
+        if (typeof window.gokulGalleryStepTo === 'function') window.gokulGalleryStepTo(nextIdx);
+      });
+    }
 
     atButtons.forEach((btn) => {
       btn.addEventListener('click', () => {

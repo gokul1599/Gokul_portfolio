@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../redesign.css">
   <link rel="stylesheet" href="../environment.css">
-  <link rel="stylesheet" href="../reactbits-fx.css?v=20261229ae">
+  <link rel="stylesheet" href="../reactbits-fx.css?v=20261229ag">
 </head>
 <body class="theme-editorial projects-standalone-page">
   <canvas id="living-environment-canvas" aria-hidden="true"></canvas>
@@ -43,6 +43,25 @@
               <button type="button" class="gallery-at-item" data-at-index="5">-&gt; LAUNCHLENS</button>
             </div>
           </div>
+
+          <aside class="projects-at-hud" id="projects-at-hud" aria-live="polite" aria-label="Active 3D project details">
+            <div class="at-hud-meta">
+              <span class="at-hud-index" id="at-hud-index">01 / 06 · DIGITAL TRUST</span>
+              <div class="at-hud-nav">
+                <button type="button" class="at-hud-step" id="at-hud-prev" aria-label="Previous 3D project">←</button>
+                <button type="button" class="at-hud-step" id="at-hud-next" aria-label="Next 3D project">→</button>
+              </div>
+            </div>
+            <h1 class="at-hud-title" id="at-hud-title">AheadGuard AI</h1>
+            <p class="at-hud-desc" id="at-hud-desc">Pre-action digital safety platform investigating suspicious links, recruitment offers, recruiter identities, and payment requests.</p>
+            <p class="at-hud-stack" id="at-hud-stack">Next.js 15 · React 19 · TypeScript · Neon PostgreSQL · TinyFish</p>
+            <div class="at-hud-actions">
+              <a href="../work/aheadguard/index.html" class="at-hud-btn is-primary" id="at-hud-case">CASE STUDY →</a>
+              <a href="https://aheadguard-ai.vercel.app/" target="_blank" rel="noopener noreferrer" class="at-hud-btn" id="at-hud-live">LIVE APP ↗</a>
+              <a href="https://github.com/gokul1599/AheadGuard-Ai" target="_blank" rel="noopener noreferrer" class="at-hud-btn" id="at-hud-github">GITHUB ↗</a>
+            </div>
+            <span class="at-hud-hint">SCROLL OR DRAG TO ROTATE</span>
+          </aside>
 
           <div class="gallery-3d-stage">
             <canvas id="gallery-webgl-canvas" class="gallery-webgl-canvas" aria-hidden="true"></canvas>
@@ -147,6 +166,6 @@
 
   <script src="../vendor/three.min.js"></script>
   <script src="../environment.js?v=20261229aa"></script>
-  <script src="../reactbits-fx.js?v=20261229af"></script>
+  <script src="../reactbits-fx.js?v=20261229ag"></script>
 </body>
 </html>
