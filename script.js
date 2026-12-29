@@ -796,7 +796,7 @@
     const commands = [
       // 01 — NAVIGATION
       { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.home, curated: false, title: "Home / Hero", desc: "Top of portfolio & identity statement", keywords: "hero home gokul karpurapu intro top", action: () => scrollToSection("hero") },
-      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.grid, curated: true, title: "Selected Work", desc: "Explore all five independently engineered builds", keywords: "work projects builds products portfolio aheadguard", action: () => scrollToSection("work") },
+      { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.grid, curated: true, title: "Selected Work", desc: "Explore all six independently engineered builds", keywords: "work projects builds products portfolio aheadguard", action: () => scrollToSection("work") },
       { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.user, curated: true, title: "About", desc: "Background, mindset, education & philosophy", keywords: "about bio profile scaler bits pilani student", action: () => scrollToSection("about") },
       { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.layers, curated: false, title: "Technical Stack", desc: "Frontend, backend systems, Canvas 2D, and AI models", keywords: "stack skills tech tools technologies languages frameworks", action: () => scrollToSection("stack") },
       { group: "01 — NAVIGATION", tag: "Section", icon: ICONS.compass, curated: false, title: "Journey", desc: "Timeline, Scaler, BITS Pilani & current focus", keywords: "journey timeline experience milestones history education", action: () => scrollToSection("journey") },

@@ -640,14 +640,46 @@
 }
 
 .back-to-top-btn {
-  bottom: 18px !important;
-  right: 18px !important;
-  width: 40px !important;
-  height: 40px !important;
+  bottom: 14px !important;
+  right: 14px !important;
+  width: 38px !important;
+  height: 38px !important;
   background: #111111 !important;
   color: #F8FAFC !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+}
+
+@media (min-width: 768px) {
+  .hero-hl-link {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-hero {
+    padding-top: 94px !important;
+  }
+
+  .mobile-nav-drawer,
+  .mobile-nav-drawer .mobile-nav-link,
+  .mobile-nav-drawer .mobile-nav-link .m-text,
+  .mobile-nav-drawer .mobile-util-btn,
+  .mobile-nav-drawer .mobile-util-btn span,
+  .mobile-nav-drawer .drawer-external-links a {
+    color: #F4F4F5 !important;
+  }
+
+  .mobile-nav-drawer .m-num,
+  .mobile-nav-drawer .mobile-drawer-meta {
+    color: #A1A1AA !important;
+  }
+
+  .footer-links.rb-logo-loop {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }
 
 .scroll-chapter-pill {
@@ -1190,16 +1222,11 @@
     padding-block: 12px 0;
   }
 
-  .ig-projects-reel.is-deck .work-deck-controls {
-    order: -1;
-    width: 100%;
-    gap: 10px;
-  }
-
+  .ig-projects-reel.is-deck .work-deck-controls,
   .ig-projects-reel.is-deck .work-selector-list,
   .ig-projects-reel.is-deck .work-active-detail,
   .ig-projects-reel.is-deck .work-panel-footer {
-    display: none;
+    display: none !important;
   }
 
   .ig-projects-reel.is-deck .ig-project-copy {
@@ -1212,7 +1239,13 @@
     color: #F8FAFC;
   }
 
-  .ig-projects-reel.is-deck .ig-project-block {
+  .ig-projects-reel.is-deck .ig-project-block,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-0,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-1,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-2,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-3,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-slot-back,
+  .ig-projects-reel.is-deck .ig-project-block.is-swap-dropping {
     max-width: 100%;
     opacity: 1 !important;
     transform: none !important;

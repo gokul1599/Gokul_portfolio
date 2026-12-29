@@ -1333,10 +1333,11 @@
 
     if (chapterPill && chapterText) {
       const nearFooter =
-        smoothScrollY + window.innerHeight >= document.documentElement.scrollHeight - 240;
+        smoothScrollY + window.innerHeight >= document.documentElement.scrollHeight - 420;
       const showPill =
         smoothScrollY > 240 &&
         best.motif !== 'contact' &&
+        best.id !== 'studio-architecture' &&
         !nearFooter &&
         !reducedMotion.matches &&
         document.documentElement.dataset.mode !== 'read';
