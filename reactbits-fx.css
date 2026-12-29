@@ -2000,6 +2000,14 @@ body.projects-standalone-page #immersive-3d-gallery.is-active-theory[data-active
   color: #64748B;
 }
 
+@media (min-width: 961px) {
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
+    padding-right: min(410px, 30vw);
+    padding-bottom: 36px;
+    box-sizing: border-box;
+  }
+}
+
 @media (max-width: 960px) {
   .projects-at-hud {
     left: 16px;
@@ -2410,6 +2418,14 @@ body.projects-standalone-page #immersive-3d-gallery.is-active-theory[data-active
   font-size: 0.60rem;
   letter-spacing: 0.14em;
   color: #64748B;
+}
+
+@media (min-width: 961px) {
+  body.projects-standalone-page #immersive-3d-gallery.is-active-theory .gallery-3d-stage {
+    padding-right: min(410px, 30vw);
+    padding-bottom: 36px;
+    box-sizing: border-box;
+  }
 }
 
 @media (max-width: 960px) {
