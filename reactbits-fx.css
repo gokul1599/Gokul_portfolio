@@ -2871,3 +2871,33 @@ html[data-mode="read"] #immersive-3d-gallery.is-active-theory .gallery-active-de
     transform: none;
   }
 }
+
+/* Header scroll-progress hairline + copy & back-to-top polish */
+.rb-scroll-progress {
+  position: fixed;
+  top: 59px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 65;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #111111 0%, #334155 60%, #0F766E 100%);
+  opacity: 0.72;
+  transition: transform 80ms linear;
+}
+
+#btn-copy-email.copied {
+  background: #ECFDF5 !important;
+  border-color: #0F766E !important;
+  color: #0F766E !important;
+}
+
+#back-to-top {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, opacity 200ms ease;
+}
+
+#back-to-top:hover {
+  transform: translate3d(0, -3px, 0);
+}

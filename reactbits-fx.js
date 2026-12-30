@@ -443,6 +443,21 @@
       });
     }
 
+    const workSection = document.getElementById('work');
+    if (workSection) {
+      workSection.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight') {
+          goTo((activeIdx + 1) % blocks.length, false);
+          startAutoSwap();
+        } else if (e.key === 'ArrowLeft') {
+          goTo((activeIdx - 1 + blocks.length) % blocks.length, false);
+          startAutoSwap();
+        }
+      });
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopAutoSwap();
       else startAutoSwap();
@@ -997,6 +1012,27 @@
       window.addEventListener('pagehide', () => {
         window.removeEventListener('scroll', updateJourneyRail);
         window.removeEventListener('resize', updateJourneyRail);
+      }, { once: true });
+    }
+
+    // E. Homepage Header Scroll-Progress Hairline
+    const siteHeader = document.querySelector('.site-header');
+    if (siteHeader && !document.body.classList.contains('projects-standalone-page')) {
+      const bar = document.createElement('span');
+      bar.className = 'rb-scroll-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bar);
+      const syncScrollBar = () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.max(0, Math.min(1, window.scrollY / maxS));
+        bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      };
+      syncScrollBar();
+      window.addEventListener('scroll', syncScrollBar, { passive: true });
+      window.addEventListener('resize', syncScrollBar, { passive: true });
+      window.addEventListener('pagehide', () => {
+        window.removeEventListener('scroll', syncScrollBar);
+        window.removeEventListener('resize', syncScrollBar);
       }, { once: true });
     }
   }
