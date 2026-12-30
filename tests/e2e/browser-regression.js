@@ -277,74 +277,52 @@ server.listen(0, async () => {
     });
     results.interactions.toolsAndCrystalRemoval = toolsOk.result.value;
 
-    // 3D Photo Well & Koi Pond Projects Page assertions (hosted on /projects/index.html)
+    // Active Theory 3D Projects Gallery assertions (hosted on /projects/index.html)
     await navigateAndWait(`${baseUrl}/projects/index.html`);
-    await waitForEval(`document.documentElement.classList.contains('ready')`, 8000);
-    const pondStructureCheck = (await send('Runtime.evaluate', {
+    await waitForEval(`Boolean(document.getElementById('immersive-3d-gallery')?.classList.contains('is-active-theory'))`, 6000);
+    const projects3dCheck = (await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
-        const gl = document.getElementById('gl');
-        const track = document.getElementById('track');
-        const slider = document.getElementById('timeSlider');
-        const timeName = document.getElementById('timeName');
-        const clock = document.getElementById('clock');
-        const brand = document.querySelector('a.brand');
-        const noRemovedUi =
-          !document.getElementById('rainBtn') &&
-          !document.getElementById('soundBtn') &&
-          !document.getElementById('tip') &&
-          !document.getElementById('slots') &&
-          !/stillwater/i.test(document.title) &&
-          !/stillwater/i.test(document.body.innerText);
+        const ids = ['project-aheadguard', 'project-valtora', 'project-lifehub', 'project-teluguva', 'project-devyatra', 'project-launchlens'];
+        const els = ids.map((id) => document.getElementById(id));
+        const shell = document.getElementById('immersive-3d-gallery');
+        const track = document.getElementById('gallery-3d-track');
+        const hud = document.getElementById('projects-at-hud');
+        const railDots = document.querySelectorAll('.at-rail-dot').length;
         return {
-          hasCanvas: Boolean(gl && gl.getBoundingClientRect().width > 0 && gl.getBoundingClientRect().height > 0),
+          count: els.filter(Boolean).length,
+          hasShell: Boolean(shell && shell.classList.contains('is-active-theory')),
           hasTrack: Boolean(track),
-          hasSlider: Boolean(slider && timeName),
-          hasClock: Boolean(clock),
-          hasBackLink: Boolean(brand && brand.getAttribute('href') === '../index.html'),
-          hasMomentLinks: Boolean(document.getElementById('mCaseLink') && document.getElementById('mLiveLink') && document.getElementById('mGitLink')),
-          noRemovedUi
+          hasHud: Boolean(hud),
+          railDots,
+          hasCanvas: Boolean(document.getElementById('gallery-webgl-canvas'))
         };
       })()`
     })).result.value;
 
     await send('Runtime.evaluate', {
-      expression: `window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, behavior: 'instant' });`
+      expression: `document.querySelector('.at-rail-dot[data-rail-index="2"]')?.click();`
     });
-    await waitForEval(`document.documentElement.classList.contains('pond')`, 4500);
-    await send('Runtime.evaluate', {
-      expression: `(() => {
-        const s = document.getElementById('timeSlider');
-        if (s) { s.value = '0.9'; s.dispatchEvent(new Event('input', { bubbles: true })); }
-      })()`
-    });
-    await new Promise((r) => setTimeout(r, 200));
-    const pondInteractionCheck = (await send('Runtime.evaluate', {
+    await waitForEval(`document.getElementById('at-hud-title')?.textContent === 'LifeHub'`, 3500);
+    const afterRailTitle = (await send('Runtime.evaluate', {
       returnByValue: true,
-      expression: `({
-        down: document.documentElement.classList.contains('down'),
-        pond: document.documentElement.classList.contains('pond'),
-        timeLabel: document.getElementById('timeName')?.textContent || ''
-      })`
+      expression: `document.getElementById('at-hud-title')?.textContent || ''`
     })).result.value;
 
-    const pondPassed =
-      pondStructureCheck.hasCanvas &&
-      pondStructureCheck.hasTrack &&
-      pondStructureCheck.hasSlider &&
-      pondStructureCheck.hasClock &&
-      pondStructureCheck.hasBackLink &&
-      pondStructureCheck.hasMomentLinks &&
-      pondStructureCheck.noRemovedUi &&
-      pondInteractionCheck.down &&
-      pondInteractionCheck.pond &&
-      pondInteractionCheck.timeLabel === 'Night';
-    if (!pondPassed) process.exitCode = 1;
+    const projectsPassed =
+      projects3dCheck.count === 6 &&
+      projects3dCheck.hasShell &&
+      projects3dCheck.hasTrack &&
+      projects3dCheck.hasHud &&
+      projects3dCheck.railDots === 6 &&
+      projects3dCheck.hasCanvas &&
+      afterRailTitle === 'LifeHub';
+    if (!projectsPassed) process.exitCode = 1;
 
-    results.interactions.projectsPond3d = {
-      passed: pondPassed,
-      ...pondStructureCheck,
-      ...pondInteractionCheck
+    results.interactions.projects3d = {
+      passed: projectsPassed,
+      ...projects3dCheck,
+      afterRailTitle
     };
     await navigateAndWait(`${baseUrl}/`);
     const gestureRemovedCheck = await send('Runtime.evaluate', {
